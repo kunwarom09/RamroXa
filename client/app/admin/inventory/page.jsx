@@ -328,10 +328,10 @@ export default function AdminInventoryPage() {
           list.push({
             id: inv.productId,
             name: inv.name || 'Product',
-            sku: inv.sku ? inv.sku.split('-').slice(0, 3).join('-') : 'ZYL-PROD',
+            sku: inv.sku ? inv.sku.split('-').slice(0, 3).join('-') : 'HPS-PROD',
             price: inv.price,
             basePrice: inv.price,
-            brand: 'Zylo',
+            brand: 'Hipshade',
             status: 'published'
           });
         }
@@ -441,7 +441,7 @@ export default function AdminInventoryPage() {
         id: pId,
         name: prod.name,
         sku: prod.sku,
-        brand: prod.brand || 'Ramroxa',
+        brand: prod.brand || 'Hipshade',
         price: prod.basePrice ? fromPaisa(prod.basePrice) : (prod.price ? fromPaisa(prod.price) : (activeVars[0] ? getVariantPrice(activeVars[0], prod) : 0)),
         totalStock: totalProdStock,
         totalReserved: totalProdReserved,
@@ -829,7 +829,7 @@ export default function AdminInventoryPage() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', 'ramroxa-inventory.csv');
+    link.setAttribute('download', 'hipshade-inventory.csv');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

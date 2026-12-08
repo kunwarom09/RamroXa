@@ -55,7 +55,7 @@ server/data/
 
 # Scratch, Planning & Old Prototype Files
 /admin/
-zylo-admin.html
+hipshade-admin.html
 implementation_plan.md
 .implementation_plan.md
 walkthrough.md

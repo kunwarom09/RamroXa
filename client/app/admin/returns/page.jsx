@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { money, today } from '../../../services/formatters';
 import { api } from '../../../services/apiClient';
 import Icon from '../../../components/admin/Icons';
-import { printCreditNote } from '../../../services/ramroxaReceiptService';
+import { printCreditNote } from '../../../services/hipshadeReceiptService';
 
 const VAT_RATE = 13;
 

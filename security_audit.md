@@ -1,7 +1,7 @@
-# Zylo E-Commerce — Comprehensive Security Audit Report
+# Hipshade E-Commerce — Comprehensive Security Audit Report
 
 **Audit Date**: August 2026  
-**Target Application**: Zylo Full-Stack E-Commerce Platform (Next.js Storefront/Admin & Express/MongoDB Backend)  
+**Target Application**: Hipshade Full-Stack E-Commerce Platform (Next.js Storefront/Admin & Express/MongoDB Backend)  
 **Classification**: Technical Assessment  
 **Overall Security Posture**: **Moderate — Remediation Required Prior to Production**
 
@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-A comprehensive, end-to-end security assessment of the Zylo e-commerce application was conducted, evaluating the Next.js storefront, the React administration portal, and the Express.js REST API with MongoDB persistence.
+A comprehensive, end-to-end security assessment of the Hipshade e-commerce application was conducted, evaluating the Next.js storefront, the React administration portal, and the Express.js REST API with MongoDB persistence.
 
 The audit identified **7 security vulnerabilities** ranging from **Critical** to **Low** severity across authentication, business logic, authorization, cryptography, and input validation layers:
 
@@ -72,7 +72,7 @@ The audit identified **7 security vulnerabilities** ranging from **Critical** to
     throw ApiError.forbidden('Order verification required to view this order.');
   }
   ```
-  Because order numbers follow a predictable pattern (`ZY-TIMESTAMP-RAND`), unauthenticated attackers can enumerate or brute-force order numbers (`GET /api/orders/:orderNo`) to extract customer PII, phone numbers, delivery addresses, purchased items, and financial values.
+  Because order numbers follow a predictable pattern (`HS-TIMESTAMP-RAND`), unauthenticated attackers can enumerate or brute-force order numbers (`GET /api/orders/:orderNo`) to extract customer PII, phone numbers, delivery addresses, purchased items, and financial values.
 - **Remediation**:
   Enforce that unauthenticated guest order access requires a valid, high-entropy `guestToken` matching the order record or strict customer verification credentials.
 
@@ -158,4 +158,4 @@ The audit identified **7 security vulnerabilities** ranging from **Critical** to
 
 ## 4. Conclusion
 
-Remediating these 7 vulnerabilities elevates the Zylo e-commerce platform to enterprise-grade security standards, guaranteeing data confidentiality, transaction integrity, and high operational resilience.
+Remediating these 7 vulnerabilities elevates the Hipshade e-commerce platform to enterprise-grade security standards, guaranteeing data confidentiality, transaction integrity, and high operational resilience.

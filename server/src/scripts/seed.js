@@ -101,7 +101,11 @@ export async function seedDatabase() {
   const { populate20ProductsWithVariantsAndOrders } = await import('../services/populateCatalog.service.js');
   await populate20ProductsWithVariantsAndOrders(true);
   const { createAdminUser } = await import('./createAdmin.js');
-  await createAdminUser('admin@zylo.com.np', 'AdminPassword123!', 'Super Admin');
+  await createAdminUser(
+    process.env.ADMIN_EMAIL || 'admin@hipshade.com',
+    process.env.ADMIN_PASSWORD || 'AdminPassword123!',
+    process.env.ADMIN_NAME || 'Super Admin'
+  );
   logger.info('✅ Seeding completed.');
 }
 

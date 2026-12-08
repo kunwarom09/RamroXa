@@ -4,10 +4,10 @@ import {
   normalizeOrderForReceipt,
   printThermalReceipt,
   downloadReceiptPdf
-} from '../../services/ramroxaReceiptService';
+} from '../../services/hipshadeReceiptService';
 import Icon from './Icons';
 
-export default function RamroxaReceiptModal({ order, isOpen, onClose }) {
+export default function HipshadeReceiptModal({ order, isOpen, onClose }) {
   const [downloading, setDownloading] = useState(false);
 
   if (!isOpen || !order) return null;
@@ -160,7 +160,7 @@ export default function RamroxaReceiptModal({ order, isOpen, onClose }) {
             justifyContent: 'center'
           }}
         >
-          {/* Thermal Paper Simulation matching Ramroxa Global Reference */}
+          {/* Thermal Paper Simulation matching Hipshade Global Reference */}
           <div
             id={receiptContainerId}
             style={{

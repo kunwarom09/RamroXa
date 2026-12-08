@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Safe, idempotent catalog importer for Zylo E-Commerce (OP_RAMROXA).
+ * Safe, idempotent catalog importer for Hipshade E-Commerce (OP_RAMROXA).
  * Loads products and variants into MongoDB using Mongoose models.
  *
  * Usage:
@@ -124,7 +124,7 @@ export const productInputSchema = z
     sku: z.string().min(1, 'SKU is required').max(64, 'SKU exceeds 64 chars'),
     categoryId: z.string().min(1, 'categoryId is required').max(64),
     productType: z.string().max(100).optional().default('Top Wear'),
-    brand: z.string().max(100).optional().default('Zylo'),
+    brand: z.string().max(100).optional().default('Hipshade'),
     gender: z.enum(['Men', 'Women', 'Unisex', 'Kids']).optional().default('Unisex'),
     season: z.string().max(50).optional().default('SS26'),
     tags: z.array(z.string().max(50)).max(50).optional().default([]),
@@ -702,7 +702,7 @@ export async function runCatalogImport({
   // Print Summary Table
   console.log('\n' + '='.repeat(80));
   console.log(
-    `               ZYLO CATALOG IMPORT SUMMARY [${apply ? 'LIVE APPLY' : 'DRY-RUN'}]`
+    `               HIPSHADE CATALOG IMPORT SUMMARY [${apply ? 'LIVE APPLY' : 'DRY-RUN'}]`
   );
   console.log('='.repeat(80));
   console.log(`Target Database   : ${targetDbMasked} (${env.NODE_ENV})`);
@@ -1129,7 +1129,7 @@ export async function runCatalogImport({
               reference: 'CATALOG_IMPORT',
               before: 0,
               after: initialAvailable,
-              user: 'Zylo Importer'
+              user: 'Hipshade Importer'
             }
           }
         });
@@ -1280,7 +1280,7 @@ export async function runCli() {
 
   if (values.help) {
     console.log(`
-Zylo Catalog Importer CLI
+Hipshade Catalog Importer CLI
 
 Options:
   --products <path>         Path to products JSON file
@@ -1319,7 +1319,7 @@ Options:
     }
 
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-    const dbName = mongoose.connection?.name || 'zylo_ecommerce';
+    const dbName = mongoose.connection?.name || 'hipshade_ecommerce';
     console.log(`\n⚠️  WARNING: You are about to modify a PRODUCTION database: ${maskMongoUri(env.MONGODB_URI)}`);
     const answer = await rl.question(`Please type the target database name (${dbName}) to confirm: `);
     rl.close();

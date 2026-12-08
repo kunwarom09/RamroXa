@@ -32,7 +32,7 @@ export default function AdminCustomersPage() {
       const apiOrders = orderRes.data?.orders || orderRes.data || [];
 
       const deletedKeys = typeof window !== 'undefined'
-        ? JSON.parse(localStorage.getItem('zylo_deleted_customers') || '[]')
+        ? JSON.parse(localStorage.getItem('hipshade_deleted_customers') || '[]')
         : [];
 
       const custMap = new Map();
@@ -182,12 +182,12 @@ export default function AdminCustomersPage() {
       ].filter(Boolean);
 
       try {
-        const deletedKeys = JSON.parse(localStorage.getItem('zylo_deleted_customers') || '[]');
+        const deletedKeys = JSON.parse(localStorage.getItem('hipshade_deleted_customers') || '[]');
         keysToExclude.forEach((k) => {
           const lk = String(k).toLowerCase().trim();
           if (lk && !deletedKeys.includes(lk)) deletedKeys.push(lk);
         });
-        localStorage.setItem('zylo_deleted_customers', JSON.stringify(deletedKeys));
+        localStorage.setItem('hipshade_deleted_customers', JSON.stringify(deletedKeys));
       } catch (e) {}
 
       // Update state immediately
@@ -224,7 +224,7 @@ export default function AdminCustomersPage() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', 'zylo-customers.csv');
+    link.setAttribute('download', 'hipshade-customers.csv');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

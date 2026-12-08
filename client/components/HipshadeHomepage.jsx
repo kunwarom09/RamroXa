@@ -90,18 +90,18 @@ function ProductCard({ product, onOpen, compact = false, onToggleWishlist, isWis
 
   return (
     <div
-      className={`rmx-product-card ${compact ? 'rmx-compact-card' : ''}`}
+      className={`hps-product-card ${compact ? 'hps-compact-card' : ''}`}
       onClick={() => onOpen(product)}
       role="button"
       tabIndex={0}
       onKeyDown={e => e.key === 'Enter' && onOpen(product)}
     >
-      <div className="rmx-product-img-wrap" style={{ backgroundImage: imgSrc ? `url('${imgSrc}')` : undefined }}>
-        <span className={`rmx-product-badge ${best ? 'best-seller' : ''}`}>{badgeText}</span>
+      <div className="hps-product-img-wrap" style={{ backgroundImage: imgSrc ? `url('${imgSrc}')` : undefined }}>
+        <span className={`hps-product-badge ${best ? 'best-seller' : ''}`}>{badgeText}</span>
         {onToggleWishlist && (
           <button
             type="button"
-            className={`rmx-wishlist-heart-btn ${isWishlisted ? 'active' : ''}`}
+            className={`hps-wishlist-heart-btn ${isWishlisted ? 'active' : ''}`}
             onClick={(e) => {
               e.stopPropagation();
               onToggleWishlist(product);
@@ -109,38 +109,38 @@ function ProductCard({ product, onOpen, compact = false, onToggleWishlist, isWis
             aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
             title={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
           >
-            <svg className="rmx-heart-svg" viewBox="0 0 24 24">
+            <svg className="hps-heart-svg" viewBox="0 0 24 24">
               <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
             </svg>
           </button>
         )}
       </div>
-      <div className="rmx-product-card-body">
-        <div className="rmx-product-meta-row">
-          <span className="rmx-product-brand">{product.brand || 'Ramroxa'}</span>
+      <div className="hps-product-card-body">
+        <div className="hps-product-meta-row">
+          <span className="hps-product-brand">{product.brand || 'Hipshade'}</span>
           {pColors && pColors.length > 0 && (
-            <div className="rmx-product-color-swatches" title={`Available in: ${pColors.join(', ')}`}>
+            <div className="hps-product-color-swatches" title={`Available in: ${pColors.join(', ')}`}>
               {pColors.slice(0, 4).map(col => {
                 const hex = COLOR_HEX_MAP[String(col).toLowerCase().trim()] || '#333333';
                 return (
                   <span
                     key={col}
-                    className="rmx-color-dot"
+                    className="hps-color-dot"
                     style={{ backgroundColor: hex }}
                     title={String(col)}
                   />
                 );
               })}
               {pColors.length > 4 && (
-                <span className="rmx-color-more">+{pColors.length - 4}</span>
+                <span className="hps-color-more">+{pColors.length - 4}</span>
               )}
             </div>
           )}
         </div>
-        <span className="rmx-product-name">{product.name}</span>
-        <div className="rmx-product-prices">
-          <span className="rmx-price">{rs(priceNpr)}</span>
-          {compare > priceNpr && <span className="rmx-compare">{rs(compare)}</span>}
+        <span className="hps-product-name">{product.name}</span>
+        <div className="hps-product-prices">
+          <span className="hps-price">{rs(priceNpr)}</span>
+          {compare > priceNpr && <span className="hps-compare">{rs(compare)}</span>}
         </div>
       </div>
     </div>
@@ -244,34 +244,34 @@ function HeroSection({ section, onNav }) {
   // Widget Layout 1: Split Hero (Side-by-side text & image)
   if (widgetType === 'hero_split') {
     return (
-      <section className="rmx-hero rmx-hero-split-layout" style={{ position: 'relative' }}>
-        <div className="rmx-hero-split-grid">
-          <div className="rmx-hero-split-content">
-            {slide.eyebrow && <span className="rmx-hero-eyebrow">{slide.eyebrow}</span>}
-            <h1 className="rmx-hero-heading">{slide.heading}</h1>
-            {slide.description && <p className="rmx-hero-desc">{slide.description}</p>}
-            <div className="rmx-hero-actions">
+      <section className="hps-hero hps-hero-split-layout" style={{ position: 'relative' }}>
+        <div className="hps-hero-split-grid">
+          <div className="hps-hero-split-content">
+            {slide.eyebrow && <span className="hps-hero-eyebrow">{slide.eyebrow}</span>}
+            <h1 className="hps-hero-heading">{slide.heading}</h1>
+            {slide.description && <p className="hps-hero-desc">{slide.description}</p>}
+            <div className="hps-hero-actions">
               {slide.primaryCta && (
-                <button className="rmx-hero-btn-primary" onClick={() => handleCta(slide.primaryCtaUrl)}>
+                <button className="hps-hero-btn-primary" onClick={() => handleCta(slide.primaryCtaUrl)}>
                   {slide.primaryCta}
                 </button>
               )}
               {slide.secondaryCta && (
-                <button className="rmx-hero-btn-secondary" onClick={() => handleCta(slide.secondaryCtaUrl)}>
+                <button className="hps-hero-btn-secondary" onClick={() => handleCta(slide.secondaryCtaUrl)}>
                   {slide.secondaryCta}
                 </button>
               )}
             </div>
           </div>
-          <div className="rmx-hero-split-img" style={{ backgroundImage: `url('${slide.image}')` }} />
+          <div className="hps-hero-split-img" style={{ backgroundImage: `url('${slide.image}')` }} />
         </div>
         {slides.length > 1 && (
           <>
-            <button type="button" className="rmx-hero-arrow prev" onClick={() => goTo(current - 1)} aria-label="Previous slide">‹</button>
-            <button type="button" className="rmx-hero-arrow next" onClick={() => goTo(current + 1)} aria-label="Next slide">›</button>
-            <div className="rmx-hero-dots" role="tablist">
+            <button type="button" className="hps-hero-arrow prev" onClick={() => goTo(current - 1)} aria-label="Previous slide">‹</button>
+            <button type="button" className="hps-hero-arrow next" onClick={() => goTo(current + 1)} aria-label="Next slide">›</button>
+            <div className="hps-hero-dots" role="tablist">
               {slides.map((_, i) => (
-                <button key={i} className={`rmx-hero-dot ${i === current ? 'active' : ''}`} onClick={() => goTo(i)} aria-label={`Go to slide ${i + 1}`} role="tab" />
+                <button key={i} className={`hps-hero-dot ${i === current ? 'active' : ''}`} onClick={() => goTo(i)} aria-label={`Go to slide ${i + 1}`} role="tab" />
               ))}
             </div>
           </>
@@ -283,20 +283,20 @@ function HeroSection({ section, onNav }) {
   // Widget Layout 2: Full-width Centered Hero
   if (widgetType === 'hero_fullwidth') {
     return (
-      <section className="rmx-hero rmx-hero-fullwidth-layout" style={{ backgroundImage: `url('${slide.image}')`, position: 'relative' }}>
-        <div className="rmx-hero-center-overlay" />
-        <div className="rmx-hero-center-content">
-          {slide.eyebrow && <span className="rmx-hero-eyebrow">{slide.eyebrow}</span>}
-          <h1 className="rmx-hero-heading" style={{ textAlign: 'center' }}>{slide.heading}</h1>
-          {slide.description && <p className="rmx-hero-desc" style={{ textAlign: 'center', maxWidth: '580px' }}>{slide.description}</p>}
-          <div className="rmx-hero-actions" style={{ justifyContent: 'center', marginTop: '24px' }}>
+      <section className="hps-hero hps-hero-fullwidth-layout" style={{ backgroundImage: `url('${slide.image}')`, position: 'relative' }}>
+        <div className="hps-hero-center-overlay" />
+        <div className="hps-hero-center-content">
+          {slide.eyebrow && <span className="hps-hero-eyebrow">{slide.eyebrow}</span>}
+          <h1 className="hps-hero-heading" style={{ textAlign: 'center' }}>{slide.heading}</h1>
+          {slide.description && <p className="hps-hero-desc" style={{ textAlign: 'center', maxWidth: '580px' }}>{slide.description}</p>}
+          <div className="hps-hero-actions" style={{ justifyContent: 'center', marginTop: '24px' }}>
             {slide.primaryCta && (
-              <button className="rmx-hero-btn-primary" onClick={() => handleCta(slide.primaryCtaUrl)}>
+              <button className="hps-hero-btn-primary" onClick={() => handleCta(slide.primaryCtaUrl)}>
                 {slide.primaryCta}
               </button>
             )}
             {slide.secondaryCta && (
-              <button className="rmx-hero-btn-secondary" onClick={() => handleCta(slide.secondaryCtaUrl)}>
+              <button className="hps-hero-btn-secondary" onClick={() => handleCta(slide.secondaryCtaUrl)}>
                 {slide.secondaryCta}
               </button>
             )}
@@ -304,11 +304,11 @@ function HeroSection({ section, onNav }) {
         </div>
         {slides.length > 1 && (
           <>
-            <button type="button" className="rmx-hero-arrow prev" onClick={() => goTo(current - 1)} aria-label="Previous slide">‹</button>
-            <button type="button" className="rmx-hero-arrow next" onClick={() => goTo(current + 1)} aria-label="Next slide">›</button>
-            <div className="rmx-hero-dots" role="tablist">
+            <button type="button" className="hps-hero-arrow prev" onClick={() => goTo(current - 1)} aria-label="Previous slide">‹</button>
+            <button type="button" className="hps-hero-arrow next" onClick={() => goTo(current + 1)} aria-label="Next slide">›</button>
+            <div className="hps-hero-dots" role="tablist">
               {slides.map((_, i) => (
-                <button key={i} className={`rmx-hero-dot ${i === current ? 'active' : ''}`} onClick={() => goTo(i)} aria-label={`Go to slide ${i + 1}`} role="tab" />
+                <button key={i} className={`hps-hero-dot ${i === current ? 'active' : ''}`} onClick={() => goTo(i)} aria-label={`Go to slide ${i + 1}`} role="tab" />
               ))}
             </div>
           </>
@@ -321,17 +321,17 @@ function HeroSection({ section, onNav }) {
   if (widgetType === 'hero_image_only') {
     return (
       <section
-        className="rmx-hero rmx-hero-image-only"
+        className="hps-hero hps-hero-image-only"
         style={{ backgroundImage: `url('${slide.image}')`, cursor: 'pointer', position: 'relative' }}
         onClick={() => handleCta(slide.primaryCtaUrl || '/shop')}
       >
         {slides.length > 1 && (
           <>
-            <button type="button" className="rmx-hero-arrow prev" onClick={(e) => { e.stopPropagation(); goTo(current - 1); }} aria-label="Previous slide">‹</button>
-            <button type="button" className="rmx-hero-arrow next" onClick={(e) => { e.stopPropagation(); goTo(current + 1); }} aria-label="Next slide">›</button>
-            <div className="rmx-hero-dots" role="tablist" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="hps-hero-arrow prev" onClick={(e) => { e.stopPropagation(); goTo(current - 1); }} aria-label="Previous slide">‹</button>
+            <button type="button" className="hps-hero-arrow next" onClick={(e) => { e.stopPropagation(); goTo(current + 1); }} aria-label="Next slide">›</button>
+            <div className="hps-hero-dots" role="tablist" onClick={(e) => e.stopPropagation()}>
               {slides.map((_, i) => (
-                <button key={i} className={`rmx-hero-dot ${i === current ? 'active' : ''}`} onClick={() => goTo(i)} aria-label={`Go to slide ${i + 1}`} role="tab" />
+                <button key={i} className={`hps-hero-dot ${i === current ? 'active' : ''}`} onClick={() => goTo(i)} aria-label={`Go to slide ${i + 1}`} role="tab" />
               ))}
             </div>
           </>
@@ -342,34 +342,34 @@ function HeroSection({ section, onNav }) {
 
   // Widget Layout 4 (Default / Carousel / Overlay): Pixel-Matched Reference Split-Bottom Overlay
   return (
-    <section className="rmx-hero" aria-label="Hero slider">
-      <div className="rmx-hero-track">
+    <section className="hps-hero" aria-label="Hero slider">
+      <div className="hps-hero-track">
         {slides.map((s, i) => (
           <div
             key={s.id || i}
-            className={`rmx-hero-slide ${i === current ? 'active' : ''}`}
+            className={`hps-hero-slide ${i === current ? 'active' : ''}`}
             style={{ backgroundImage: `url('${s.image}')` }}
           />
         ))}
       </div>
-      <div className="rmx-hero-overlay" />
+      <div className="hps-hero-overlay" />
 
-      <div className="rmx-hero-inner">
-        <div className="rmx-hero-left">
-          {slide.eyebrow && <span className="rmx-hero-eyebrow">{slide.eyebrow}</span>}
-          <h1 className="rmx-hero-heading">{slide.heading}</h1>
+      <div className="hps-hero-inner">
+        <div className="hps-hero-left">
+          {slide.eyebrow && <span className="hps-hero-eyebrow">{slide.eyebrow}</span>}
+          <h1 className="hps-hero-heading">{slide.heading}</h1>
         </div>
 
-        <div className="rmx-hero-right">
-          {slide.description && <p className="rmx-hero-desc">{slide.description}</p>}
-          <div className="rmx-hero-actions">
+        <div className="hps-hero-right">
+          {slide.description && <p className="hps-hero-desc">{slide.description}</p>}
+          <div className="hps-hero-actions">
             {slide.primaryCta && (
-              <button className="rmx-hero-btn-primary" onClick={() => handleCta(slide.primaryCtaUrl)}>
+              <button className="hps-hero-btn-primary" onClick={() => handleCta(slide.primaryCtaUrl)}>
                 {slide.primaryCta}
               </button>
             )}
             {slide.secondaryCta && (
-              <button className="rmx-hero-btn-secondary" onClick={() => handleCta(slide.secondaryCtaUrl)}>
+              <button className="hps-hero-btn-secondary" onClick={() => handleCta(slide.secondaryCtaUrl)}>
                 {slide.secondaryCta}
               </button>
             )}
@@ -382,7 +382,7 @@ function HeroSection({ section, onNav }) {
         <>
           <button
             type="button"
-            className="rmx-hero-arrow prev"
+            className="hps-hero-arrow prev"
             onClick={() => goTo(current - 1)}
             aria-label="Previous slide"
           >
@@ -390,7 +390,7 @@ function HeroSection({ section, onNav }) {
           </button>
           <button
             type="button"
-            className="rmx-hero-arrow next"
+            className="hps-hero-arrow next"
             onClick={() => goTo(current + 1)}
             aria-label="Next slide"
           >
@@ -401,11 +401,11 @@ function HeroSection({ section, onNav }) {
 
       {/* Thumbnail / Dot indicators */}
       {slides.length > 1 && (
-        <div className="rmx-hero-dots" role="tablist">
+        <div className="hps-hero-dots" role="tablist">
           {slides.map((_, i) => (
             <button
               key={i}
-              className={`rmx-hero-dot ${i === current ? 'active' : ''}`}
+              className={`hps-hero-dot ${i === current ? 'active' : ''}`}
               onClick={() => goTo(i)}
               aria-label={`Go to slide ${i + 1}`}
               role="tab"
@@ -455,24 +455,24 @@ function ProductsSection({ section, catalog, onOpenProduct, onNav, onToggleWishl
     const lead = products[0];
     const rest = products.slice(1, 5);
     return (
-      <section className="rmx-section">
-        <div className="rmx-section-inner">
-          <div className="rmx-section-head">
+      <section className="hps-section">
+        <div className="hps-section-inner">
+          <div className="hps-section-head">
             <div>
-              <span className="rmx-section-eyebrow">{eyebrow}</span>
-              <h2 className="rmx-section-title">{title}</h2>
+              <span className="hps-section-eyebrow">{eyebrow}</span>
+              <h2 className="hps-section-title">{title}</h2>
             </div>
-            <button className="rmx-link-btn" onClick={() => onNav('collections', { colFilter: 'all' })}>
+            <button className="hps-link-btn" onClick={() => onNav('collections', { colFilter: 'all' })}>
               {cta} →
             </button>
           </div>
-          <div className="rmx-large-featured-grid">
-            <div className="rmx-large-lead-card" onClick={() => onOpenProduct(lead)} style={{ position: 'relative' }}>
-              <div className="rmx-large-lead-img" style={{ backgroundImage: `url('${(lead.images || [])[0]?.url || lead.img1}')`, position: 'relative' }}>
+          <div className="hps-large-featured-grid">
+            <div className="hps-large-lead-card" onClick={() => onOpenProduct(lead)} style={{ position: 'relative' }}>
+              <div className="hps-large-lead-img" style={{ backgroundImage: `url('${(lead.images || [])[0]?.url || lead.img1}')`, position: 'relative' }}>
                 {onToggleWishlist && (
                   <button
                     type="button"
-                    className={`rmx-wishlist-heart-btn ${isWishlisted(lead) ? 'active' : ''}`}
+                    className={`hps-wishlist-heart-btn ${isWishlisted(lead) ? 'active' : ''}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       onToggleWishlist(lead);
@@ -480,20 +480,20 @@ function ProductsSection({ section, catalog, onOpenProduct, onNav, onToggleWishl
                     aria-label={isWishlisted(lead) ? 'Remove from wishlist' : 'Add to wishlist'}
                     title={isWishlisted(lead) ? 'Remove from wishlist' : 'Add to wishlist'}
                   >
-                    <svg className="rmx-heart-svg" viewBox="0 0 24 24">
+                    <svg className="hps-heart-svg" viewBox="0 0 24 24">
                       <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                     </svg>
                   </button>
                 )}
               </div>
-              <div className="rmx-large-lead-body">
-                <span className="rmx-hero-eyebrow">Spotlight Item</span>
+              <div className="hps-large-lead-body">
+                <span className="hps-hero-eyebrow">Spotlight Item</span>
                 <h3>{lead.name}</h3>
-                <span className="rmx-price">{rs(lead.basePrice ? Math.round(lead.basePrice / 100) : lead.price)}</span>
-                <button className="rmx-btn-primary" style={{ marginTop: '12px' }}>View Details</button>
+                <span className="hps-price">{rs(lead.basePrice ? Math.round(lead.basePrice / 100) : lead.price)}</span>
+                <button className="hps-btn-primary" style={{ marginTop: '12px' }}>View Details</button>
               </div>
             </div>
-            <div className="rmx-products-3col">
+            <div className="hps-products-3col">
               {rest.map((p, idx) => (
                 <ProductCard
                   key={p.id || idx}
@@ -513,20 +513,20 @@ function ProductsSection({ section, catalog, onOpenProduct, onNav, onToggleWishl
   // Slider / Horizontal Carousel
   if (widgetType === 'slider' || widgetType === 'carousel') {
     return (
-      <section className="rmx-section">
-        <div className="rmx-section-inner">
-          <div className="rmx-section-head">
+      <section className="hps-section">
+        <div className="hps-section-inner">
+          <div className="hps-section-head">
             <div>
-              <span className="rmx-section-eyebrow">{eyebrow}</span>
-              <h2 className="rmx-section-title">{title}</h2>
+              <span className="hps-section-eyebrow">{eyebrow}</span>
+              <h2 className="hps-section-title">{title}</h2>
             </div>
-            <button className="rmx-link-btn" onClick={() => onNav('collections', { colFilter: 'all' })}>
+            <button className="hps-link-btn" onClick={() => onNav('collections', { colFilter: 'all' })}>
               {cta} →
             </button>
           </div>
-          <div className="rmx-products-slider-row">
+          <div className="hps-products-slider-row">
             {products.map((p, idx) => (
-              <div key={p.id || idx} className="rmx-slider-item">
+              <div key={p.id || idx} className="hps-slider-item">
                 <ProductCard
                   product={p}
                   onOpen={() => onOpenProduct(p)}
@@ -544,18 +544,18 @@ function ProductsSection({ section, catalog, onOpenProduct, onNav, onToggleWishl
   // Compact layout
   if (widgetType === 'compact') {
     return (
-      <section className="rmx-section">
-        <div className="rmx-section-inner">
-          <div className="rmx-section-head">
+      <section className="hps-section">
+        <div className="hps-section-inner">
+          <div className="hps-section-head">
             <div>
-              <span className="rmx-section-eyebrow">{eyebrow}</span>
-              <h2 className="rmx-section-title">{title}</h2>
+              <span className="hps-section-eyebrow">{eyebrow}</span>
+              <h2 className="hps-section-title">{title}</h2>
             </div>
-            <button className="rmx-link-btn" onClick={() => onNav('collections', { colFilter: 'all' })}>
+            <button className="hps-link-btn" onClick={() => onNav('collections', { colFilter: 'all' })}>
               {cta} →
             </button>
           </div>
-          <div className="rmx-products-compact-grid">
+          <div className="hps-products-compact-grid">
             {products.map((p, idx) => (
               <ProductCard
                 key={p.id || idx}
@@ -573,17 +573,17 @@ function ProductsSection({ section, catalog, onOpenProduct, onNav, onToggleWishl
   }
 
   // Standard Grids (3-col or 4-col)
-  const gridClass = widgetType === 'grid_4' ? 'rmx-products-grid' : 'rmx-products-3col';
+  const gridClass = widgetType === 'grid_4' ? 'hps-products-grid' : 'hps-products-3col';
 
   return (
-    <section className="rmx-section">
-      <div className="rmx-section-inner">
-        <div className="rmx-section-head">
+    <section className="hps-section">
+      <div className="hps-section-inner">
+        <div className="hps-section-head">
           <div>
-            <span className="rmx-section-eyebrow">{eyebrow}</span>
-            <h2 className="rmx-section-title">{title}</h2>
+            <span className="hps-section-eyebrow">{eyebrow}</span>
+            <h2 className="hps-section-title">{title}</h2>
           </div>
-          <button className="rmx-link-btn" onClick={() => onNav('collections', { colFilter: 'all' })}>
+          <button className="hps-link-btn" onClick={() => onNav('collections', { colFilter: 'all' })}>
             {cta} →
           </button>
         </div>
@@ -637,23 +637,23 @@ function CategoriesSection({ section, onNav }) {
   // Widget Layout 2: 3-Card Equal Grid
   if (widgetType === 'grid_3') {
     return (
-      <section className="rmx-section rmx-categories">
-        <div className="rmx-section-inner">
-          <div className="rmx-section-head">
+      <section className="hps-section hps-categories">
+        <div className="hps-section-inner">
+          <div className="hps-section-head">
             <div>
-              <span className="rmx-section-eyebrow">{eyebrow}</span>
-              <h2 className="rmx-section-title">{title}</h2>
+              <span className="hps-section-eyebrow">{eyebrow}</span>
+              <h2 className="hps-section-title">{title}</h2>
             </div>
           </div>
-          <div className="rmx-cat-equal-grid">
+          <div className="hps-cat-equal-grid">
             {[men, women, kids].map((cat, idx) => (
-              <div key={idx} className="rmx-cat-equal-card" onClick={() => handleCatClick(cat.url)}>
-                <div className="rmx-cat-equal-img" style={{ backgroundImage: `url('${cat.image}')` }} />
-                <div className="rmx-cat-overlay" />
-                <div className="rmx-cat-content">
-                  <span className="rmx-bento-tag">{cat.title}</span>
-                  <h3 className="rmx-bento-heading">{cat.heading}</h3>
-                  <button className="rmx-bento-btn">{cat.cta}</button>
+              <div key={idx} className="hps-cat-equal-card" onClick={() => handleCatClick(cat.url)}>
+                <div className="hps-cat-equal-img" style={{ backgroundImage: `url('${cat.image}')` }} />
+                <div className="hps-cat-overlay" />
+                <div className="hps-cat-content">
+                  <span className="hps-bento-tag">{cat.title}</span>
+                  <h3 className="hps-bento-heading">{cat.heading}</h3>
+                  <button className="hps-bento-btn">{cat.cta}</button>
                 </div>
               </div>
             ))}
@@ -666,23 +666,23 @@ function CategoriesSection({ section, onNav }) {
   // Widget Layout 3: Split 2-Card Layout
   if (widgetType === 'split') {
     return (
-      <section className="rmx-section rmx-categories">
-        <div className="rmx-section-inner">
-          <div className="rmx-section-head">
+      <section className="hps-section hps-categories">
+        <div className="hps-section-inner">
+          <div className="hps-section-head">
             <div>
-              <span className="rmx-section-eyebrow">{eyebrow}</span>
-              <h2 className="rmx-section-title">{title}</h2>
+              <span className="hps-section-eyebrow">{eyebrow}</span>
+              <h2 className="hps-section-title">{title}</h2>
             </div>
           </div>
-          <div className="rmx-cat-split-grid">
+          <div className="hps-cat-split-grid">
             {[men, women].map((cat, idx) => (
-              <div key={idx} className="rmx-bento-card" style={{ minHeight: '380px' }} onClick={() => handleCatClick(cat.url)}>
-                <div className="rmx-bento-img" style={{ backgroundImage: `url('${cat.image}')` }} />
-                <div className="rmx-bento-overlay" />
-                <div className="rmx-bento-content">
-                  <span className="rmx-bento-tag">{cat.title}</span>
-                  <h3 className="rmx-bento-heading">{cat.heading}</h3>
-                  <button className="rmx-bento-btn">{cat.cta}</button>
+              <div key={idx} className="hps-bento-card" style={{ minHeight: '380px' }} onClick={() => handleCatClick(cat.url)}>
+                <div className="hps-bento-img" style={{ backgroundImage: `url('${cat.image}')` }} />
+                <div className="hps-bento-overlay" />
+                <div className="hps-bento-content">
+                  <span className="hps-bento-tag">{cat.title}</span>
+                  <h3 className="hps-bento-heading">{cat.heading}</h3>
+                  <button className="hps-bento-btn">{cat.cta}</button>
                 </div>
               </div>
             ))}
@@ -694,51 +694,51 @@ function CategoriesSection({ section, onNav }) {
 
   // Widget Layout 4 (Default): Bento 3-Card Grid (Reference match)
   return (
-    <section className="rmx-section rmx-categories">
-      <div className="rmx-section-inner">
-        <div className="rmx-section-head">
+    <section className="hps-section hps-categories">
+      <div className="hps-section-inner">
+        <div className="hps-section-head">
           <div>
-            <span className="rmx-section-eyebrow">{eyebrow}</span>
-            <h2 className="rmx-section-title">{title}</h2>
+            <span className="hps-section-eyebrow">{eyebrow}</span>
+            <h2 className="hps-section-title">{title}</h2>
           </div>
         </div>
 
-        <div className="rmx-bento-grid">
+        <div className="hps-bento-grid">
           {/* Left Column: Tall Men Card */}
           <div
-            className="rmx-bento-card rmx-bento-men"
+            className="hps-bento-card hps-bento-men"
             onClick={() => handleCatClick(men.url)}
             role="button"
             tabIndex={0}
             onKeyDown={e => e.key === 'Enter' && handleCatClick(men.url)}
           >
-            <div className="rmx-bento-img" style={{ backgroundImage: `url('${men.image}')` }} />
-            <div className="rmx-bento-overlay" />
-            <div className="rmx-bento-content">
-              <span className="rmx-bento-tag">{men.title || 'MEN'}</span>
-              <h3 className="rmx-bento-heading">{men.heading || 'Built for Daily\nConfidence'}</h3>
-              <button className="rmx-bento-btn" onClick={(e) => { e.stopPropagation(); handleCatClick(men.url); }}>
+            <div className="hps-bento-img" style={{ backgroundImage: `url('${men.image}')` }} />
+            <div className="hps-bento-overlay" />
+            <div className="hps-bento-content">
+              <span className="hps-bento-tag">{men.title || 'MEN'}</span>
+              <h3 className="hps-bento-heading">{men.heading || 'Built for Daily\nConfidence'}</h3>
+              <button className="hps-bento-btn" onClick={(e) => { e.stopPropagation(); handleCatClick(men.url); }}>
                 {men.cta || 'Shop Men'}
               </button>
             </div>
           </div>
 
           {/* Right Column: Stack of Women and Kids */}
-          <div className="rmx-bento-stack">
+          <div className="hps-bento-stack">
             {/* Top Right: Women */}
             <div
-              className="rmx-bento-card rmx-bento-women"
+              className="hps-bento-card hps-bento-women"
               onClick={() => handleCatClick(women.url)}
               role="button"
               tabIndex={0}
               onKeyDown={e => e.key === 'Enter' && handleCatClick(women.url)}
             >
-              <div className="rmx-bento-img" style={{ backgroundImage: `url('${women.image}')` }} />
-              <div className="rmx-bento-overlay" />
-              <div className="rmx-bento-content">
-                <span className="rmx-bento-tag">{women.title || 'WOMEN'}</span>
-                <h3 className="rmx-bento-heading">{women.heading || 'Designed For\nModern Living'}</h3>
-                <button className="rmx-bento-btn" onClick={(e) => { e.stopPropagation(); handleCatClick(women.url); }}>
+              <div className="hps-bento-img" style={{ backgroundImage: `url('${women.image}')` }} />
+              <div className="hps-bento-overlay" />
+              <div className="hps-bento-content">
+                <span className="hps-bento-tag">{women.title || 'WOMEN'}</span>
+                <h3 className="hps-bento-heading">{women.heading || 'Designed For\nModern Living'}</h3>
+                <button className="hps-bento-btn" onClick={(e) => { e.stopPropagation(); handleCatClick(women.url); }}>
                   {women.cta || 'Shop Women'}
                 </button>
               </div>
@@ -746,18 +746,18 @@ function CategoriesSection({ section, onNav }) {
 
             {/* Bottom Right: Kids */}
             <div
-              className="rmx-bento-card rmx-bento-kids"
+              className="hps-bento-card hps-bento-kids"
               onClick={() => handleCatClick(kids.url)}
               role="button"
               tabIndex={0}
               onKeyDown={e => e.key === 'Enter' && handleCatClick(kids.url)}
             >
-              <div className="rmx-bento-img" style={{ backgroundImage: `url('${kids.image}')` }} />
-              <div className="rmx-bento-overlay" />
-              <div className="rmx-bento-content">
-                <span className="rmx-bento-tag">{kids.title || 'KIDS'}</span>
-                <h3 className="rmx-bento-heading">{kids.heading || 'Comfort For\nEvery Adventure'}</h3>
-                <button className="rmx-bento-btn" onClick={(e) => { e.stopPropagation(); handleCatClick(kids.url); }}>
+              <div className="hps-bento-img" style={{ backgroundImage: `url('${kids.image}')` }} />
+              <div className="hps-bento-overlay" />
+              <div className="hps-bento-content">
+                <span className="hps-bento-tag">{kids.title || 'KIDS'}</span>
+                <h3 className="hps-bento-heading">{kids.heading || 'Comfort For\nEvery Adventure'}</h3>
+                <button className="hps-bento-btn" onClick={(e) => { e.stopPropagation(); handleCatClick(kids.url); }}>
                   {kids.cta || 'Shop Kids'}
                 </button>
               </div>
@@ -832,16 +832,16 @@ function VideoSection({ section, onNav }) {
 
   if (widgetType === 'video_split') {
     return (
-      <section className="rmx-section">
-        <div className="rmx-section-inner">
-          <div className="rmx-video-split-grid">
-            <div className="rmx-video-split-media">
+      <section className="hps-section">
+        <div className="hps-section-inner">
+          <div className="hps-video-split-grid">
+            <div className="hps-video-split-media">
               {hasUploadedVideo && !videoError ? (
                 isEmbed ? (
                   <iframe
                     key={activeVideoUrl}
                     src={videoSource.embedUrl}
-                    className="rmx-video-el"
+                    className="hps-video-el"
                     style={{ width: '100%', height: '100%', minHeight: '340px', border: 'none' }}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
@@ -860,28 +860,28 @@ function VideoSection({ section, onNav }) {
                     onPlay={() => setPlaying(true)}
                     onPause={() => setPlaying(false)}
                     onError={() => setVideoError(true)}
-                    className="rmx-video-el"
+                    className="hps-video-el"
                   >
                     <source src={activeVideoUrl} />
                   </video>
                 )
               ) : (
                 <div
-                  className="rmx-video-placeholder"
+                  className="hps-video-placeholder"
                   style={{ backgroundImage: `url('${activePoster}')` }}
                 />
               )}
             </div>
-            <div className="rmx-video-split-text">
-              {config.eyebrow && <span className="rmx-hero-eyebrow">{config.eyebrow}</span>}
-              <h2 className="rmx-section-title" style={{ fontSize: '32px', margin: '8px 0 16px' }}>{config.heading || 'Move with Ramroxa'}</h2>
-              <p className="rmx-hero-desc" style={{ color: '#555', marginBottom: '24px' }}>{config.description || 'Step into style that moves with you. Engineered for comfort, designed for everyday elevation.'}</p>
+            <div className="hps-video-split-text">
+              {config.eyebrow && <span className="hps-hero-eyebrow">{config.eyebrow}</span>}
+              <h2 className="hps-section-title" style={{ fontSize: '32px', margin: '8px 0 16px' }}>{config.heading || 'Move with Hipshade'}</h2>
+              <p className="hps-hero-desc" style={{ color: '#555', marginBottom: '24px' }}>{config.description || 'Step into style that moves with you. Engineered for comfort, designed for everyday elevation.'}</p>
               <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-                <button className="rmx-btn-primary" onClick={() => handleCta(config.ctaUrl)}>
+                <button className="hps-btn-primary" onClick={() => handleCta(config.ctaUrl)}>
                   {config.cta || 'Explore Collection'}
                 </button>
                 {hasUploadedVideo && !isEmbed && !videoError && (
-                  <button className="rmx-btn-outline" onClick={togglePlay}>
+                  <button className="hps-btn-outline" onClick={togglePlay}>
                     {playing ? 'Pause' : 'Play'}
                   </button>
                 )}
@@ -895,14 +895,14 @@ function VideoSection({ section, onNav }) {
 
   // Full-width background video with overlay
   return (
-    <section className="rmx-video-section">
-      <div className="rmx-video-wrap">
+    <section className="hps-video-section">
+      <div className="hps-video-wrap">
         {hasUploadedVideo && !videoError ? (
           isEmbed ? (
             <iframe
               key={activeVideoUrl}
               src={videoSource.embedUrl}
-              className="rmx-video-el"
+              className="hps-video-el"
               style={{ width: '100%', height: '100%', border: 'none', pointerEvents: 'none', transform: 'scale(1.25)', transformOrigin: 'center center' }}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             />
@@ -919,32 +919,32 @@ function VideoSection({ section, onNav }) {
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
               onError={() => setVideoError(true)}
-              className="rmx-video-el"
+              className="hps-video-el"
             >
               <source src={activeVideoUrl} />
             </video>
           )
         ) : (
           <div
-            className="rmx-video-placeholder"
+            className="hps-video-placeholder"
             style={{ backgroundImage: `url('${activePoster}')` }}
           />
         )}
-        <div className="rmx-video-overlay" />
-        <div className="rmx-video-content">
-          {config.eyebrow && <span className="rmx-hero-eyebrow">{config.eyebrow}</span>}
-          <h2 className="rmx-video-heading">{config.heading || 'Move with Ramroxa'}</h2>
-          <p className="rmx-hero-desc">{config.description || 'Step into style that moves with you. Engineered for comfort, designed for everyday elevation.'}</p>
-          <div className="rmx-hero-actions" style={{ marginTop: '24px', display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button className="rmx-btn-primary" onClick={() => handleCta(config.ctaUrl)}>
+        <div className="hps-video-overlay" />
+        <div className="hps-video-content">
+          {config.eyebrow && <span className="hps-hero-eyebrow">{config.eyebrow}</span>}
+          <h2 className="hps-video-heading">{config.heading || 'Move with Hipshade'}</h2>
+          <p className="hps-hero-desc">{config.description || 'Step into style that moves with you. Engineered for comfort, designed for everyday elevation.'}</p>
+          <div className="hps-hero-actions" style={{ marginTop: '24px', display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button className="hps-btn-primary" onClick={() => handleCta(config.ctaUrl)}>
               {config.cta || 'Explore Collection'}
             </button>
             {hasUploadedVideo && !isEmbed && !videoError && (
               <>
-                <button className="rmx-btn-outline" onClick={togglePlay} style={{ minWidth: '100px' }}>
+                <button className="hps-btn-outline" onClick={togglePlay} style={{ minWidth: '100px' }}>
                   {playing ? '⏸ Pause' : '▶ Play'}
                 </button>
-                <button className="rmx-btn-outline" onClick={toggleMute} style={{ minWidth: '100px' }}>
+                <button className="hps-btn-outline" onClick={toggleMute} style={{ minWidth: '100px' }}>
                   {muted ? '🔇 Unmute' : '🔊 Mute'}
                 </button>
               </>
@@ -964,14 +964,14 @@ function ServiceBenefits({ section }) {
 
   if (widgetType === 'benefits_grid') {
     return (
-      <section className="rmx-section" style={{ background: '#f8f8f8' }}>
-        <div className="rmx-section-inner">
-          <div className="rmx-benefits-grid">
+      <section className="hps-section" style={{ background: '#f8f8f8' }}>
+        <div className="hps-section-inner">
+          <div className="hps-benefits-grid">
             {items.map((b) => (
-              <div key={b.id} className="rmx-benefit-card">
-                <div className="rmx-benefit-icon">{icons[b.icon] || <IconSupport />}</div>
-                <h4 className="rmx-benefit-title">{b.title}</h4>
-                <p className="rmx-benefit-desc">{b.desc}</p>
+              <div key={b.id} className="hps-benefit-card">
+                <div className="hps-benefit-icon">{icons[b.icon] || <IconSupport />}</div>
+                <h4 className="hps-benefit-title">{b.title}</h4>
+                <p className="hps-benefit-desc">{b.desc}</p>
               </div>
             ))}
           </div>
@@ -982,14 +982,14 @@ function ServiceBenefits({ section }) {
 
   // Row with dividers (Default)
   return (
-    <section className="rmx-benefits">
-      <div className="rmx-benefits-inner">
+    <section className="hps-benefits">
+      <div className="hps-benefits-inner">
         {items.map((b) => (
-          <div key={b.id} className="rmx-benefit-item">
-            <div className="rmx-benefit-icon">{icons[b.icon] || <IconSupport />}</div>
-            <div className="rmx-benefit-text">
-              <span className="rmx-benefit-title">{b.title}</span>
-              <span className="rmx-benefit-desc">{b.desc}</span>
+          <div key={b.id} className="hps-benefit-item">
+            <div className="hps-benefit-icon">{icons[b.icon] || <IconSupport />}</div>
+            <div className="hps-benefit-text">
+              <span className="hps-benefit-title">{b.title}</span>
+              <span className="hps-benefit-desc">{b.desc}</span>
             </div>
           </div>
         ))}
@@ -1025,17 +1025,17 @@ function EditorialBlocks({ section, onNav }) {
 
   if (widgetType === 'editorial_cards') {
     return (
-      <section className="rmx-section">
-        <div className="rmx-section-inner">
-          <div className="rmx-editorial-cards-grid">
+      <section className="hps-section">
+        <div className="hps-section-inner">
+          <div className="hps-editorial-cards-grid">
             {items.map((b) => (
-              <div key={b.id} className="rmx-editorial-card">
-                <div className="rmx-editorial-card-img" style={{ backgroundImage: `url('${b.image}')` }} />
-                <div className="rmx-editorial-card-body">
-                  <span className="rmx-hero-eyebrow" style={{ color: '#888' }}>{b.eyebrow}</span>
+              <div key={b.id} className="hps-editorial-card">
+                <div className="hps-editorial-card-img" style={{ backgroundImage: `url('${b.image}')` }} />
+                <div className="hps-editorial-card-body">
+                  <span className="hps-hero-eyebrow" style={{ color: '#888' }}>{b.eyebrow}</span>
                   <h3>{b.heading}</h3>
                   <p>{b.description}</p>
-                  <button className="rmx-btn-primary" onClick={() => handleCta(b.primaryCtaUrl)}>
+                  <button className="hps-btn-primary" onClick={() => handleCta(b.primaryCtaUrl)}>
                     {b.primaryCta}
                   </button>
                 </div>
@@ -1049,17 +1049,17 @@ function EditorialBlocks({ section, onNav }) {
 
   // Alternating Split (Default)
   return (
-    <section className="rmx-editorial">
+    <section className="hps-editorial">
       {items.map((b) => (
-        <div key={b.id} className={`rmx-editorial-block ${b.layout === 'image-right' ? 'image-right' : ''}`}>
-          <div className="rmx-editorial-img" style={{ backgroundImage: `url('${b.image}')` }} />
-          <div className="rmx-editorial-content" style={b.bgColor ? { background: b.bgColor } : undefined}>
-            {b.eyebrow && <span className="rmx-editorial-eyebrow">{b.eyebrow}</span>}
-            <h2 className="rmx-editorial-heading">{b.heading}</h2>
-            {b.description && <p className="rmx-editorial-desc">{b.description}</p>}
-            <div className="rmx-editorial-actions">
+        <div key={b.id} className={`hps-editorial-block ${b.layout === 'image-right' ? 'image-right' : ''}`}>
+          <div className="hps-editorial-img" style={{ backgroundImage: `url('${b.image}')` }} />
+          <div className="hps-editorial-content" style={b.bgColor ? { background: b.bgColor } : undefined}>
+            {b.eyebrow && <span className="hps-editorial-eyebrow">{b.eyebrow}</span>}
+            <h2 className="hps-editorial-heading">{b.heading}</h2>
+            {b.description && <p className="hps-editorial-desc">{b.description}</p>}
+            <div className="hps-editorial-actions">
               {b.primaryCta && (
-                <button className="rmx-btn-primary" onClick={() => handleCta(b.primaryCtaUrl)}>
+                <button className="hps-btn-primary" onClick={() => handleCta(b.primaryCtaUrl)}>
                   {b.primaryCta}
                 </button>
               )}
@@ -1086,17 +1086,17 @@ function CommunityNewsletterSection({ section, onNav }) {
   // Newsletter Centered Widget
   if (widgetType === 'newsletter_centered') {
     return (
-      <section className="rmx-section rmx-newsletter-centered-section">
-        <div className="rmx-section-inner" style={{ maxWidth: '680px', textAlign: 'center' }}>
-          <span className="rmx-hero-eyebrow" style={{ color: '#000' }}>Stay in the loop</span>
-          <h2 className="rmx-section-title" style={{ fontSize: '32px', margin: '8px 0 12px' }}>{config.heading || 'Join the Ramroxa Club'}</h2>
-          <p className="rmx-hero-desc" style={{ color: '#666', margin: '0 auto 24px' }}>
+      <section className="hps-section hps-newsletter-centered-section">
+        <div className="hps-section-inner" style={{ maxWidth: '680px', textAlign: 'center' }}>
+          <span className="hps-hero-eyebrow" style={{ color: '#000' }}>Stay in the loop</span>
+          <h2 className="hps-section-title" style={{ fontSize: '32px', margin: '8px 0 12px' }}>{config.heading || 'Join the Hipshade Club'}</h2>
+          <p className="hps-hero-desc" style={{ color: '#666', margin: '0 auto 24px' }}>
             {config.description || 'Subscribe for early access to drops, private sales and exclusive footwear previews.'}
           </p>
           {submitted ? (
-            <div className="rmx-newsletter-success">✓ Thank you for subscribing! Check your inbox soon.</div>
+            <div className="hps-newsletter-success">✓ Thank you for subscribing! Check your inbox soon.</div>
           ) : (
-            <form onSubmit={handleSubmit} className="rmx-newsletter-form-inline">
+            <form onSubmit={handleSubmit} className="hps-newsletter-form-inline">
               <input
                 type="email"
                 placeholder="Enter your email address..."
@@ -1104,7 +1104,7 @@ function CommunityNewsletterSection({ section, onNav }) {
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
-              <button type="submit" className="rmx-btn-primary">{config.cta || 'Subscribe'}</button>
+              <button type="submit" className="hps-btn-primary">{config.cta || 'Subscribe'}</button>
             </form>
           )}
         </div>
@@ -1115,8 +1115,8 @@ function CommunityNewsletterSection({ section, onNav }) {
   // Newsletter Banner Widget (Dark Full-Width Strip)
   if (widgetType === 'newsletter_banner') {
     return (
-      <section className="rmx-newsletter-dark-banner">
-        <div className="rmx-section-inner" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
+      <section className="hps-newsletter-dark-banner">
+        <div className="hps-section-inner" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
           <div>
             <h3 style={{ fontSize: '24px', fontWeight: 800, margin: '0 0 6px', color: '#fff' }}>{config.heading || 'Get 10% Off Your First Order'}</h3>
             <p style={{ color: '#aaa', margin: 0, fontSize: '13px' }}>{config.description || 'Be the first to know about new arrivals and exclusive store drops.'}</p>
@@ -1133,7 +1133,7 @@ function CommunityNewsletterSection({ section, onNav }) {
                 style={{ padding: '10px 16px', borderRadius: '999px', border: '1px solid #444', background: '#222', color: '#fff', fontSize: '13px', outline: 'none' }}
                 required
               />
-              <button type="submit" className="rmx-btn-primary" style={{ background: '#fff', color: '#000' }}>{config.cta || 'Join'}</button>
+              <button type="submit" className="hps-btn-primary" style={{ background: '#fff', color: '#000' }}>{config.cta || 'Join'}</button>
             </form>
           )}
         </div>
@@ -1144,25 +1144,25 @@ function CommunityNewsletterSection({ section, onNav }) {
   // Community Gallery Widget (Default)
   const images = config.images || [];
   return (
-    <section className="rmx-community">
-      <div className="rmx-community-header">
-        <div className="rmx-community-title-wrap">
-          <h2 className="rmx-community-heading">{config.heading || 'See our community'}</h2>
-          <span className="rmx-community-subheading">{config.subheading || 'in modern silhouettes'}</span>
+    <section className="hps-community">
+      <div className="hps-community-header">
+        <div className="hps-community-title-wrap">
+          <h2 className="hps-community-heading">{config.heading || 'See our community'}</h2>
+          <span className="hps-community-subheading">{config.subheading || 'in modern silhouettes'}</span>
         </div>
-        {config.description && <p className="rmx-community-desc">{config.description}</p>}
+        {config.description && <p className="hps-community-desc">{config.description}</p>}
         {config.cta && (
-          <a href={config.ctaUrl || 'https://instagram.com'} target="_blank" rel="noopener noreferrer" className="rmx-community-btn">
+          <a href={config.ctaUrl || 'https://instagram.com'} target="_blank" rel="noopener noreferrer" className="hps-community-btn">
             {config.cta}
           </a>
         )}
       </div>
 
-      <div className="rmx-community-gallery" aria-label="Community Gallery">
+      <div className="hps-community-gallery" aria-label="Community Gallery">
         {[0, 1, 2, 3].map((groupIndex) => (
           <div
             key={groupIndex}
-            className="rmx-community-track"
+            className="hps-community-track"
             aria-hidden={groupIndex > 0 ? "true" : undefined}
           >
             {images.map((imgItem, idx) => {
@@ -1170,7 +1170,7 @@ function CommunityNewsletterSection({ section, onNav }) {
               return (
                 <div
                   key={`${groupIndex}-${imgItem?.id || idx}`}
-                  className="rmx-community-img"
+                  className="hps-community-img"
                   style={{ backgroundImage: `url('${src}')` }}
                   onClick={() => onNav('collections', { colFilter: 'all' })}
                   role="button"
@@ -1186,7 +1186,7 @@ function CommunityNewsletterSection({ section, onNav }) {
 }
 
 // ─── MAIN HOMEPAGE COMPONENT ──────────────────────────────────────────────────
-export default function RamroxaHomepage({
+export default function HipshadeHomepage({
   catalog = [],
   onOpenProduct = () => { },
   onNav = () => { },
@@ -1219,13 +1219,13 @@ export default function RamroxaHomepage({
     });
 
     // Listen to live CMS updates from Admin
-    window.addEventListener('rmx-homepage-updated', refresh);
+    window.addEventListener('hps-homepage-updated', refresh);
     window.addEventListener('storage', refresh);
     window.addEventListener('focus', refresh);
 
     return () => {
       mounted = false;
-      window.removeEventListener('rmx-homepage-updated', refresh);
+      window.removeEventListener('hps-homepage-updated', refresh);
       window.removeEventListener('storage', refresh);
       window.removeEventListener('focus', refresh);
     };
@@ -1234,7 +1234,7 @@ export default function RamroxaHomepage({
   const sections = cmsConfig.sections || DEFAULT_HOMEPAGE_CONFIG.sections;
 
   return (
-    <div className="rmx-homepage">
+    <div className="hps-homepage">
       {sections.map((section) => {
         if (!section.enabled) return null;
 

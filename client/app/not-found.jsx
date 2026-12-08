@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 
 export const metadata = {
-  title: '404 — Page Not Found | RamroXa Nepal',
+  title: '404 — Page Not Found | Hipshade Nepal',
   description: 'The page you are looking for does not exist or has been moved.',
   robots: {
     index: false,

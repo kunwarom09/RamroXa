@@ -4,9 +4,9 @@ import { connectDB, disconnectDB } from '../config/db.js';
 import logger from '../config/logger.js';
 
 export async function createAdminUser(
-  email = 'admin@zylo.com.np',
+  email = 'admin@hipshade.com',
   password = 'AdminPassword123!',
-  name = 'Zylo Admin'
+  name = 'Hipshade Admin'
 ) {
   logger.info(`Creating admin user for: ${email}`);
   await connectDB();

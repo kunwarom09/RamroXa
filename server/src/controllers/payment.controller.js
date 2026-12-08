@@ -3,7 +3,7 @@ import paymentService from '../services/payment.service.js';
 
 export const initiateEsewa = asyncHandler(async (req, res) => {
   const { orderId } = req.body;
-  const guestToken = req.headers['x-guest-token'] || req.cookies?.zylo_guest_token;
+  const guestToken = req.headers['x-guest-token'] || req.cookies?.hipshade_guest_token;
   const result = await paymentService.initiateEsewaPayment({
     orderId,
     user: req.user,
@@ -21,7 +21,7 @@ export const handleEsewaWebhook = asyncHandler(async (req, res) => {
 
 export const initiateFonepay = asyncHandler(async (req, res) => {
   const { orderId } = req.body;
-  const guestToken = req.headers['x-guest-token'] || req.cookies?.zylo_guest_token;
+  const guestToken = req.headers['x-guest-token'] || req.cookies?.hipshade_guest_token;
   const result = await paymentService.initiateFonepayPayment({
     orderId,
     user: req.user,

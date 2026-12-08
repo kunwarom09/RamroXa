@@ -7,7 +7,7 @@ export const createOrder = asyncHandler(async (req, res) => {
     req.headers['x-idempotency-key'] ||
     req.body.idempotencyKey;
 
-  const guestToken = req.headers['x-guest-token'] || req.cookies?.zylo_guest_token;
+  const guestToken = req.headers['x-guest-token'] || req.cookies?.hipshade_guest_token;
 
   const order = await orderService.createOrder({
     user: req.user,
@@ -29,7 +29,7 @@ export const createOrder = asyncHandler(async (req, res) => {
 });
 
 export const getOrderById = asyncHandler(async (req, res) => {
-  const guestToken = req.headers['x-guest-token'] || req.cookies?.zylo_guest_token;
+  const guestToken = req.headers['x-guest-token'] || req.cookies?.hipshade_guest_token;
   const orderNo = req.query.orderNo;
 
   const order = await orderService.getOrderById({

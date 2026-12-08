@@ -1,4 +1,4 @@
-# RamroXa E-Commerce Platform
+# Hipshade E-Commerce Platform
 
 A production-ready, full-stack E-Commerce platform built with **Next.js 14**, **Node.js/Express**, and **MongoDB**.
 
@@ -11,7 +11,7 @@ A production-ready, full-stack E-Commerce platform built with **Next.js 14**, **
 ```bash
 # Clone the repository
 git clone https://github.com/kunwarom09/RamroXa.git
-cd RamroXa
+cd Hipshade
 
 # Install Server dependencies
 cd server
@@ -27,8 +27,8 @@ npm install
 ## 🗄️ Database Setup
 
 Configure your MongoDB instance connection string via `MONGODB_URI` in `server/.env` (or via your production deployment environment variables).
-- **Development**: Connect to a local MongoDB instance (`mongodb://localhost:27017/zylo_ecommerce`) or cloud database.
-- **Production**: Provide your external MongoDB Atlas connection URI (e.g. `mongodb+srv://<user>:<password>@cluster0.xxx.mongodb.net/ramroxa?retryWrites=true&w=majority`).
+- **Development**: Connect to a local MongoDB instance (`mongodb://localhost:27017/hipshade_ecommerce`) or cloud database.
+- **Production**: Provide your external MongoDB Atlas connection URI (e.g. `mongodb+srv://<user>:<password>@cluster0.xxx.mongodb.net/hipshade?retryWrites=true&w=majority`).
 - On first launch, the backend will **auto-seed** the catalog from repository seeds in `server/seeds/` if the database is empty, including default categories, warehouses, products, inventory, and the initial Super Admin account.
 
 ### Useful Database Commands (in `server/` directory):
@@ -74,7 +74,7 @@ npm run dev
 
 | Role | Email | Password | Access |
 | :--- | :--- | :--- | :--- |
-| **Super Admin** | `admin@zylo.com.np` | `AdminPassword123!` | Full Admin Panel & Storefront |
+| **Super Admin** | `admin@hipshade.com` | `AdminPassword123!` | Full Admin Panel & Storefront |
 
 ---
 
@@ -90,7 +90,7 @@ npm test
 
 ## 📧 Email Verification System & Diagnostics
 
-The RamroXa email verification system is architected for seamless collaboration and production readiness:
+The Hipshade email verification system is architected for seamless collaboration and production readiness:
 
 ### 1. Zero-Friction Development Mode (Default)
 - When starting fresh with default `.env` placeholders, the server operates in **Development Preview Mode**.
@@ -130,7 +130,7 @@ npm run email:test -- --to=your_email@gmail.com
 ## 📂 Project Architecture
 
 ```
-RamroXa/
+Hipshade/
 ├── client/                     # Next.js 14 App Router Frontend
 │   ├── app/                    # Pages (Shop, Checkout, Auth, Admin, Verify Email)
 │   ├── components/             # React Storefront & UI components

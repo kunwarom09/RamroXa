@@ -1,20 +1,20 @@
 import fs from 'fs';
 import path from 'path';
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://ramroxa.com').replace(/\/$/, '');
-export const SITE_NAME = 'RamroXa';
-export const DEFAULT_TITLE = 'RamroXa — Outdoor Gear, Hiking Shoes & Backpacks Nepal';
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://hipshade.com').replace(/\/$/, '');
+export const SITE_NAME = 'Hipshade';
+export const DEFAULT_TITLE = 'Hipshade — Outdoor Gear, Hiking Shoes & Backpacks Nepal';
 export const DEFAULT_DESCRIPTION =
   'Shop authentic outdoor hiking shoes, waterproof travelling backpacks, trekking footwear and everyday essentials in Nepal. Quality craftsmanship, durable gear, fast delivery in Kathmandu and nationwide.';
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/ramroxa-logo.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/hipshade-logo.png`;
 export const LOCALE = 'en_NP';
 
 export const BUSINESS_INFO = {
-  name: 'RamroXa',
-  legalName: 'RamroXa Outdoor & Apparel Pvt. Ltd.',
+  name: 'Hipshade',
+  legalName: 'Hipshade Outdoor & Apparel Pvt. Ltd.',
   url: SITE_URL,
-  logo: `${SITE_URL}/ramroxa-logo.png`,
-  email: 'support@ramroxa.com', // TODO: Update with real business email
+  logo: `${SITE_URL}/hipshade-logo.png`,
+  email: 'support@hipshade.com', // TODO: Update with real business email
   phone: '+977-9841234567', // TODO: Update with real business phone
   address: {
     streetAddress: 'New Road',
@@ -30,10 +30,10 @@ export const BUSINESS_INFO = {
   openingHours: 'Mo-Sa 09:00-19:00',
   priceRange: 'NPR 1000 - NPR 35000',
   socialProfiles: [
-    'https://www.facebook.com/ramroxa', // TODO: Update with real profile
-    'https://www.instagram.com/ramroxa', // TODO: Update with real profile
-    'https://twitter.com/ramroxa', // TODO: Update with real profile
-    'https://www.tiktok.com/@ramroxa' // TODO: Update with real profile
+    'https://www.facebook.com/hipshade', // TODO: Update with real profile
+    'https://www.instagram.com/hipshade', // TODO: Update with real profile
+    'https://twitter.com/hipshade', // TODO: Update with real profile
+    'https://www.tiktok.com/@hipshade' // TODO: Update with real profile
   ]
 };
 
@@ -66,7 +66,7 @@ export function constructMetadata({
     'trekking gear Kathmandu',
     'Humtto shoes Nepal',
     'waterproof bag Kathmandu',
-    'RamroXa'
+    'Hipshade'
   ]
 } = {}) {
   const cleanPath = path ? (path.startsWith('/') ? path : `/${path}`) : '';
@@ -126,7 +126,7 @@ export function constructMetadata({
       title: formattedTitle,
       description: metaDesc,
       images: [fullImageUrl],
-      creator: '@ramroxa' // TODO: Update with real Twitter handle
+      creator: '@hipshade' // TODO: Update with real Twitter handle
     }
   };
 }
@@ -327,7 +327,7 @@ export function generateProductSchema(product) {
     name: product.name,
     image: fullImages,
     description: sanitizeMetaDescription(product.description || product.desc || product.name),
-    sku: product.sku || `RMX-${product.slug}`,
+    sku: product.sku || `HPS-${product.slug}`,
     mpn: product.sku || product.id,
     brand: {
       '@type': 'Brand',

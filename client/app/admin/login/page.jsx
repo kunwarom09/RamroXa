@@ -9,8 +9,8 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const redirectTarget = searchParams ? searchParams.get('redirect') || '/admin/dashboard' : '/admin/dashboard';
 
-  const [email, setEmail] = useState('admin@zylo.com.np');
-  const [password, setPassword] = useState('AdminPassword123!');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -22,9 +22,10 @@ function LoginForm() {
       const res = await api.post('/api/auth/admin/login', { email, password });
       const token = res?.data?.accessToken || res?.accessToken;
       if (token) {
-        localStorage.setItem('zylo_access_token', token);
-        localStorage.setItem('zylo_admin_token', token);
-        document.cookie = `zylo_access_token=${token}; path=/; max-age=86400; SameSite=Lax;`;
+        localStorage.setItem('hipshade_access_token', token);
+        localStorage.setItem('hipshade_admin_token', token);
+        const secureAttr = typeof window !== 'undefined' && window.location.protocol === 'https:' ? ' Secure;' : '';
+        document.cookie = `hipshade_access_token=${token}; path=/; max-age=86400; SameSite=Lax;${secureAttr}`;
       }
       window.location.href = redirectTarget;
     } catch (err) {
@@ -36,7 +37,7 @@ function LoginForm() {
 
   return (
     <div className="login-card">
-      <div className="brand"><img src="/assets/ramroxa-logo.png" alt="Ramroxa" style={{ height: 24 }} /></div>
+      <div className="brand"><img src="/assets/hipshade-logo.png" alt="Hipshade" style={{ height: 24 }} /></div>
       <h2>Sign in to admin</h2>
       <form onSubmit={handleSubmit}>
         <div className="field">
@@ -44,7 +45,7 @@ function LoginForm() {
           <input
             id="email"
             type="email"
-            placeholder="admin@zylo.com.np"
+            placeholder="admin@hipshade.com"
             autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -78,11 +79,6 @@ function LoginForm() {
           {loading ? 'Signing in...' : 'Sign in to Dashboard'}
         </button>
       </form>
-      <div style={{ marginTop: '16px', padding: '10px', background: 'var(--muted, #f5f5f4)', borderRadius: '6px', fontSize: '12px', color: 'var(--muted-foreground)' }}>
-        <strong>Demo Admin Credentials:</strong><br />
-        Email: <code style={{ userSelect: 'all' }}>admin@zylo.com.np</code><br />
-        Password: <code style={{ userSelect: 'all' }}>AdminPassword123!</code>
-      </div>
     </div>
   );
 }

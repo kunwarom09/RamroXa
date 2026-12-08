@@ -49,10 +49,10 @@ describe('Bags Capacity Feature (Selectable 1 L Buttons & Range Enforcement)', (
     });
 
     // Create Admin User
-    await createAdminUser('admin_bags_v2@zylo.com.np', 'AdminPass123!', 'Admin');
+    await createAdminUser('admin_bags_v2@hipshade.com', 'AdminPass123!', 'Admin');
     const adminLoginRes = await request(app)
       .post('/api/auth/admin/login')
-      .send({ email: 'admin_bags_v2@zylo.com.np', password: 'AdminPass123!' });
+      .send({ email: 'admin_bags_v2@hipshade.com', password: 'AdminPass123!' });
 
     adminToken = adminLoginRes.body.data.accessToken;
   });

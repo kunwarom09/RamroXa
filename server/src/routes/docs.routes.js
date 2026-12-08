@@ -12,7 +12,7 @@ router.get('/spec.json', (req, res) => {
 
 // Swagger UI Explorer
 router.use('/', swaggerUi.serve, swaggerUi.setup(openapiSpec, {
-  customSiteTitle: 'Zylo API Documentation',
+  customSiteTitle: 'Hipshade API Documentation',
   customCss: '.swagger-ui .topbar { display: none }',
   swaggerOptions: {
     persistAuthorization: true

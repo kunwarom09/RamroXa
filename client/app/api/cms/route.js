@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { verifyAdminRequest } from '../_auth.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +30,11 @@ export async function GET() {
 
 export async function POST(req) {
   try {
+    const auth = await verifyAdminRequest(req);
+    if (!auth.ok) {
+      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+    }
+
     const body = await req.json();
     if (!body || !Array.isArray(body.sections)) {
       return NextResponse.json({ success: false, error: 'Invalid config format: sections array is required' }, { status: 400 });
@@ -44,8 +50,13 @@ export async function POST(req) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(req) {
   try {
+    const auth = await verifyAdminRequest(req);
+    if (!auth.ok) {
+      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+    }
+
     const filePath = getConfigFilepath();
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);

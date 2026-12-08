@@ -1,4 +1,4 @@
-name: Zylo CI Pipeline
+name: Hipshade CI Pipeline
 
 on:
   push:
@@ -29,9 +29,9 @@ jobs:
         working-directory: ./server
         env:
           NODE_ENV: test
-          MONGODB_URI: mongodb://localhost:27017/zylo_test
-          JWT_ACCESS_SECRET: zylo_super_secret_jwt_access_key_test_123456
-          JWT_REFRESH_SECRET: zylo_super_secret_jwt_refresh_key_test_123456
+          MONGODB_URI: mongodb://localhost:27017/hipshade_test
+          JWT_ACCESS_SECRET: hipshade_super_secret_jwt_access_key_test_123456
+          JWT_REFRESH_SECRET: hipshade_super_secret_jwt_refresh_key_test_123456
           RATE_LIMIT_WINDOW_MS: 900000
           RATE_LIMIT_MAX: 1000
         run: npm test

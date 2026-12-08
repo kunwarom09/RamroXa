@@ -64,7 +64,7 @@ export async function runDeploymentSeeder({ force = false } = {}) {
 
     if (adminCount === 0) {
       logger.info('🔑 [deploy:seed] Super Admin account not found. Creating default Super Admin...');
-      const adminEmail = process.env.ADMIN_EMAIL || 'admin@zylo.com.np';
+      const adminEmail = process.env.ADMIN_EMAIL || 'admin@hipshade.com';
       const adminPass = process.env.ADMIN_PASSWORD || 'AdminPassword123!';
       const adminName = process.env.ADMIN_NAME || 'Super Admin';
       await createAdminUser(adminEmail, adminPass, adminName);

@@ -19,7 +19,11 @@ export async function resetDatabase() {
 
   await seedDatabase();
   const { createAdminUser } = await import('./createAdmin.js');
-  await createAdminUser('admin@zylo.com.np', 'AdminPassword123!', 'Super Admin');
+  await createAdminUser(
+    process.env.ADMIN_EMAIL || 'admin@hipshade.com',
+    process.env.ADMIN_PASSWORD || 'AdminPassword123!',
+    process.env.ADMIN_NAME || 'Super Admin'
+  );
   logger.info('✅ Database reset and re-seeded successfully with Super Admin.');
 }
 

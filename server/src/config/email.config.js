@@ -18,7 +18,7 @@ export function getEmailConfig() {
   const service = env.SMTP_SERVICE || '';
   const port = Number(env.SMTP_PORT) || 587;
   const secure = Boolean(env.SMTP_SECURE);
-  const from = env.SMTP_FROM || (user ? `"Ramroxa" <${user}>` : '"Ramroxa" <noreply@ramroxa.com>');
+  const from = env.SMTP_FROM || (user ? `"Hipshade" <${user}>` : '"Hipshade" <noreply@hipshade.com>');
   const frontendUrl = env.FRONTEND_URL || 'http://localhost:3000';
 
   // Check if credentials are user-provided real values (not boilerplate placeholders)

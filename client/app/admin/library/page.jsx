@@ -26,8 +26,8 @@ export default function MediaLibraryPage() {
     const handleUpdate = (e) => {
       setItems(e.detail || getMediaLibrary());
     };
-    window.addEventListener('rmx-media-library-updated', handleUpdate);
-    return () => window.removeEventListener('rmx-media-library-updated', handleUpdate);
+    window.addEventListener('hps-media-library-updated', handleUpdate);
+    return () => window.removeEventListener('hps-media-library-updated', handleUpdate);
   }, []);
 
   const showToast = (msg) => {

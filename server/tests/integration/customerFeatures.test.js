@@ -44,7 +44,7 @@ describe('Phase 6 - Customer Profiles, Addresses, Coupons, Reviews & Wishlist AP
     const variant1 = await Variant.create({
       id: 'v_cust_1',
       productId: testProduct.id,
-      sku: 'ZYL-TEST-001',
+      sku: 'HPS-TEST-001',
       price: 180000,
       options: { Colour: 'Black', Size: 'M' },
       published: true
@@ -59,10 +59,10 @@ describe('Phase 6 - Customer Profiles, Addresses, Coupons, Reviews & Wishlist AP
     });
 
     // 1. Create Admin
-    await createAdminUser('admin@zylo.com.np', 'AdminPass123!', 'Super Admin');
+    await createAdminUser('admin@hipshade.com', 'AdminPass123!', 'Super Admin');
     const adminLogin = await request(app)
       .post('/api/auth/admin/login')
-      .send({ email: 'admin@zylo.com.np', password: 'AdminPass123!' });
+      .send({ email: 'admin@hipshade.com', password: 'AdminPass123!' });
     adminToken = adminLogin.body.data.accessToken;
 
     // 2. Create Customer 1
@@ -186,7 +186,7 @@ describe('Phase 6 - Customer Profiles, Addresses, Coupons, Reviews & Wishlist AP
         .post('/api/admin/coupons')
         .set('Authorization', `Bearer ${adminToken}`)
         .send({
-          code: 'ZYLO10',
+          code: 'HIPSHADE10',
           description: '10% off on orders above Rs 1000',
           discountType: 'percentage',
           discountValue: 10,
@@ -196,7 +196,7 @@ describe('Phase 6 - Customer Profiles, Addresses, Coupons, Reviews & Wishlist AP
         });
 
       expect(res1.status).toBe(201);
-      expect(res1.body.data.coupon.code).toBe('ZYLO10');
+      expect(res1.body.data.coupon.code).toBe('HIPSHADE10');
 
       // 2. Fixed Rs 300 Off Coupon
       const res2 = await request(app)
@@ -219,7 +219,7 @@ describe('Phase 6 - Customer Profiles, Addresses, Coupons, Reviews & Wishlist AP
       const res = await request(app)
         .post('/api/coupons/validate')
         .send({
-          code: 'ZYLO10',
+          code: 'HIPSHADE10',
           subtotal: 180000 // Rs 1,800
         });
 
@@ -232,7 +232,7 @@ describe('Phase 6 - Customer Profiles, Addresses, Coupons, Reviews & Wishlist AP
       const res = await request(app)
         .post('/api/coupons/validate')
         .send({
-          code: 'ZYLO10',
+          code: 'HIPSHADE10',
           subtotal: 50000 // Below minOrderValue of 100000
         });
 

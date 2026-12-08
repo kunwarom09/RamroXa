@@ -1,8 +1,8 @@
 /* TEAM */
-Brand: RamroXa Nepal
-Engineering: RamroXa Technical Team
+Brand: Hipshade Nepal
+Engineering: Hipshade Technical Team
 Location: Kathmandu, Nepal
-Site: https://ramroxa.com
+Site: https://hipshade.com
 
 /* SITE */
 Standards: HTML5, CSS3, ES2024, Next.js 14, Node.js

@@ -15,7 +15,7 @@ export function generateAccessToken(user, sessionId) {
 
   return jwt.sign(payload, env.JWT_ACCESS_SECRET, {
     expiresIn: ACCESS_TOKEN_EXPIRY,
-    issuer: 'zylo-api'
+    issuer: 'hipshade-api'
   });
 }
 
@@ -29,7 +29,7 @@ export function hashToken(token) {
 
 export function verifyAccessToken(token) {
   try {
-    return jwt.verify(token, env.JWT_ACCESS_SECRET, { issuer: 'zylo-api' });
+    return jwt.verify(token, env.JWT_ACCESS_SECRET, { issuer: 'hipshade-api' });
   } catch (err) {
     return null;
   }

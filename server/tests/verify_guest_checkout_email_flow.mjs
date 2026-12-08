@@ -8,7 +8,7 @@ dotenv.config();
 async function runEndToEndVerification() {
   console.log('🚀 Starting Guest-to-User Checkout & Email Verification E2E Flow test...');
 
-  const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/zylo_ecommerce';
+  const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/hipshade_ecommerce';
   await connectDB(mongoUri);
 
   const testEmail = `guest_${Date.now()}@example.com`;

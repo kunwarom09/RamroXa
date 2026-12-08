@@ -289,7 +289,7 @@ function AdminProductsListContent() {
         slug: slugify(src.name + ' (Copy)'),
         sku: (src.sku || 'SKU') + '-CPY',
         categoryId: src.categoryId || 'c_tops',
-        brand: src.brand || 'Zylo',
+        brand: src.brand || 'Hipshade',
         gender: src.gender || 'Unisex',
         basePrice: src.basePrice || (src.price ? src.price * 100 : 150000),
         mrp: src.mrp || 200000,
@@ -469,7 +469,7 @@ function AdminProductsListContent() {
       const encodedUri = encodeURI(csvContent);
       const link = document.createElement('a');
       link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `zylo-master-products-${new Date().toISOString().slice(0, 10)}.csv`);
+      link.setAttribute('download', `hipshade-master-products-${new Date().toISOString().slice(0, 10)}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -762,7 +762,7 @@ function AdminProductsListContent() {
                       <Link href={`/admin/products/${p.id}${typeof window !== 'undefined' && window.location.search ? window.location.search : ''}`} style={{ fontWeight: 500 }}>
                         {p.name}
                       </Link>
-                      <div style={{ fontSize: '11px', color: 'var(--muted-foreground)' }}>{p.brand || 'Zylo'}</div>
+                      <div style={{ fontSize: '11px', color: 'var(--muted-foreground)' }}>{p.brand || 'Hipshade'}</div>
                     </td>
                     <td><code>{p.sku}</code></td>
                     <td>{cat ? cat.name : '-'}</td>

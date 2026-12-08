@@ -25,7 +25,7 @@ describe('Phase 1 - Read-only Catalog & Categories API', () => {
     const variant1 = await Variant.create({
       id: 'v_m1_0',
       productId: 'm1',
-      sku: 'ZYL-APP-00001-BLAC-S',
+      sku: 'HPS-APP-00001-BLAC-S',
       options: { Colour: 'Black', Size: 'S' },
       price: 180000,
       published: true
@@ -34,7 +34,7 @@ describe('Phase 1 - Read-only Catalog & Categories API', () => {
     const variant2 = await Variant.create({
       id: 'v_m1_1',
       productId: 'm1',
-      sku: 'ZYL-APP-00001-BLAC-M',
+      sku: 'HPS-APP-00001-BLAC-M',
       options: { Colour: 'Black', Size: 'M' },
       price: 180000,
       published: true
@@ -142,7 +142,7 @@ describe('Phase 1 - Read-only Catalog & Categories API', () => {
       expect(prod.category.id).toBe('c_tops');
       expect(prod.variants.length).toBe(2);
 
-      const v1 = prod.variants.find((v) => v.sku === 'ZYL-APP-00001-BLAC-S');
+      const v1 = prod.variants.find((v) => v.sku === 'HPS-APP-00001-BLAC-S');
       expect(v1.availableStock).toBe(42);
       expect(v1.reservedStock).toBe(2);
       expect(v1.sellableStock).toBe(40);

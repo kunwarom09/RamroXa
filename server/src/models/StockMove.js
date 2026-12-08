@@ -20,7 +20,7 @@ const stockMoveSchema = new mongoose.Schema(
     reference: { type: String, default: '', trim: true },
     before: { type: Number, required: true },
     after: { type: Number, required: true },
-    user: { type: String, default: 'Zylo System' },
+    user: { type: String, default: 'Hipshade System' },
     at: { type: Date, default: Date.now }
   },
   {

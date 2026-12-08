@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { money } from '../../../services/formatters';
 import { api } from '../../../services/apiClient';
 import Icon from '../../../components/admin/Icons';
-import RamroxaReceiptModal from '../../../components/admin/RamroxaReceiptModal';
-import { printThermalReceipt, downloadReceiptPdf } from '../../../services/ramroxaReceiptService';
+import HipshadeReceiptModal from '../../../components/admin/HipshadeReceiptModal';
+import { printThermalReceipt, downloadReceiptPdf } from '../../../services/hipshadeReceiptService';
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState([]);
@@ -107,7 +107,7 @@ export default function AdminOrdersPage() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', 'zylo-orders.csv');
+    link.setAttribute('download', 'hipshade-orders.csv');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -406,8 +406,8 @@ export default function AdminOrdersPage() {
         </div>
       )}
 
-      {/* RAMROXA GLOBAL THERMAL RECEIPT MODAL */}
-      <RamroxaReceiptModal
+      {/* HIPSHADE GLOBAL THERMAL RECEIPT MODAL */}
+      <HipshadeReceiptModal
         order={receiptOrder}
         isOpen={!!receiptOrder}
         onClose={() => setReceiptOrder(null)}

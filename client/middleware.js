@@ -5,8 +5,8 @@ export function middleware(request) {
 
   // Protect all /admin routes, excluding /admin/login
   if (pathname.startsWith('/admin') && pathname !== '/admin/login') {
-    const accessToken = request.cookies.get('zylo_access_token')?.value;
-    const refreshToken = request.cookies.get('zylo_refresh_token')?.value;
+    const accessToken = request.cookies.get('hipshade_access_token')?.value;
+    const refreshToken = request.cookies.get('hipshade_refresh_token')?.value;
 
     if (!accessToken && !refreshToken) {
       const loginUrl = new URL('/admin/login', request.url);

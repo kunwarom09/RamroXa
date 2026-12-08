@@ -5,17 +5,17 @@ import Icon from '../../../components/admin/Icons';
 
 const APP_VERSION = '2.4.0';
 const DB_VERSION = 7;
-const SETTINGS_KEYS = ['rmx_admin_settings', 'zylo_admin_settings', 'zylo_settings'];
-const TEAM_KEY = 'rmx_admin_team';
+const SETTINGS_KEYS = ['hps_admin_settings', 'hipshade_admin_settings', 'hipshade_settings'];
+const TEAM_KEY = 'hps_admin_team';
 
 const DEFAULT_SETTINGS = {
-  company: 'Ramroxa Pvt. Ltd.',
-  email: 'hello@ramroxa.com',
+  company: 'Hipshade Pvt. Ltd.',
+  email: 'hello@hipshade.com',
   phone: '+977 1-4123456',
   address: 'Thamel, Kathmandu, Nepal',
   pan: '601234567',
   vatRate: 13,
-  invPrefix: 'RMX-',
+  invPrefix: 'HPS-',
   currency: 'NPR',
   timezone: 'Asia/Kathmandu',
   fiscalYear: '2082/83',
@@ -28,9 +28,7 @@ const DEFAULT_SETTINGS = {
 };
 
 const DEFAULT_TEAM = [
-  { id: '1', name: 'Super Admin', email: 'admin@ramroxa.com', role: 'Super Admin', status: 'Active', tfa: true, isDefault: true },
-  { id: '2', name: 'Store Operations', email: 'manager@ramroxa.com', role: 'Store Manager', status: 'Active', tfa: true, isDefault: true },
-  { id: '3', name: 'Support & Sales', email: 'sales@ramroxa.com', role: 'Sales Agent', status: 'Active', tfa: false, isDefault: true }
+  { id: '1', name: 'Super Admin', email: 'admin@hipshade.com', role: 'Super Admin', status: 'Active', tfa: false, isDefault: true }
 ];
 
 export default function AdminSettingsPage() {
@@ -105,13 +103,13 @@ export default function AdminSettingsPage() {
           api.get('/api/admin/customers')
         ]);
         setDbStats({
-          products: prod.status === 'fulfilled' ? (prod.value.data?.products || prod.value.data || []).length : 12,
-          categories: cat.status === 'fulfilled' ? (cat.value.data?.categories || cat.value.data || []).length : 6,
-          inventory: inv.status === 'fulfilled' ? (inv.value.data?.inventory || inv.value.data || []).length : 45,
-          orders: ord.status === 'fulfilled' ? (ord.value.data?.orders || ord.value.data || []).length : 8,
-          returns: ret.status === 'fulfilled' ? (ret.value.data?.returns || ret.value.data?.data || ret.value.data || []).length : 2,
-          purchases: purch.status === 'fulfilled' ? (purch.value.data?.purchases || purch.value.data || []).length : 5,
-          customers: cust.status === 'fulfilled' ? (cust.value.data?.customers || cust.value.data || []).length : 14
+          products: prod.status === 'fulfilled' ? (prod.value.data?.products || prod.value.data || []).length : 0,
+          categories: cat.status === 'fulfilled' ? (cat.value.data?.categories || cat.value.data || []).length : 0,
+          inventory: inv.status === 'fulfilled' ? (inv.value.data?.inventory || inv.value.data || []).length : 0,
+          orders: ord.status === 'fulfilled' ? (ord.value.data?.orders || ord.value.data || []).length : 0,
+          returns: ret.status === 'fulfilled' ? (ret.value.data?.returns || ret.value.data?.data || ret.value.data || []).length : 0,
+          purchases: purch.status === 'fulfilled' ? (purch.value.data?.purchases || purch.value.data || []).length : 0,
+          customers: cust.status === 'fulfilled' ? (cust.value.data?.customers || cust.value.data || []).length : 0
         });
       } catch (e) {
         // Safe fallback
@@ -127,8 +125,8 @@ export default function AdminSettingsPage() {
         SETTINGS_KEYS.forEach(key => {
           localStorage.setItem(key, JSON.stringify(settings));
         });
-        window.dispatchEvent(new CustomEvent('rmx-settings-updated', { detail: settings }));
-        window.dispatchEvent(new CustomEvent('zylo-settings-updated', { detail: settings }));
+        window.dispatchEvent(new CustomEvent('hps-settings-updated', { detail: settings }));
+        window.dispatchEvent(new CustomEvent('hipshade-settings-updated', { detail: settings }));
       }
       showToast('✓ Settings saved successfully!');
     } catch (err) {
@@ -164,7 +162,7 @@ export default function AdminSettingsPage() {
       const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(backup, null, 2));
       const link = document.createElement('a');
       link.setAttribute('href', dataStr);
-      link.setAttribute('download', `ramroxa_backup_${new Date().toISOString().slice(0, 10)}.json`);
+      link.setAttribute('download', `hipshade_backup_${new Date().toISOString().slice(0, 10)}.json`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -202,7 +200,7 @@ export default function AdminSettingsPage() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.setAttribute('href', url);
-      link.setAttribute('download', `ramroxa_catalog_${new Date().toISOString().slice(0, 10)}.csv`);
+      link.setAttribute('download', `hipshade_catalog_${new Date().toISOString().slice(0, 10)}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -294,10 +292,10 @@ export default function AdminSettingsPage() {
         localStorage.setItem(key, JSON.stringify(DEFAULT_SETTINGS));
       });
       localStorage.setItem(TEAM_KEY, JSON.stringify(DEFAULT_TEAM));
-      window.dispatchEvent(new CustomEvent('rmx-settings-updated', { detail: DEFAULT_SETTINGS }));
-      window.dispatchEvent(new CustomEvent('zylo-settings-updated', { detail: DEFAULT_SETTINGS }));
+      window.dispatchEvent(new CustomEvent('hps-settings-updated', { detail: DEFAULT_SETTINGS }));
+      window.dispatchEvent(new CustomEvent('hipshade-settings-updated', { detail: DEFAULT_SETTINGS }));
     }
-    showToast('Settings reset to default Ramroxa values.');
+    showToast('Settings reset to default Hipshade values.');
   };
 
   const handleAddTeamMember = (e) => {
@@ -486,9 +484,9 @@ export default function AdminSettingsPage() {
               }}>
                 <div style={{ fontWeight: 600, color: 'var(--primary)', marginBottom: '6px' }}>Invoice Receipt &amp; Footer Branding Preview:</div>
                 <div style={{ color: 'var(--muted-foreground)', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                  <div><strong>Legal Entity:</strong> {settings.company || 'Ramroxa Pvt. Ltd.'}</div>
+                  <div><strong>Legal Entity:</strong> {settings.company || 'Hipshade Pvt. Ltd.'}</div>
                   <div><strong>Address:</strong> {settings.address || 'Thamel, Kathmandu, Nepal'}</div>
-                  <div><strong>Contact:</strong> {settings.phone || '+977 1-4123456'} &bull; {settings.email || 'hello@ramroxa.com'}</div>
+                  <div><strong>Contact:</strong> {settings.phone || '+977 1-4123456'} &bull; {settings.email || 'hello@hipshade.com'}</div>
                   <div><strong>Currency &amp; Time:</strong> {settings.currency || 'NPR'} ({settings.timezone || 'Asia/Kathmandu'})</div>
                 </div>
               </div>
@@ -534,7 +532,7 @@ export default function AdminSettingsPage() {
                 <label style={{ display: 'block', fontSize: '13px', marginBottom: '6px', color: 'var(--primary)' }}>Invoice Number Prefix</label>
                 <input
                   type="text"
-                  value={settings.invPrefix || 'RMX-'}
+                  value={settings.invPrefix || 'HPS-'}
                   onChange={(e) => setSettings({ ...settings, invPrefix: e.target.value })}
                   style={{ background: 'var(--canvas)', color: 'var(--primary)', border: '1px solid var(--border)' }}
                 />
@@ -566,7 +564,7 @@ export default function AdminSettingsPage() {
                 <div>Subtotal: <strong>{settings.currency || 'NPR'} {sampleSubtotal.toLocaleString()}</strong></div>
                 <div>VAT ({settings.vatRate}%): <strong style={{ color: 'var(--accent)' }}>{settings.currency || 'NPR'} {sampleVatAmount.toLocaleString()}</strong></div>
                 <div>Grand Total: <strong style={{ color: 'var(--success)' }}>{settings.currency || 'NPR'} {sampleTotal.toLocaleString()}</strong></div>
-                <div>Next Invoice #: <strong>{settings.invPrefix || 'RMX-'}00042</strong></div>
+                <div>Next Invoice #: <strong>{settings.invPrefix || 'HPS-'}00042</strong></div>
               </div>
             </div>
 
@@ -799,7 +797,7 @@ export default function AdminSettingsPage() {
               <div>
                 <h3 style={{ margin: '0 0 4px', fontSize: '16px', fontWeight: 600, color: 'var(--primary)' }}>Team Members &amp; Staff</h3>
                 <p style={{ margin: 0, fontSize: '13px', color: 'var(--muted-foreground)' }}>
-                  Active administrative accounts permitted to log into Ramroxa Admin.
+                  Active administrative accounts permitted to log into Hipshade Admin.
                 </p>
               </div>
               <button
@@ -1083,7 +1081,7 @@ export default function AdminSettingsPage() {
                 <input
                   type="email"
                   required
-                  placeholder="ramesh@ramroxa.com"
+                  placeholder="ramesh@hipshade.com"
                   value={newMember.email}
                   onChange={(e) => setNewMember({ ...newMember, email: e.target.value })}
                   style={{ background: 'var(--canvas)', color: 'var(--primary)', border: '1px solid var(--border)' }}

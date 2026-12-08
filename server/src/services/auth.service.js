@@ -76,6 +76,8 @@ export async function register(data) {
   } catch (emailErr) {
     console.error('❌ Failed to dispatch verification email:', emailErr.message);
     if (process.env.NODE_ENV === 'production') {
+      await VerificationToken.deleteMany({ user: user._id });
+      await User.deleteOne({ _id: user._id });
       throw ApiError.internal(`Could not send verification email: ${emailErr.message}`);
     }
     emailDeliveryResult = {

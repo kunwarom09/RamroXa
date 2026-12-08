@@ -27,7 +27,7 @@ export default function AdminIrdPage() {
   });
 
   const [settings, setSettings] = useState({
-    company: 'Ramroxa Pvt. Ltd.',
+    company: 'Hipshade Pvt. Ltd.',
     address: 'Kathmandu, Nepal',
     pan: '606387590',
     vatRate: 13
@@ -55,7 +55,7 @@ export default function AdminIrdPage() {
     loadIrdData(monthStr);
     if (typeof window !== 'undefined') {
       try {
-        const saved = localStorage.getItem('rmx_admin_settings') || localStorage.getItem('zylo_admin_settings');
+        const saved = localStorage.getItem('hps_admin_settings') || localStorage.getItem('hipshade_admin_settings');
         if (saved) {
           const parsed = JSON.parse(saved);
           if (parsed && parsed.company) {

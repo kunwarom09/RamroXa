@@ -1191,7 +1191,7 @@ function Container(_p = {}) {
       fontWeight: "700",
       letterSpacing: "2px"
     }
-  }, "RAMROXA"))))), /*#__PURE__*/React.createElement("div", {
+  }, "HIPSHADE"))))), /*#__PURE__*/React.createElement("div", {
     style: {
       position: "relative",
       display: "flex",
@@ -1272,7 +1272,7 @@ function Container(_p = {}) {
       flexShrink: 0,
       alignSelf: "stretch"
     }
-  }, "Contact Zylo"))), /*#__PURE__*/React.createElement("div", {
+  }, "Contact Hipshade"))), /*#__PURE__*/React.createElement("div", {
     style: {
       position: "absolute",
       left: -1.04,
@@ -2229,7 +2229,7 @@ function Container(_p = {}) {
       flexShrink: 0,
       alignSelf: "stretch"
     }
-  }, "hello@zylo.com.np"))))), /*#__PURE__*/React.createElement("div", {
+  }, "hello@hipshade.com"))))), /*#__PURE__*/React.createElement("div", {
     style: {
       position: "relative",
       display: "flex",
@@ -2622,7 +2622,7 @@ function Container(_p = {}) {
       fontWeight: "700",
       letterSpacing: "3px"
     }
-  }, "RAMROXA"))))))), /*#__PURE__*/React.createElement("div", {
+  }, "HIPSHADE"))))))), /*#__PURE__*/React.createElement("div", {
     style: {
       position: "absolute",
       left: 0,
@@ -3167,7 +3167,7 @@ function Container(_p = {}) {
       fontWeight: "700",
       letterSpacing: "1.5px"
     }
-  }, "RAMROXA"))))))), /*#__PURE__*/React.createElement("div", {
+  }, "HIPSHADE"))))))), /*#__PURE__*/React.createElement("div", {
     style: {
       position: "relative",
       display: "flex",
@@ -10894,7 +10894,7 @@ function Container(_p = {}) {
       flexShrink: 0,
       alignSelf: "stretch"
     }
-  }, "Zylo")))), /*#__PURE__*/React.createElement("div", {
+  }, "Hipshade")))), /*#__PURE__*/React.createElement("div", {
     style: {
       position: "relative",
       width: 63.95,

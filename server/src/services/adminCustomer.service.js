@@ -144,7 +144,7 @@ export async function createAdminCustomer(data = {}) {
   const defaultPassword = await bcrypt.hash('CustomerPass123!', 10);
   const user = await User.create({
     name: name.trim(),
-    email: cleanEmail || `customer_${Date.now()}@ramroxa.local`,
+    email: cleanEmail || `customer_${Date.now()}@hipshade.local`,
     phone: (phone || '').trim(),
     permanentAddress: (permanentAddress || '').trim(),
     temporaryAddress: (temporaryAddress || '').trim(),

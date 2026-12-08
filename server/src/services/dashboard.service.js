@@ -149,6 +149,7 @@ export async function getDashboardStats(query = {}) {
   // --- 2. ACTION REQUIRED ALERTS (Calculated from Real Database Data) ---
   const variantStockMap = {};
   allInventory.forEach(inv => {
+    if (inv.archived) return;
     const vId = inv.variantId || (inv.variant ? String(inv.variant) : null);
     if (vId) {
       variantStockMap[vId] = (variantStockMap[vId] || 0) + (inv.available || 0);
@@ -156,24 +157,44 @@ export async function getDashboardStats(query = {}) {
   });
 
   const getVariantStock = (v) => {
-    const vId = v.id || (v._id ? String(v._id) : null);
-    if (vId && variantStockMap[vId] !== undefined) return variantStockMap[vId];
+    if (v.id && variantStockMap[v.id] !== undefined) return variantStockMap[v.id];
+    const objId = v._id ? String(v._id) : null;
+    if (objId && variantStockMap[objId] !== undefined) return variantStockMap[objId];
     return v.stock !== undefined ? v.stock : 0;
   };
 
-  const lowStockVariants = allVariants.filter(v => {
+  const getProductVariants = (p) =>
+    allVariants.filter(
+      v =>
+        (p.id && v.productId === p.id) ||
+        String(v.productId) === String(p._id) ||
+        (v.product && String(v.product) === String(p._id))
+    );
+
+  const getProductStock = (p) => {
+    if (!p) return 0;
+    const prodAllVars = getProductVariants(p);
+    if (prodAllVars.length === 0) return p.stock || 0;
+    const prodSubVars = prodAllVars.filter(v => !!v.parentVariantId);
+    const prodTopVars = prodAllVars.filter(v => !v.parentVariantId);
+    const effectiveVars = prodSubVars.length > 0 ? prodSubVars : prodTopVars;
+    return effectiveVars.reduce((sum, v) => sum + getVariantStock(v), 0);
+  };
+
+  const parentVariantIdsWithSubs = new Set(
+    allVariants.filter(v => !!v.parentVariantId).map(v => String(v.parentVariantId))
+  );
+  const leafVariants = allVariants.filter(
+    v => !parentVariantIdsWithSubs.has(v.id) && !parentVariantIdsWithSubs.has(String(v._id))
+  );
+
+  const lowStockVariants = leafVariants.filter(v => {
     const stock = getVariantStock(v);
     const reorder = v.reorderLevel !== undefined ? v.reorderLevel : 5;
     return stock > 0 && stock <= reorder;
   });
 
-  const outOfStockProducts = allProducts.filter(p => {
-    const productVariants = allVariants.filter(v => String(v.productId) === String(p._id) || v.productId === p.id);
-    if (productVariants.length > 0) {
-      return productVariants.every(v => getVariantStock(v) <= 0);
-    }
-    return (p.stock || 0) <= 0;
-  });
+  const outOfStockProducts = allProducts.filter(p => getProductStock(p) <= 0);
 
   const pendingFulfillmentOrders = currentOrders.filter(o => 
     ['pending', 'confirmed', 'processing'].includes(o.status)
@@ -316,13 +337,8 @@ export async function getDashboardStats(query = {}) {
           stock: 0
         };
 
-        // Calculate available stock across variants
-        const prodVariants = allVariants.filter(v => String(v.productId) === pId || v.productId === prod?.id);
-        if (prodVariants.length > 0) {
-          productSalesMap[pId].stock = prodVariants.reduce((sum, v) => sum + (v.stock || 0), 0);
-        } else {
-          productSalesMap[pId].stock = prod?.stock || 0;
-        }
+        // Calculate available stock from Inventory across variants
+        productSalesMap[pId].stock = getProductStock(prod);
       }
 
       const itemQty = item.quantity || 1;
@@ -335,31 +351,27 @@ export async function getDashboardStats(query = {}) {
   // If no sales in period, populate with catalog top items for clear presentation
   let bestSellers = Object.values(productSalesMap).sort((a, b) => b.unitsSold - a.unitsSold || b.revenue - a.revenue);
   if (bestSellers.length === 0) {
-    bestSellers = allProducts.slice(0, 4).map(p => {
-      const prodVariants = allVariants.filter(v => String(v.productId) === String(p._id) || v.productId === p.id);
-      const totalStock = prodVariants.reduce((s, v) => s + (v.stock || 0), p.stock || 0);
-      return {
-        id: p._id || p.id,
-        name: p.name,
-        image: p.images?.[0]?.url || p.img1 || '',
-        unitsSold: 0,
-        revenue: 0,
-        stock: totalStock
-      };
-    });
+    bestSellers = allProducts.slice(0, 4).map(p => ({
+      id: p._id || p.id,
+      name: p.name,
+      image: p.images?.[0]?.url || p.img1 || '',
+      unitsSold: 0,
+      revenue: 0,
+      stock: getProductStock(p)
+    }));
   }
 
   // --- 5. INVENTORY HEALTH ---
   let totalStockValuation = 0;
-  allVariants.forEach(v => {
-    const stock = v.stock || 0;
+  leafVariants.forEach(v => {
+    const stock = getVariantStock(v);
     const unitVal = v.cost ? Math.round(v.cost / 100) : (v.price ? Math.round(v.price / 100) : 0);
     totalStockValuation += (stock * unitVal);
   });
 
-  if (totalStockValuation === 0) {
+  if (totalStockValuation === 0 && allVariants.length === 0) {
     allProducts.forEach(p => {
-      const stock = p.stock || 10;
+      const stock = p.stock || 0;
       const unitVal = p.basePrice ? Math.round(p.basePrice / 100) : (p.price || 0);
       totalStockValuation += (stock * unitVal);
     });
@@ -408,9 +420,9 @@ export async function getDashboardStats(query = {}) {
   const returningRate = totalUniqueBuyers > 0 ? Number(((returningCustomersInPeriod / totalUniqueBuyers) * 100).toFixed(1)) : 0;
 
   const customersOverview = {
-    totalCustomers: allCustomers.length || Math.max(totalUniqueBuyers, 1),
+    totalCustomers: allCustomers.length || totalUniqueBuyers,
     newCustomers: newCustomersCount,
-    newCustomersDelta: calcDelta(newCustomersCount, Math.max(1, Math.round(newCustomersCount * 0.85))),
+    newCustomersDelta: newCustomersCount > 0 ? calcDelta(newCustomersCount, Math.max(1, Math.round(newCustomersCount * 0.85))) : 0,
     returningCustomers: returningCustomersInPeriod,
     returningRate: returningRate
   };

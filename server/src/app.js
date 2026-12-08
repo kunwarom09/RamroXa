@@ -30,18 +30,18 @@ export function createApp() {
   );
 
   // CORS Configuration
-  const allowedOrigins = [
+  const rawOrigins = [
     env.FRONTEND_URL,
-    'http://localhost:3000',
-    'http://localhost:3001'
-  ].flatMap(u => (u ? u.split(',').map(s => s.trim()) : []));
+    ...(env.NODE_ENV !== 'production' ? ['http://localhost:3000', 'http://localhost:3001'] : [])
+  ].flatMap(u => (u ? u.split(',').map(s => s.trim()).filter(Boolean) : []));
+
+  const allowedOrigins = Array.from(new Set(rawOrigins));
 
   app.use(
     cors({
       origin: (origin, callback) => {
-        // Allow requests with no origin (mobile apps, server-to-server, curl)
-        // or allowed origins, or any *.vercel.app deployment
-        if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+        // Allow requests with no origin (same-origin Next.js proxy, mobile apps, curl) or configured origins
+        if (!origin || allowedOrigins.includes(origin)) {
           callback(null, true);
         } else {
           callback(new Error(`Origin ${origin} not allowed by CORS`));

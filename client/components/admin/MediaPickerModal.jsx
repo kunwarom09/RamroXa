@@ -499,7 +499,7 @@ export function VideoPickerField({
   const presets = [
     {
       name: '🎬 Local Brand Video',
-      url: '/videos/ramroxa-brand-video.mp4',
+      url: '/videos/hipshade-brand-video.mp4',
       poster: '/assets/59a3737ee018272f.q.jpg'
     },
     {
@@ -729,11 +729,11 @@ export function VideoPickerField({
                     }}
                     onClick={() => {
                       setLoadError(null);
-                      onChange('/videos/ramroxa-brand-video.mp4');
+                      onChange('/videos/hipshade-brand-video.mp4');
                       if (onPosterChange) onPosterChange('/assets/59a3737ee018272f.q.jpg');
                     }}
                   >
-                    ✨ Use Official Brand Video (/videos/ramroxa-brand-video.mp4)
+                    ✨ Use Official Brand Video (/videos/hipshade-brand-video.mp4)
                   </button>
                 </div>
               )}

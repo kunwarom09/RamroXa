@@ -74,7 +74,7 @@ export const metadata = {
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
-    creator: '@ramroxa'
+    creator: '@hipshade'
   },
   icons: {
     icon: [

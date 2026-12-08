@@ -28,7 +28,7 @@ describe('Phase 8 - Production Hardening, OpenAPI Documentation & Observability 
       const res = await request(app).get('/health');
       expect(res.status).toBe(200);
       expect(res.body.status).toBe('ok');
-      expect(res.body.service).toBe('zylo-api');
+      expect(res.body.service).toBe('hipshade-api');
       expect(res.body.uptime).toBeDefined();
     });
 
@@ -80,7 +80,7 @@ describe('Phase 8 - Production Hardening, OpenAPI Documentation & Observability 
       const res = await request(app).get('/api/docs/spec.json');
       expect(res.status).toBe(200);
       expect(res.body.openapi).toBe('3.0.3');
-      expect(res.body.info.title).toBe('Zylo E-Commerce API');
+      expect(res.body.info.title).toBe('Hipshade E-Commerce API');
       expect(res.body.paths['/api/auth/login']).toBeDefined();
       expect(res.body.paths['/api/orders']).toBeDefined();
       expect(res.body.paths['/api/admin/finance/journal']).toBeDefined();
@@ -89,7 +89,7 @@ describe('Phase 8 - Production Hardening, OpenAPI Documentation & Observability 
     it('GET /api/docs should serve Swagger UI HTML page', async () => {
       const res = await request(app).get('/api/docs/');
       expect(res.status).toBe(200);
-      expect(res.text).toContain('Zylo API Documentation');
+      expect(res.text).toContain('Hipshade API Documentation');
       expect(res.text).toContain('swagger-ui');
       expect(res.text).toContain('swagger-ui-bundle.js');
     });

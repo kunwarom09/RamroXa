@@ -1,6 +1,6 @@
-# Zylo Storefront — Next.js
+# Hipshade Storefront — Next.js
 
-Monochrome fashion storefront (WEARIX-derived design, rebranded Zylo) with NPR pricing and
+Monochrome fashion storefront (WEARIX-derived design, rebranded Hipshade) with NPR pricing and
 Nepali payment methods (Cash on Delivery, eSewa, Fonepay).
 
 ## Run

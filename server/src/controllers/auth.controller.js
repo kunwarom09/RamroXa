@@ -10,6 +10,7 @@ export const register = asyncHandler(async (req, res) => {
   const userAgent = req.headers['user-agent'] || '';
   const ip = req.ip || req.connection.remoteAddress || '';
   const result = await authService.register({ ...req.body, userAgent, ip });
+  const isProduction = process.env.NODE_ENV === 'production';
 
   res.status(201).json({
     message: result.emailVerificationSent
@@ -18,8 +19,12 @@ export const register = asyncHandler(async (req, res) => {
     data: {
       user: result.user,
       emailVerificationSent: result.emailVerificationSent,
-      verificationToken: result.verificationToken,
-      verificationUrl: result.verificationUrl,
+      ...(isProduction
+        ? {}
+        : {
+            verificationToken: result.verificationToken,
+            verificationUrl: result.verificationUrl
+          }),
       deliveryStatus: result.deliveryStatus,
       deliveryMode: result.deliveryMode,
       deliveryError: result.deliveryError
@@ -42,12 +47,12 @@ export const verifyEmail = asyncHandler(async (req, res) => {
 
   const csrfToken = generateCsrfToken();
 
-  res.cookie('zylo_access_token', accessToken, getCookieOptions(false));
-  res.cookie('zylo_refresh_token', refreshToken, getCookieOptions(true));
+  res.cookie('hipshade_access_token', accessToken, getCookieOptions(false));
+  res.cookie('hipshade_refresh_token', refreshToken, getCookieOptions(true));
   res.cookie('XSRF-TOKEN', csrfToken, getCsrfCookieOptions());
 
   res.status(200).json({
-    message: 'Email verified successfully. Welcome to Ramroxa!',
+    message: 'Email verified successfully. Welcome to Hipshade!',
     data: {
       user,
       accessToken,
@@ -85,8 +90,8 @@ export const login = asyncHandler(async (req, res) => {
 
   const csrfToken = generateCsrfToken();
 
-  res.cookie('zylo_access_token', accessToken, getCookieOptions(false));
-  res.cookie('zylo_refresh_token', refreshToken, getCookieOptions(true));
+  res.cookie('hipshade_access_token', accessToken, getCookieOptions(false));
+  res.cookie('hipshade_refresh_token', refreshToken, getCookieOptions(true));
   res.cookie('XSRF-TOKEN', csrfToken, getCsrfCookieOptions());
 
   res.status(200).json({
@@ -114,8 +119,8 @@ export const adminLogin = asyncHandler(async (req, res) => {
 
   const csrfToken = generateCsrfToken();
 
-  res.cookie('zylo_access_token', accessToken, getCookieOptions(false));
-  res.cookie('zylo_refresh_token', refreshToken, getCookieOptions(true));
+  res.cookie('hipshade_access_token', accessToken, getCookieOptions(false));
+  res.cookie('hipshade_refresh_token', refreshToken, getCookieOptions(true));
   res.cookie('XSRF-TOKEN', csrfToken, getCsrfCookieOptions());
 
   res.status(200).json({
@@ -129,7 +134,7 @@ export const adminLogin = asyncHandler(async (req, res) => {
 });
 
 export const refresh = asyncHandler(async (req, res) => {
-  const rawRefreshToken = req.cookies?.zylo_refresh_token || req.body?.refreshToken;
+  const rawRefreshToken = req.cookies?.hipshade_refresh_token || req.body?.refreshToken;
   const userAgent = req.headers['user-agent'] || '';
   const ip = req.ip || '';
 
@@ -141,8 +146,8 @@ export const refresh = asyncHandler(async (req, res) => {
 
   const csrfToken = generateCsrfToken();
 
-  res.cookie('zylo_access_token', accessToken, getCookieOptions(false));
-  res.cookie('zylo_refresh_token', refreshToken, getCookieOptions(true));
+  res.cookie('hipshade_access_token', accessToken, getCookieOptions(false));
+  res.cookie('hipshade_refresh_token', refreshToken, getCookieOptions(true));
   res.cookie('XSRF-TOKEN', csrfToken, getCsrfCookieOptions());
 
   res.status(200).json({
@@ -155,7 +160,7 @@ export const refresh = asyncHandler(async (req, res) => {
 });
 
 export const logout = asyncHandler(async (req, res) => {
-  const rawRefreshToken = req.cookies?.zylo_refresh_token;
+  const rawRefreshToken = req.cookies?.hipshade_refresh_token;
   const sessionId = req.sessionId;
 
   await authService.logout({ sessionId, rawRefreshToken });
@@ -164,8 +169,8 @@ export const logout = asyncHandler(async (req, res) => {
   const { maxAge: __, ...refreshCookieOpts } = getCookieOptions(true);
   const { maxAge: ___, ...csrfCookieOpts } = getCsrfCookieOptions();
 
-  res.clearCookie('zylo_access_token', accessCookieOpts);
-  res.clearCookie('zylo_refresh_token', refreshCookieOpts);
+  res.clearCookie('hipshade_access_token', accessCookieOpts);
+  res.clearCookie('hipshade_refresh_token', refreshCookieOpts);
   res.clearCookie('XSRF-TOKEN', csrfCookieOpts);
 
   res.status(200).json({
@@ -222,8 +227,8 @@ export const resetPassword = asyncHandler(async (req, res) => {
 
   const csrfToken = generateCsrfToken();
 
-  res.cookie('zylo_access_token', accessToken, getCookieOptions(false));
-  res.cookie('zylo_refresh_token', refreshToken, getCookieOptions(true));
+  res.cookie('hipshade_access_token', accessToken, getCookieOptions(false));
+  res.cookie('hipshade_refresh_token', refreshToken, getCookieOptions(true));
   res.cookie('XSRF-TOKEN', csrfToken, getCsrfCookieOptions());
 
   res.status(200).json({
@@ -267,9 +272,9 @@ export const sendTestEmail = asyncHandler(async (req, res) => {
 
   const result = await sendEmail({
     to: targetEmail,
-    subject: `Ramroxa Test Email [${new Date().toISOString()}]`,
-    text: 'This is a diagnostic test email from the Ramroxa API server.',
-    html: '<p>This is a diagnostic test email from the <strong>Ramroxa API server</strong>.</p>'
+    subject: `Hipshade Test Email [${new Date().toISOString()}]`,
+    text: 'This is a diagnostic test email from the Hipshade API server.',
+    html: '<p>This is a diagnostic test email from the <strong>Hipshade API server</strong>.</p>'
   });
 
   res.status(200).json({

@@ -3,10 +3,10 @@ import cartService from '../services/cart.service.js';
 import crypto from 'crypto';
 
 function getGuestToken(req, res) {
-  let guestToken = req.headers['x-guest-token'] || req.cookies?.zylo_guest_token;
+  let guestToken = req.headers['x-guest-token'] || req.cookies?.hipshade_guest_token;
   if (!req.user && !guestToken) {
     guestToken = 'g_' + crypto.randomUUID();
-    res.cookie('zylo_guest_token', guestToken, {
+    res.cookie('hipshade_guest_token', guestToken, {
       httpOnly: false,
       maxAge: 30 * 24 * 60 * 60 * 1000,
       sameSite: 'lax'

@@ -1,8 +1,8 @@
 {
-  "name": "ramroxa",
+  "name": "hipshade",
   "version": "1.0.0",
   "private": true,
-  "description": "RamroXa Full-Stack E-Commerce Platform",
+  "description": "Hipshade Full-Stack E-Commerce Platform",
   "scripts": {
     "build": "npm --prefix client run build",
     "build:client": "npm --prefix client run build",

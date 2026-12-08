@@ -17,7 +17,7 @@ describe('Phase 2 - Authentication & Session Lifecycle API', () => {
     app = createApp();
 
     // Create an admin user for tests
-    await createAdminUser('admin@zylo.com.np', 'AdminPass123!', 'Super Admin');
+    await createAdminUser('admin@hipshade.com', 'AdminPass123!', 'Super Admin');
   });
 
   afterAll(async () => {
@@ -129,8 +129,8 @@ describe('Phase 2 - Authentication & Session Lifecycle API', () => {
 
       // Check cookies
       const cookies = res.headers['set-cookie'] || [];
-      const hasAccessToken = cookies.some((c) => c.includes('zylo_access_token='));
-      const hasRefreshToken = cookies.some((c) => c.includes('zylo_refresh_token='));
+      const hasAccessToken = cookies.some((c) => c.includes('hipshade_access_token='));
+      const hasRefreshToken = cookies.some((c) => c.includes('hipshade_refresh_token='));
       const hasCsrfToken = cookies.some((c) => c.includes('XSRF-TOKEN='));
 
       expect(hasAccessToken).toBe(true);
@@ -156,7 +156,7 @@ describe('Phase 2 - Authentication & Session Lifecycle API', () => {
       const res = await request(app)
         .post('/api/auth/admin/login')
         .send({
-          email: 'admin@zylo.com.np',
+          email: 'admin@hipshade.com',
           password: 'AdminPass123!'
         });
 
@@ -188,7 +188,7 @@ describe('Phase 2 - Authentication & Session Lifecycle API', () => {
         });
 
       const cookies = loginRes.headers['set-cookie'];
-      const refreshCookie = cookies.find((c) => c.startsWith('zylo_refresh_token='));
+      const refreshCookie = cookies.find((c) => c.startsWith('hipshade_refresh_token='));
 
       // 2. Call refresh
       const refreshRes = await request(app)
@@ -199,7 +199,7 @@ describe('Phase 2 - Authentication & Session Lifecycle API', () => {
       expect(refreshRes.body.data.accessToken).toBeDefined();
 
       const newCookies = refreshRes.headers['set-cookie'];
-      const newRefreshCookie = newCookies.find((c) => c.startsWith('zylo_refresh_token='));
+      const newRefreshCookie = newCookies.find((c) => c.startsWith('hipshade_refresh_token='));
       expect(newRefreshCookie).toBeDefined();
       expect(newRefreshCookie).not.toBe(refreshCookie); // Rotated!
     });
@@ -247,7 +247,7 @@ describe('Phase 2 - Authentication & Session Lifecycle API', () => {
       expect(logoutRes.status).toBe(200);
 
       const logoutCookies = logoutRes.headers['set-cookie'] || [];
-      const clearedAccess = logoutCookies.some((c) => c.includes('zylo_access_token=;'));
+      const clearedAccess = logoutCookies.some((c) => c.includes('hipshade_access_token=;'));
       expect(clearedAccess).toBe(true);
     });
   });
@@ -326,7 +326,7 @@ describe('Phase 2 - Authentication & Session Lifecycle API', () => {
 
       // Check cookies
       const cookies = res.headers['set-cookie'] || [];
-      const hasAccessToken = cookies.some((c) => c.includes('zylo_access_token='));
+      const hasAccessToken = cookies.some((c) => c.includes('hipshade_access_token='));
       expect(hasAccessToken).toBe(true);
 
       // Verify token has been deleted / consumed

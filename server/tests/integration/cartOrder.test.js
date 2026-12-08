@@ -24,7 +24,7 @@ describe('Phase 3 - Cart, Checkout & Inventory Reservation API', () => {
     await Variant.create({
       id: 'v_m1_s',
       productId: 'm1',
-      sku: 'ZYL-APP-00001-BLAC-S',
+      sku: 'HPS-APP-00001-BLAC-S',
       options: { Colour: 'Black', Size: 'S' },
       price: 180000, // 1800 NPR
       published: true
@@ -33,7 +33,7 @@ describe('Phase 3 - Cart, Checkout & Inventory Reservation API', () => {
     await Variant.create({
       id: 'v_m1_m',
       productId: 'm1',
-      sku: 'ZYL-APP-00001-BLAC-M',
+      sku: 'HPS-APP-00001-BLAC-M',
       options: { Colour: 'Black', Size: 'M' },
       price: 180000,
       published: true
@@ -43,7 +43,7 @@ describe('Phase 3 - Cart, Checkout & Inventory Reservation API', () => {
     await Variant.create({
       id: 'v_m2_s',
       productId: 'm2',
-      sku: 'ZYL-APP-00002-BLAC-S',
+      sku: 'HPS-APP-00002-BLAC-S',
       options: { Colour: 'Black', Size: 'S' },
       price: 380000, // 3800 NPR
       published: true
@@ -102,10 +102,10 @@ describe('Phase 3 - Cart, Checkout & Inventory Reservation API', () => {
       expect(res.body.data.totals.subtotal).toBe(0);
 
       const cookies = res.headers['set-cookie'] || [];
-      const hasGuestCookie = cookies.some((c) => c.includes('zylo_guest_token='));
+      const hasGuestCookie = cookies.some((c) => c.includes('hipshade_guest_token='));
       expect(hasGuestCookie).toBe(true);
 
-      const cookie = cookies.find((c) => c.startsWith('zylo_guest_token='));
+      const cookie = cookies.find((c) => c.startsWith('hipshade_guest_token='));
       guestToken = cookie.split(';')[0].split('=')[1];
     });
 
@@ -120,7 +120,7 @@ describe('Phase 3 - Cart, Checkout & Inventory Reservation API', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.data.items.length).toBe(1);
-      expect(res.body.data.items[0].sku).toBe('ZYL-APP-00001-BLAC-S');
+      expect(res.body.data.items[0].sku).toBe('HPS-APP-00001-BLAC-S');
       expect(res.body.data.items[0].qty).toBe(2);
       expect(res.body.data.totals.subtotal).toBe(360000); // 1800 * 2 = 3600 NPR (in paisa)
       expect(res.body.data.totals.shippingTotal).toBe(15000); // Subtotal < 5000 NPR threshold

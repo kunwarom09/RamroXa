@@ -11,7 +11,7 @@ async function runVerification() {
   console.log('--- STARTING ACCOUNTING & IRD FLOW VERIFICATION ---');
 
   // Connect to local test MongoDB
-  await mongoose.connect('mongodb://127.0.0.1:27017/ramroxa_local');
+  await mongoose.connect('mongodb://127.0.0.1:27017/hipshade_local');
   console.log('Connected to MongoDB');
 
   // 1. Ensure test variant exists

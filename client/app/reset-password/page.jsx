@@ -68,18 +68,18 @@ function ResetPasswordContent() {
       // Save credentials for immediate automatic login
       const tokenVal = res?.data?.accessToken || res?.accessToken;
       if (tokenVal) {
-        localStorage.setItem('zylo_access_token', tokenVal);
-        localStorage.setItem('zylo_admin_token', tokenVal);
-        document.cookie = `zylo_access_token=${tokenVal}; path=/; max-age=86400; SameSite=Lax;`;
+        localStorage.setItem('hipshade_access_token', tokenVal);
+        localStorage.setItem('hipshade_admin_token', tokenVal);
+        document.cookie = `hipshade_access_token=${tokenVal}; path=/; max-age=86400; SameSite=Lax;`;
       }
 
       const userObj = res?.data?.user || res?.user;
       if (userObj) {
-        localStorage.setItem('zylo_user', JSON.stringify(userObj));
-        if (userObj.name) localStorage.setItem('zylo-c-name', userObj.name);
-        if (userObj.phone) localStorage.setItem('zylo-c-phone', userObj.phone);
+        localStorage.setItem('hipshade_user', JSON.stringify(userObj));
+        if (userObj.name) localStorage.setItem('hipshade-c-name', userObj.name);
+        if (userObj.phone) localStorage.setItem('hipshade-c-phone', userObj.phone);
         const addr = userObj.permanentAddress || userObj.temporaryAddress || userObj.address;
-        if (addr) localStorage.setItem('zylo-c-address', addr);
+        if (addr) localStorage.setItem('hipshade-c-address', addr);
       }
 
       const targetDest = res?.data?.redirect || redirect || '/shop';
@@ -88,7 +88,7 @@ function ResetPasswordContent() {
       // Broadcast storage change to other tabs/components
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new Event('storage'));
-        window.dispatchEvent(new CustomEvent('zylo:auth-change', { detail: { user: userObj, token: tokenVal } }));
+        window.dispatchEvent(new CustomEvent('hipshade:auth-change', { detail: { user: userObj, token: tokenVal } }));
       }
 
       // Auto redirect after brief confirmation
@@ -121,7 +121,7 @@ function ResetPasswordContent() {
       {/* Brand Header */}
       <div style={{ textAlign: 'center', marginBottom: 28 }}>
         <Link href="/shop" style={{ textDecoration: 'none', display: 'inline-block' }}>
-          <img src="/assets/ramroxa-logo.png" alt="Ramroxa" style={{ height: 32, width: 'auto', display: 'block', margin: '0 auto' }} />
+          <img src="/assets/hipshade-logo.png" alt="Hipshade" style={{ height: 32, width: 'auto', display: 'block', margin: '0 auto' }} />
         </Link>
         <p style={{ margin: '8px 0 0', color: '#666', fontSize: 14 }}>Create New Password</p>
       </div>

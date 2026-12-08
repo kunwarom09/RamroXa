@@ -24,7 +24,7 @@ describe('Health and System Routes Integration', () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('ok');
-    expect(res.body.service).toBe('zylo-api');
+    expect(res.body.service).toBe('hipshade-api');
     expect(res.headers['x-request-id']).toBeDefined();
     expect(typeof res.body.uptime).toBe('number');
   });
@@ -39,7 +39,7 @@ describe('Health and System Routes Integration', () => {
   it('GET /api should return 200 with API details', async () => {
     const res = await request(app).get('/api');
     expect(res.status).toBe(200);
-    expect(res.body.name).toBe('Zylo E-Commerce API');
+    expect(res.body.name).toBe('Hipshade E-Commerce API');
     expect(res.body.status).toBe('active');
   });
 

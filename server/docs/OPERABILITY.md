@@ -1,4 +1,4 @@
-# Zylo Platform Operability & Disaster Recovery Runbook
+# Hipshade Platform Operability & Disaster Recovery Runbook
 
 ## 1. System Overview & Architecture
 - **API Runtime**: Node.js 20 LTS (Express, ES Modules, layered service-controller pattern).
@@ -42,14 +42,14 @@
 To perform an ad-hoc local or staging backup using `mongodump`:
 ```bash
 # Dump all collections to compressed archive
-mongodump --uri="mongodb://localhost:27017/zylo_db" --archive=zylo_backup_$(date +%Y%m%d_%H%M%S).gz --gzip
+mongodump --uri="mongodb://localhost:27017/hipshade_db" --archive=hipshade_backup_$(date +%Y%m%d_%H%M%S).gz --gzip
 ```
 
 ### C. Disaster Recovery Restore Procedure
 To restore from a compressed archive into a clean cluster:
 ```bash
 # Restore archive with drop safeguard
-mongorestore --uri="mongodb://localhost:27017/zylo_db" --archive=zylo_backup_YYYYMMDD_HHMMSS.gz --gzip --drop
+mongorestore --uri="mongodb://localhost:27017/hipshade_db" --archive=hipshade_backup_YYYYMMDD_HHMMSS.gz --gzip --drop
 ```
 
 ---

@@ -35,10 +35,10 @@ describe('Phase 7 - Finance, Double-Entry Accounting, Sales Reports & IRD VAT AP
     const product = await Product.create(defaultProducts[0]);
 
     // Create Admin User
-    await createAdminUser('admin@zylo.com.np', 'AdminPass123!', 'Super Admin');
+    await createAdminUser('admin@hipshade.com', 'AdminPass123!', 'Super Admin');
     const adminLogin = await request(app)
       .post('/api/auth/admin/login')
-      .send({ email: 'admin@zylo.com.np', password: 'AdminPass123!' });
+      .send({ email: 'admin@hipshade.com', password: 'AdminPass123!' });
     adminToken = adminLogin.body.data.accessToken;
 
     const currentYearMonth = new Date().toISOString().slice(0, 7); // e.g. "2026-08"
@@ -47,7 +47,7 @@ describe('Phase 7 - Finance, Double-Entry Accounting, Sales Reports & IRD VAT AP
     // 13% VAT derived: 500000 * 13 / 113 = 57522 Paisa (Rs 575.22)
     // Taxable: 500000 - 57522 = 442478 Paisa
     testOrder1 = await Order.create({
-      orderNo: 'ZYL-20260816-0001',
+      orderNo: 'HPS-20260816-0001',
       items: [{ productId: product.id, variantId: 'v_test_1', name: product.name, sku: 'TEST-1', qty: 2, unitPrice: 250000, lineTotal: 500000 }],
       subtotal: 500000,
       discountTotal: 0,
@@ -65,7 +65,7 @@ describe('Phase 7 - Finance, Double-Entry Accounting, Sales Reports & IRD VAT AP
     // 13% VAT derived: 200000 * 13 / 113 = 23009 Paisa
     // Taxable: 200000 - 23009 = 176991 Paisa
     testOrder2 = await Order.create({
-      orderNo: 'ZYL-20260816-0002',
+      orderNo: 'HPS-20260816-0002',
       items: [{ productId: product.id, variantId: 'v_test_1', name: product.name, sku: 'TEST-1', qty: 1, unitPrice: 200000, lineTotal: 200000 }],
       subtotal: 200000,
       discountTotal: 0,

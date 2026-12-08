@@ -1,6 +1,6 @@
 /**
- * Ramroxa Global Thermal Receipt & Invoice Generation Service
- * Produces pixel-perfect Abbreviated / Full Tax Invoices matching the Ramroxa Global POS thermal layout.
+ * Hipshade Global Thermal Receipt & Invoice Generation Service
+ * Produces pixel-perfect Abbreviated / Full Tax Invoices matching the Hipshade Global POS thermal layout.
  * Supports: View Receipt | Print | Download PDF
  */
 
@@ -281,20 +281,20 @@ export function normalizeOrderForReceipt(order = {}) {
 
   const words = numberToWords(netAmount);
 
-  // Ramroxa Store details
+  // Hipshade Store details
   const store = {
-    brandTitle: 'RAMROXA',
+    brandTitle: 'HIPSHADE',
     brandSub: 'NEPAL',
     categories: 'CLOTHING  •  FOOTWEAR  •  ACCESSORIES',
     address: 'Kathmandu, Nepal',
     panNo: '606387590',
     contactNo: '01-453178',
     invoiceTitle: 'TAX INVOICE',
-    footerMessage: 'Thank you for shopping with Ramroxa.\nQuality essentials designed in Kathmandu, delivered across Nepal.',
-    website: 'www.ramroxa.com',
-    socialHandle: '@ramroxanepal',
+    footerMessage: 'Thank you for shopping with Hipshade.\nQuality essentials designed in Kathmandu, delivered across Nepal.',
+    website: 'www.hipshade.com',
+    socialHandle: '@hipshadenepal',
     phone: '01-453178',
-    poweredBy: 'RamroXa Retail Systems'
+    poweredBy: 'Hipshade Retail Systems'
   };
 
   return {
@@ -373,7 +373,7 @@ export function normalizeCreditNoteForReceipt(ret) {
   const words = numberToWords(refundTotalNpr);
 
   const store = {
-    brandTitle: 'RAMROXA',
+    brandTitle: 'HIPSHADE',
     brandSub: 'NEPAL',
     categories: 'CLOTHING  •  FOOTWEAR  •  ACCESSORIES',
     address: 'Kathmandu, Nepal',
@@ -381,10 +381,10 @@ export function normalizeCreditNoteForReceipt(ret) {
     contactNo: '01-453178',
     invoiceTitle: 'CREDIT NOTE / क्रेडिट नोट (अनुसूची १०)',
     footerMessage: 'Credit Note issued under Nepal VAT Act 2052 (Schedule 10).\nAmount reversed against customer account / refunded.',
-    website: 'www.ramroxa.com',
-    socialHandle: '@ramroxanepal',
+    website: 'www.hipshade.com',
+    socialHandle: '@hipshadenepal',
     phone: '01-453178',
-    poweredBy: 'RamroXa Retail Systems'
+    poweredBy: 'Hipshade Retail Systems'
   };
 
   return {
@@ -413,7 +413,7 @@ export function normalizeCreditNoteForReceipt(ret) {
 }
 
 /**
- * Generates exact thermal receipt HTML matching the Ramroxa Global reference image
+ * Generates exact thermal receipt HTML matching the Hipshade Global reference image
  */
 export function generateThermalReceiptHtml(receipt) {
   const { store } = receipt;
@@ -445,7 +445,7 @@ export function generateThermalReceiptHtml(receipt) {
   `).join('');
 
   return `
-  <div id="ramroxa-thermal-receipt" class="ramroxa-receipt" style="
+  <div id="hipshade-thermal-receipt" class="hipshade-receipt" style="
     width: 100%;
     max-width: 380px;
     margin: 0 auto;
@@ -798,7 +798,7 @@ export async function downloadReceiptPdf(rawOrder, targetElementId = null) {
     });
 
     pdf.addImage(imgData, 'PNG', 0, 2, imgWidth, pageHeight);
-    pdf.save(`Ramroxa-Receipt-${receipt.billNo}.pdf`);
+    pdf.save(`Hipshade-Receipt-${receipt.billNo}.pdf`);
   } catch (err) {
     console.error('Failed to generate receipt PDF:', err);
     // Fallback: trigger print dialog for Save as PDF

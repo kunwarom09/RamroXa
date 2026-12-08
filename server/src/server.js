@@ -18,7 +18,7 @@ async function startServer() {
     }
 
     server = app.listen(env.PORT, () => {
-      logger.info(`🚀 Zylo Backend API server running on port ${env.PORT} in ${env.NODE_ENV} mode`);
+      logger.info(`🚀 Hipshade Backend API server running on port ${env.PORT} in ${env.NODE_ENV} mode`);
       logger.info(`Health check: http://localhost:${env.PORT}/health`);
       logger.info(`Readiness check: http://localhost:${env.PORT}/ready`);
     });

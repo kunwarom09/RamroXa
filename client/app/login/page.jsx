@@ -58,16 +58,16 @@ function LoginContent() {
 
       const token = res?.data?.accessToken || res?.accessToken;
       if (token) {
-        localStorage.setItem('zylo_access_token', token);
-        document.cookie = `zylo_access_token=${token}; path=/; max-age=86400; SameSite=Lax;`;
+        localStorage.setItem('hipshade_access_token', token);
+        document.cookie = `hipshade_access_token=${token}; path=/; max-age=86400; SameSite=Lax;`;
       }
       if (res?.data?.user) {
         const u = res.data.user;
-        localStorage.setItem('zylo_user', JSON.stringify(u));
-        if (u.name) localStorage.setItem('zylo-c-name', u.name);
-        if (u.phone) localStorage.setItem('zylo-c-phone', u.phone);
+        localStorage.setItem('hipshade_user', JSON.stringify(u));
+        if (u.name) localStorage.setItem('hipshade-c-name', u.name);
+        if (u.phone) localStorage.setItem('hipshade-c-phone', u.phone);
         const addr = u.permanentAddress || u.temporaryAddress || u.address;
-        if (addr) localStorage.setItem('zylo-c-address', addr);
+        if (addr) localStorage.setItem('hipshade-c-address', addr);
       }
 
       setSuccess(true);
@@ -106,7 +106,7 @@ function LoginContent() {
       {/* Brand Header */}
       <div style={{ textAlign: 'center', marginBottom: 28 }}>
         <Link href="/shop" style={{ textDecoration: 'none', display: 'inline-block' }}>
-          <img src="/assets/ramroxa-logo.png" alt="Ramroxa" style={{ height: 32, width: 'auto', display: 'block', margin: '0 auto' }} />
+          <img src="/assets/hipshade-logo.png" alt="Hipshade" style={{ height: 32, width: 'auto', display: 'block', margin: '0 auto' }} />
         </Link>
         <p style={{ margin: '8px 0 0', color: '#666', fontSize: 14 }}>Sign in to your account</p>
       </div>

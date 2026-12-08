@@ -27,7 +27,7 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_SECURE: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(false),
-  SMTP_FROM: z.string().default('"Ramroxa" <noreply@ramroxa.com>')
+  SMTP_FROM: z.string().default('"Hipshade" <noreply@hipshade.com>')
 });
 
 const parseEnv = () => {

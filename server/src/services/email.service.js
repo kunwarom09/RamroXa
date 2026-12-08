@@ -280,7 +280,7 @@ export async function sendVerificationEmail({ user, token, redirect = '/checkout
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verify Your Email - Ramroxa</title>
+  <title>Verify Your Email - Hipshade</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -368,12 +368,12 @@ export async function sendVerificationEmail({ user, token, redirect = '/checkout
 <body>
   <div class="container">
     <div class="header">
-      <h1 class="brand-title">RAMROXA</h1>
+      <h1 class="brand-title">HIPSHADE</h1>
     </div>
     <div class="content">
       <h2 class="greeting">Hi ${userName},</h2>
       <p class="message">
-        Thank you for creating an account with Ramroxa. Please verify your email address to secure your account and activate your profile.
+        Thank you for creating an account with Hipshade. Please verify your email address to secure your account and activate your profile.
       </p>
 
       <div class="btn-container">
@@ -390,7 +390,7 @@ export async function sendVerificationEmail({ user, token, redirect = '/checkout
       </div>
     </div>
     <div class="footer">
-      &copy; ${new Date().getFullYear()} RAMROXA Nepal. All rights reserved.
+      &copy; ${new Date().getFullYear()} HIPSHADE Nepal. All rights reserved.
     </div>
   </div>
 </body>
@@ -400,7 +400,7 @@ export async function sendVerificationEmail({ user, token, redirect = '/checkout
   const text = `
 Hi ${userName},
 
-Thank you for signing up with Ramroxa!
+Thank you for signing up with Hipshade!
 
 Please verify your email address to complete your account registration:
 ${verificationUrl}
@@ -408,12 +408,12 @@ ${verificationUrl}
 This link will expire in 24 hours.
 
 Regards,
-Ramroxa Team
+Hipshade Team
   `.trim();
 
   const result = await emailService.sendEmail({
     to: user.email,
-    subject: 'Verify Your Email to Complete Checkout — Ramroxa',
+    subject: 'Verify Your Email to Complete Checkout — Hipshade',
     html,
     text
   });
@@ -460,7 +460,7 @@ export async function sendPasswordResetEmail({ user, token, redirect = '/login' 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reset Your Password - Ramroxa</title>
+  <title>Reset Your Password - Hipshade</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -548,12 +548,12 @@ export async function sendPasswordResetEmail({ user, token, redirect = '/login' 
 <body>
   <div class="container">
     <div class="header">
-      <h1 class="brand-title">RAMROXA</h1>
+      <h1 class="brand-title">HIPSHADE</h1>
     </div>
     <div class="content">
       <h2 class="greeting">Hi ${userName},</h2>
       <p class="message">
-        We received a request to reset your password for your Ramroxa account. Click the button below to choose a new password:
+        We received a request to reset your password for your Hipshade account. Click the button below to choose a new password:
       </p>
 
       <div class="btn-container">
@@ -570,7 +570,7 @@ export async function sendPasswordResetEmail({ user, token, redirect = '/login' 
       </div>
     </div>
     <div class="footer">
-      &copy; ${new Date().getFullYear()} RAMROXA Nepal. All rights reserved.
+      &copy; ${new Date().getFullYear()} HIPSHADE Nepal. All rights reserved.
     </div>
   </div>
 </body>
@@ -580,7 +580,7 @@ export async function sendPasswordResetEmail({ user, token, redirect = '/login' 
   const text = `
 Hi ${userName},
 
-We received a request to reset your Ramroxa account password.
+We received a request to reset your Hipshade account password.
 
 Please use the following link to choose a new password:
 ${resetUrl}
@@ -588,12 +588,12 @@ ${resetUrl}
 This link is valid for 1 hour. If you did not request a password reset, you can safely ignore this email.
 
 Regards,
-Ramroxa Security Team
+Hipshade Security Team
   `.trim();
 
   const result = await emailService.sendEmail({
     to: user.email,
-    subject: 'Reset Your Ramroxa Password',
+    subject: 'Reset Your Hipshade Password',
     html,
     text
   });

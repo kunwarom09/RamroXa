@@ -1,8 +1,8 @@
-// ─── RAMROXA MEDIA LIBRARY SERVICE ──────────────────────────────────────────
+// ─── HIPSHADE MEDIA LIBRARY SERVICE ──────────────────────────────────────────
 import { convertToWebP } from './imageProcessor';
 
-const STORAGE_KEY = 'rmx-media-library';
-const DB_NAME = 'rmx_media_storage_v1';
+const STORAGE_KEY = 'hps-media-library';
+const DB_NAME = 'hps_media_storage_v1';
 const STORE_NAME = 'blobs';
 
 export const DEFAULT_MEDIA_ASSETS = [
@@ -116,8 +116,8 @@ export const DEFAULT_MEDIA_ASSETS = [
   },
   {
     id: 'med_vid_local_1',
-    name: 'Ramroxa Brand Narrative Film',
-    url: '/videos/ramroxa-brand-video.mp4',
+    name: 'Hipshade Brand Narrative Film',
+    url: '/videos/hipshade-brand-video.mp4',
     posterUrl: '/assets/59a3737ee018272f.q.jpg',
     category: 'Videos',
     size: '1.1 MB (Local MP4)',
@@ -298,7 +298,7 @@ async function rehydrateBlobs(items) {
 
   isHydrating = false;
   if (hasChanges) {
-    window.dispatchEvent(new CustomEvent('rmx-media-library-updated', { detail: items }));
+    window.dispatchEvent(new CustomEvent('hps-media-library-updated', { detail: items }));
   }
 }
 
@@ -345,7 +345,7 @@ export function saveMediaLibrary(items) {
     });
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
-    window.dispatchEvent(new CustomEvent('rmx-media-library-updated', { detail: items }));
+    window.dispatchEvent(new CustomEvent('hps-media-library-updated', { detail: items }));
     window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY, newValue: JSON.stringify(sanitized) }));
   } catch (e) {
     console.warn('LocalStorage save failed, attempting compact metadata:', e);
@@ -362,7 +362,7 @@ export function saveMediaLibrary(items) {
         hasIndexedBlob: item.hasIndexedBlob
       }));
       localStorage.setItem(STORAGE_KEY, JSON.stringify(lightweight));
-      window.dispatchEvent(new CustomEvent('rmx-media-library-updated', { detail: items }));
+      window.dispatchEvent(new CustomEvent('hps-media-library-updated', { detail: items }));
     } catch (innerErr) {
       console.error('Critical media storage quota error:', innerErr);
     }
@@ -392,9 +392,16 @@ export async function uploadMediaFile(file, category = 'Uploads') {
   try {
     const formData = new FormData();
     formData.append('file', file);
+    const headers = {};
+    try {
+      const token = localStorage.getItem('hipshade_access_token') || localStorage.getItem('hipshade_admin_token');
+      if (token) headers.Authorization = `Bearer ${token}`;
+    } catch {}
 
     const res = await fetch('/api/upload', {
       method: 'POST',
+      credentials: 'include',
+      headers,
       body: formData
     });
 

@@ -187,7 +187,7 @@ export default function AdminPurchasesPage() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', 'zylo-purchase-register.csv');
+    link.setAttribute('download', 'hipshade-purchase-register.csv');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

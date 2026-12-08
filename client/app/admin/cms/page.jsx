@@ -16,12 +16,12 @@ import {
 } from '../../../services/homepageCms';
 import { ImagePickerField, VideoPickerField, MediaPickerModal } from '../../../components/admin/MediaPickerModal';
 import { uploadMediaFile } from '../../../services/mediaLibrary';
-import RamroxaHomepage from '../../../components/RamroxaHomepage';
+import HipshadeHomepage from '../../../components/HipshadeHomepage';
 
 export default function AdminCmsPage() {
   // Static content pages
   const [pages, setPages] = useState([
-    { id: 'pg_about', title: 'About Ramroxa', slug: '/about', status: 'published', updated: today() },
+    { id: 'pg_about', title: 'About Hipshade', slug: '/about', status: 'published', updated: today() },
     { id: 'pg_shipping', title: 'Shipping & Delivery', slug: '/shipping', status: 'published', updated: today() },
     { id: 'pg_returns', title: 'Returns & Exchanges', slug: '/returns', status: 'published', updated: today() },
     { id: 'pg_privacy', title: 'Privacy Policy', slug: '/privacy', status: 'published', updated: today() }
@@ -914,7 +914,7 @@ export default function AdminCmsPage() {
                             <input
                               value={sec.config?.eyebrow || ''}
                               onChange={(e) => handleConfigChange(sec.id, 'eyebrow', e.target.value)}
-                              placeholder="THE RAMROXA WAY"
+                              placeholder="THE HIPSHADE WAY"
                             />
                           </div>
                           <div className="field">
@@ -922,7 +922,7 @@ export default function AdminCmsPage() {
                             <input
                               value={sec.config?.heading || ''}
                               onChange={(e) => handleConfigChange(sec.id, 'heading', e.target.value)}
-                              placeholder="Move with Ramroxa"
+                              placeholder="Move with Hipshade"
                             />
                           </div>
                           <div className="field">
@@ -1506,7 +1506,7 @@ export default function AdminCmsPage() {
                   transition: 'width 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
                 }}
               >
-                <RamroxaHomepage
+                <HipshadeHomepage
                   cmsConfig={{ sections }}
                   catalog={[]}
                   onOpenProduct={() => {}}

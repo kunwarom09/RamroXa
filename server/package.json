@@ -1,7 +1,7 @@
 {
-  "name": "zylo-server",
+  "name": "hipshade-server",
   "version": "1.0.0",
-  "description": "Zylo E-Commerce Backend API",
+  "description": "Hipshade E-Commerce Backend API",
   "main": "src/server.js",
   "type": "module",
   "scripts": {

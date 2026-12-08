@@ -11,7 +11,7 @@ async function run() {
     name: 'Test by Om',
     slug: 'test-by-om',
     categoryId: 'c_tops',
-    brand: 'Zylo',
+    brand: 'Hipshade',
     gender: 'Unisex',
     season: 'SS26',
     tags: ['test', 'oversized', 'tee', 'custom'],
@@ -83,7 +83,7 @@ async function run() {
     ]
   };
 
-  const user = { email: 'admin@zylo.com.np', role: 'admin' };
+  const user = { email: 'admin@hipshade.com', role: 'admin' };
   const product = await createAdminProduct(productData, user);
   logger.info(`✅ Successfully created product: ${product.name} (Slug: ${product.slug}, ID: ${product.id})`);
   

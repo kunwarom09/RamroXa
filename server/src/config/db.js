@@ -5,6 +5,11 @@ import logger from './logger.js';
 let isConnected = false;
 
 export async function seedIfEmpty() {
+  if (process.env.AUTO_SEED === 'false') {
+    logger.info('AUTO_SEED=false configured. Skipping startup auto-seeding.');
+    return;
+  }
+
   try {
     const { Product, User } = await import('../models/index.js');
     const productCount = await Product.countDocuments();
@@ -19,7 +24,13 @@ export async function seedIfEmpty() {
     const adminCount = await User.countDocuments({ role: 'admin' });
     if (adminCount === 0) {
       const { createAdminUser } = await import('../scripts/createAdmin.js');
-      await createAdminUser('admin@zylo.com.np', 'AdminPassword123!', 'Super Admin');
+      const adminEmail = process.env.ADMIN_EMAIL || 'admin@hipshade.com';
+      const adminPassword = process.env.ADMIN_PASSWORD || 'AdminPassword123!';
+      const adminName = process.env.ADMIN_NAME || 'Super Admin';
+      if (env.NODE_ENV === 'production' && !process.env.ADMIN_PASSWORD) {
+        logger.warn('ADMIN_PASSWORD env var is not set; seeding default admin password. Change it immediately after login.');
+      }
+      await createAdminUser(adminEmail, adminPassword, adminName);
     }
   } catch (err) {
     logger.warn({ err: err.message }, 'Auto-seed check encountered an issue');

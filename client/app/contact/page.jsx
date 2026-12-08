@@ -10,9 +10,9 @@ import {
 export const metadata = constructMetadata({
   title: `Contact Us | Customer Support & Store Location | ${SITE_NAME} Nepal`,
   description:
-    'Need help with sizing, product availability, or order tracking? Contact the RamroXa team in Kathmandu. Fast customer support and inquiries across Nepal.',
+    'Need help with sizing, product availability, or order tracking? Contact the Hipshade team in Kathmandu. Fast customer support and inquiries across Nepal.',
   path: '/contact',
-  keywords: ['contact RamroXa', 'outdoor store Kathmandu', 'customer support Nepal', 'hiking gear help']
+  keywords: ['contact Hipshade', 'outdoor store Kathmandu', 'customer support Nepal', 'hiking gear help']
 });
 
 export default function ContactPage() {

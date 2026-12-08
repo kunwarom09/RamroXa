@@ -7,7 +7,7 @@ import Icon from '../../../components/admin/Icons';
 export default function AdminFinancePage() {
   const [tab, setTab] = useState('journal');
   const [journal, setJournal] = useState([]);
-  const [settings, setSettings] = useState({ company: 'Ramroxa Pvt. Ltd.', pan: '606387590' });
+  const [settings, setSettings] = useState({ company: 'Hipshade Pvt. Ltd.', pan: '606387590' });
   const [loading, setLoading] = useState(true);
 
   // Ledger state
@@ -62,7 +62,7 @@ export default function AdminFinancePage() {
     refreshData();
     if (typeof window !== 'undefined') {
       try {
-        const saved = localStorage.getItem('rmx_admin_settings') || localStorage.getItem('zylo_admin_settings');
+        const saved = localStorage.getItem('hps_admin_settings') || localStorage.getItem('hipshade_admin_settings');
         if (saved) {
           const parsed = JSON.parse(saved);
           if (parsed && parsed.company) {
@@ -373,7 +373,7 @@ export default function AdminFinancePage() {
 
           <div className="card card-pad form-max" style={{ margin: '0 auto', maxWidth: '800px' }}>
             <div className="report-head" style={{ textAlign: 'center', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border)' }}>
-              <h2 style={{ fontSize: '20px', margin: '0 0 4px' }}>{settings.company || 'Ramroxa Pvt. Ltd.'}</h2>
+              <h2 style={{ fontSize: '20px', margin: '0 0 4px' }}>{settings.company || 'Hipshade Pvt. Ltd.'}</h2>
               <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Income &amp; Expenditure Statement (Profit &amp; Loss)
               </div>
@@ -469,7 +469,7 @@ export default function AdminFinancePage() {
       {tab === 'bs' && (
         <div className="card card-pad form-max" style={{ margin: '0 auto', maxWidth: '800px' }}>
           <div className="report-head" style={{ textAlign: 'center', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border)' }}>
-            <h2 style={{ fontSize: '20px', margin: '0 0 4px' }}>{settings.company || 'Ramroxa Pvt. Ltd.'}</h2>
+            <h2 style={{ fontSize: '20px', margin: '0 0 4px' }}>{settings.company || 'Hipshade Pvt. Ltd.'}</h2>
             <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               Statement of Financial Position (Balance Sheet)
             </div>

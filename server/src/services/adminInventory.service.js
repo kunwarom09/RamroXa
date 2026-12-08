@@ -238,7 +238,7 @@ export async function adjustStock({ variantId, warehouseId = 'w1', change, adjus
     reference: reference || note || 'Admin Adjustment',
     before,
     after,
-    user: user ? (user.name || user.email) : 'Zylo Staff',
+    user: user ? (user.name || user.email) : 'Hipshade Staff',
     at: new Date()
   });
 

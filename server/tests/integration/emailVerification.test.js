@@ -99,8 +99,8 @@ describe('Email Verification System & Production Synchronization', () => {
       secure: false,
       user: '',
       pass: '',
-      from: '"Ramroxa" <noreply@ramroxa.com>',
-      frontendUrl: 'https://ramroxa.com',
+      from: '"Hipshade" <noreply@hipshade.com>',
+      frontendUrl: 'https://hipshade.com',
       hasValidCredentials: false
     });
 
@@ -170,7 +170,7 @@ describe('Email Verification System & Production Synchronization', () => {
   it('Test 6: A successful email provider response is handled correctly and reports success', async () => {
     const mockTransporter = {
       sendMail: vi.fn().mockResolvedValue({
-        messageId: '<test-message-12345@ramroxa.local>',
+        messageId: '<test-message-12345@hipshade.local>',
         response: '250 2.0.0 OK message queued'
       })
     };
@@ -179,13 +179,13 @@ describe('Email Verification System & Production Synchronization', () => {
 
     const result = await emailService.sendEmail({
       to: 'happy.customer@example.com',
-      subject: 'Welcome to Ramroxa',
+      subject: 'Welcome to Hipshade',
       html: '<p>Welcome</p>',
       text: 'Welcome'
     });
 
     expect(result.success).toBe(true);
-    expect(result.messageId).toBe('<test-message-12345@ramroxa.local>');
+    expect(result.messageId).toBe('<test-message-12345@hipshade.local>');
     expect(result.info.response).toBe('250 2.0.0 OK message queued');
   });
 
@@ -220,8 +220,8 @@ describe('Email Verification System & Production Synchronization', () => {
 
     // Verify session cookies set
     const cookies = res.headers['set-cookie'] || [];
-    expect(cookies.some((c) => c.includes('zylo_access_token='))).toBe(true);
-    expect(cookies.some((c) => c.includes('zylo_refresh_token='))).toBe(true);
+    expect(cookies.some((c) => c.includes('hipshade_access_token='))).toBe(true);
+    expect(cookies.some((c) => c.includes('hipshade_refresh_token='))).toBe(true);
 
     // User in DB is verified
     const updatedUser = await User.findById(user._id);

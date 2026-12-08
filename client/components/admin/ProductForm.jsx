@@ -12,7 +12,7 @@ const defaultFormData = {
   name: '',
   slug: '',
   sku: '',
-  brand: 'Zylo',
+  brand: 'Hipshade',
   categoryId: '',
   status: 'draft',
   gender: '',
@@ -125,7 +125,7 @@ export default function ProductForm({ productId = null }) {
     const cat = categories.find((c) => c.id === (catId || formData.categoryId));
     const code = (cat ? cat.name.replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase() : 'GEN').padEnd(3, 'X');
     const randomSuffix = String(Math.floor(10000 + Math.random() * 90000));
-    return `ZYL-${code}-${randomSuffix}`;
+    return `HPS-${code}-${randomSuffix}`;
   };
 
   useEffect(() => {
@@ -175,7 +175,7 @@ export default function ProductForm({ productId = null }) {
             name: target.name || '',
             slug: target.slug || '',
             sku: target.sku || '',
-            brand: target.brand || 'Zylo',
+            brand: target.brand || 'Hipshade',
             categoryId: resolvedCategoryId,
             status: target.status || 'draft',
             gender: target.gender || '',
@@ -264,7 +264,7 @@ export default function ProductForm({ productId = null }) {
           const cat = cats.find((c) => c.id === catId);
           const code = (cat ? cat.name.replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase() : 'GEN').padEnd(3, 'X');
           const randomSuffix = String(Math.floor(10000 + Math.random() * 90000));
-          const newSku = `ZYL-${code}-${randomSuffix}`;
+          const newSku = `HPS-${code}-${randomSuffix}`;
           setFormData((prev) => ({ ...prev, sku: newSku, categoryId: catId }));
         }
       } catch (err) {
@@ -761,7 +761,7 @@ export default function ProductForm({ productId = null }) {
       slug: prodSlug,
       sku: formData.sku.trim(),
       productType: isFootwear ? 'Footwear' : (editingProd?.productType || 'Top Wear'),
-      brand: formData.brand.trim() || 'Zylo',
+      brand: formData.brand.trim() || 'Hipshade',
       categoryId: formData.categoryId || 'c_tops',
       status: shouldPublish ? 'published' : 'draft',
       gender: formData.gender.trim() || 'Unisex',
@@ -1137,7 +1137,7 @@ export default function ProductForm({ productId = null }) {
                 <input
                   value={formData.sku}
                   onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-                  placeholder="e.g. ZYL-TEE-00001"
+                  placeholder="e.g. HPS-TEE-00001"
                   required
                 />
                 <button type="button" className="btn btn-sm" onClick={handleGenSkuBtn}>

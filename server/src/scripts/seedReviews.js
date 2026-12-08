@@ -47,7 +47,7 @@ async function seedReviews() {
 
         // Create completed order for user to verify purchase
         await Order.create({
-          orderNo: `ZY-${Math.floor(100000 + Math.random() * 900000)}`,
+          orderNo: `HS-${Math.floor(100000 + Math.random() * 900000)}`,
           user: user._id,
           guestEmail: user.email,
           paymentStatus: 'paid',

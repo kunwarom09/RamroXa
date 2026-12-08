@@ -13,7 +13,7 @@ router.get('/', (req, res) => {
       <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Ramroxa E-Commerce API Server</title>
+        <title>Hipshade E-Commerce API Server</title>
         <style>
           body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0a0a; color: #fff; margin: 0; padding: 40px 20px; display: flex; justify-content: center; align-items: center; min-height: 80vh; }
           .card { background: #141414; border: 1px solid #262626; border-radius: 14px; max-width: 580px; width: 100%; padding: 32px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
@@ -33,7 +33,7 @@ router.get('/', (req, res) => {
       <body>
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h1>Ramroxa API</h1>
+            <h1>Hipshade API</h1>
             <span class="status"><span class="pulse"></span> Active & Online</span>
           </div>
           <p>The backend REST API service is running normally on port 5000 in development mode.</p>
@@ -56,7 +56,7 @@ router.get('/', (req, res) => {
     `);
   }
   res.status(200).json({
-    name: 'Ramroxa E-Commerce API',
+    name: 'Hipshade E-Commerce API',
     version: '1.0.0',
     status: 'active',
     port: 5000,
@@ -76,7 +76,7 @@ router.get('/health', (req, res) => {
     status: 'ok',
     uptime: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
-    service: 'zylo-api'
+    service: 'hipshade-api'
   });
 });
 

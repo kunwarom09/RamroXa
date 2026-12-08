@@ -26,7 +26,7 @@ export async function findOrder(orderId) {
 async function generateNextOrderNo() {
   const timestamp = Date.now().toString(36).toUpperCase();
   const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
-  return `ZY-${timestamp}-${rand}`;
+  return `HS-${timestamp}-${rand}`;
 }
 
 export async function createOrder(data) {
@@ -294,7 +294,7 @@ export async function createOrder(data) {
 
       if (!updatedInv) {
         const exists = await Inventory.findOne({ variantId: line.variantId });
-        if (!exists) {
+        if (!exists && env.NODE_ENV !== 'production') {
           const initialStock = 50;
           await Inventory.create({
             id: `inv_${line.variantId}_w1`,

@@ -19,7 +19,7 @@ export default function AdminClientLayout({ children }) {
     // Completely purge legacy client-side localStorage db
     if (typeof window !== 'undefined') {
       try {
-        localStorage.removeItem('zylo-db');
+        localStorage.removeItem('hipshade-db');
       } catch (e) {}
     }
 
@@ -35,58 +35,18 @@ export default function AdminClientLayout({ children }) {
         const res = await api.get('/api/auth/me');
         const user = res.data?.user;
         if (!user || (user.role !== 'admin' && user.role !== 'staff')) {
-          // Auto-authenticate for seamless local development preview
-          try {
-            const loginRes = await api.post('/api/auth/admin/login', {
-              email: 'admin@zylo.com.np',
-              password: 'AdminPassword123!'
-            });
-            const token = loginRes?.data?.accessToken || loginRes?.accessToken;
-            if (token) {
-              localStorage.setItem('zylo_access_token', token);
-              localStorage.setItem('zylo_admin_token', token);
-              document.cookie = `zylo_access_token=${token}; path=/; max-age=86400; SameSite=Lax;`;
-              const meRes = await api.get('/api/auth/me');
-              const meUser = meRes.data?.user;
-              if (meUser && isMounted) {
-                setCurrentUser(meUser);
-                setAuthChecked(true);
-                return;
-              }
-            }
-          } catch (autoErr) {}
-
           if (isMounted) {
-            router.replace('/admin/login');
+            const target = pathname ? `?redirect=${encodeURIComponent(pathname)}` : '';
+            router.replace(`/admin/login${target}`);
           }
         } else if (isMounted) {
           setCurrentUser(user);
           setAuthChecked(true);
         }
       } catch (err) {
-        // Auto-authenticate fallback for local development preview
-        try {
-          const loginRes = await api.post('/api/auth/admin/login', {
-            email: 'admin@zylo.com.np',
-            password: 'AdminPassword123!'
-          });
-          const token = loginRes?.data?.accessToken || loginRes?.accessToken;
-          if (token) {
-            localStorage.setItem('zylo_access_token', token);
-            localStorage.setItem('zylo_admin_token', token);
-            document.cookie = `zylo_access_token=${token}; path=/; max-age=86400; SameSite=Lax;`;
-            const meRes = await api.get('/api/auth/me');
-            const meUser = meRes.data?.user;
-            if (meUser && isMounted) {
-              setCurrentUser(meUser);
-              setAuthChecked(true);
-              return;
-            }
-          }
-        } catch (autoErr) {}
-
         if (isMounted) {
-          router.replace('/admin/login');
+          const target = pathname ? `?redirect=${encodeURIComponent(pathname)}` : '';
+          router.replace(`/admin/login${target}`);
         }
       }
     }
@@ -99,7 +59,7 @@ export default function AdminClientLayout({ children }) {
 
   useEffect(() => {
     // Theme persistence
-    const savedTheme = typeof window !== 'undefined' ? localStorage.getItem('zylo-theme') : null;
+    const savedTheme = typeof window !== 'undefined' ? localStorage.getItem('hipshade-theme') : null;
     if (savedTheme === 'dark') {
       setDark(true);
       document.documentElement.classList.add('dark');
@@ -180,10 +140,10 @@ export default function AdminClientLayout({ children }) {
     if (typeof document !== 'undefined') {
       if (next) {
         document.documentElement.classList.add('dark');
-        localStorage.setItem('zylo-theme', 'dark');
+        localStorage.setItem('hipshade-theme', 'dark');
       } else {
         document.documentElement.classList.remove('dark');
-        localStorage.setItem('zylo-theme', 'light');
+        localStorage.setItem('hipshade-theme', 'light');
       }
     }
   };
@@ -245,7 +205,7 @@ export default function AdminClientLayout({ children }) {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <div className="sidebar-logo"><img src={dark ? "/assets/ramroxa-logo-white.png" : "/assets/ramroxa-logo.png"} alt="Ramroxa" style={{ height: 22, width: 'auto', display: 'block' }} /></div>
+        <div className="sidebar-logo"><img src={dark ? "/assets/hipshade-logo-white.png" : "/assets/hipshade-logo.png"} alt="Hipshade" style={{ height: 22, width: 'auto', display: 'block' }} /></div>
         {navItems.map((item, idx) => {
           if (item.section) {
             return <div key={idx} className="sidebar-section-label">{item.section}</div>;
@@ -285,7 +245,7 @@ export default function AdminClientLayout({ children }) {
             <div className="user-chip">
               <div className="avatar">{initials}</div>
               <div>
-                <div style={{ fontWeight: 500 }}>{currentUser?.name || 'Ramroxa Super Admin'}</div>
+                <div style={{ fontWeight: 500 }}>{currentUser?.name || 'Hipshade Super Admin'}</div>
                 <div style={{ fontSize: '11px', color: 'var(--muted-foreground)', textTransform: 'capitalize' }}>
                   {currentUser?.role || 'Admin'}
                 </div>

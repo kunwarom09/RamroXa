@@ -1,5 +1,5 @@
 /**
- * Image Processing Service for Zylo Admin
+ * Image Processing Service for Hipshade Admin
  * - Multi-image batch processing
  * - WebP conversion & auto-compression to <200KB
  * - Canvas transformations: Rotate (90 deg), Flip (H/V), Background Removal

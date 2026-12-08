@@ -1,4 +1,4 @@
-// ─── RAMROXA HOMEPAGE CMS SCHEMA & WIDGET CONFIGURATION ────────────────────
+// ─── HIPSHADE HOMEPAGE CMS SCHEMA & WIDGET CONFIGURATION ────────────────────
 export const DEFAULT_HERO_IMAGE_1 = '/hero-slide-1.jpg';
 export const DEFAULT_HERO_IMAGE_2 = '/hero-slide-2.jpg';
 
@@ -153,13 +153,13 @@ export const DEFAULT_HOMEPAGE_CONFIG = {
       enabled: true,
       widgetType: 'video_bg',
       config: {
-        videoUrl: '/videos/ramroxa-brand-video.mp4',
+        videoUrl: '/videos/hipshade-brand-video.mp4',
         posterImage: '/assets/59a3737ee018272f.q.jpg',
         autoplay: true,
         muted: true,
         loop: true,
-        eyebrow: 'THE RAMROXA WAY',
-        heading: 'Move with Ramroxa',
+        eyebrow: 'THE HIPSHADE WAY',
+        heading: 'Move with Hipshade',
         description: 'Step into style that moves with you. Engineered for comfort, designed for everyday elevation.',
         cta: 'Explore Collection',
         ctaUrl: '/shop'
@@ -306,7 +306,7 @@ export function createDefaultHeroSection(customIndex = 2) {
   };
 }
 
-const STORAGE_KEY = 'rmx-homepage-config';
+const STORAGE_KEY = 'hps-homepage-config';
 
 export function loadHomepageConfig() {
   if (typeof window === 'undefined') return DEFAULT_HOMEPAGE_CONFIG;
@@ -342,6 +342,15 @@ export async function fetchHomepageConfig() {
   return loadHomepageConfig();
 }
 
+function getCmsAuthHeaders(extra = {}) {
+  const headers = { ...extra };
+  try {
+    const token = localStorage.getItem('hipshade_access_token') || localStorage.getItem('hipshade_admin_token');
+    if (token) headers.Authorization = `Bearer ${token}`;
+  } catch {}
+  return headers;
+}
+
 export function saveHomepageConfig(config) {
   if (typeof window === 'undefined' || !config) return;
   try {
@@ -349,13 +358,14 @@ export function saveHomepageConfig(config) {
     localStorage.setItem(STORAGE_KEY, payload);
 
     // Dispatch local events so open tabs and storefront immediately update
-    window.dispatchEvent(new CustomEvent('rmx-homepage-updated', { detail: config }));
+    window.dispatchEvent(new CustomEvent('hps-homepage-updated', { detail: config }));
     window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY, newValue: payload }));
 
     // Asynchronously persist to server so it is permanent across browsers/sessions
     fetch('/api/cms', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      headers: getCmsAuthHeaders({ 'Content-Type': 'application/json' }),
       body: payload
     }).catch(err => {
       console.warn('Server sync for homepage config encountered a network issue:', err);
@@ -369,7 +379,11 @@ export function resetHomepageConfig() {
   if (typeof window === 'undefined') return DEFAULT_HOMEPAGE_CONFIG;
   try {
     localStorage.removeItem(STORAGE_KEY);
-    fetch('/api/cms', { method: 'DELETE' }).catch(() => {});
+    fetch('/api/cms', {
+      method: 'DELETE',
+      credentials: 'include',
+      headers: getCmsAuthHeaders()
+    }).catch(() => {});
     saveHomepageConfig(DEFAULT_HOMEPAGE_CONFIG);
     return DEFAULT_HOMEPAGE_CONFIG;
   } catch {

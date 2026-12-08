@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * RamroXa Email Diagnostic Utility
+ * Hipshade Email Diagnostic Utility
  *
  * Usage:
  *   node src/scripts/testEmail.js --verify-only
@@ -15,7 +15,7 @@ import { verifyTransporter, sendEmail, getTransporter } from '../services/email.
 
 async function runDiagnostic() {
   console.log('\n========================================================');
-  console.log('🔍 RAMROXA EMAIL CONFIGURATION & DIAGNOSTIC SUITE');
+  console.log('🔍 HIPSHADE EMAIL CONFIGURATION & DIAGNOSTIC SUITE');
   console.log('========================================================\n');
 
   const config = getEmailConfig();
@@ -75,7 +75,7 @@ async function runDiagnostic() {
   }
 
   if (!targetRecipient && config.mode === 'DEV_FALLBACK') {
-    targetRecipient = 'developer.test@ramroxa.local';
+    targetRecipient = 'developer.test@hipshade.local';
   }
 
   console.log('\n--------------------------------------------------------');
@@ -89,11 +89,11 @@ async function runDiagnostic() {
 
   const sendResult = await sendEmail({
     to: targetRecipient,
-    subject: `Ramroxa Diagnostic Test Email [${new Date().toISOString()}]`,
-    text: `This is an automated diagnostic test from the Ramroxa verification email service.\nMode: ${config.mode}\nTimestamp: ${new Date().toISOString()}`,
+    subject: `Hipshade Diagnostic Test Email [${new Date().toISOString()}]`,
+    text: `This is an automated diagnostic test from the Hipshade verification email service.\nMode: ${config.mode}\nTimestamp: ${new Date().toISOString()}`,
     html: `
       <div style="font-family: sans-serif; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
-        <h2 style="color: #000; letter-spacing: 2px;">RAMROXA EMAIL DIAGNOSTIC</h2>
+        <h2 style="color: #000; letter-spacing: 2px;">HIPSHADE EMAIL DIAGNOSTIC</h2>
         <p>This email confirms that your email transporter is configured and working properly!</p>
         <hr style="border: none; border-top: 1px solid #eee;" />
         <ul>

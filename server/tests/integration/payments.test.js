@@ -25,7 +25,7 @@ describe('Phase 4 - Payment Gateway Integrations (eSewa & Fonepay)', () => {
     await Variant.create({
       id: 'v_m1_s',
       productId: 'm1',
-      sku: 'ZYL-APP-00001-BLAC-S',
+      sku: 'HPS-APP-00001-BLAC-S',
       options: { Colour: 'Black', Size: 'S' },
       price: 180000,
       published: true
@@ -41,13 +41,13 @@ describe('Phase 4 - Payment Gateway Integrations (eSewa & Fonepay)', () => {
 
     // Create a test order
     testOrder = await Order.create({
-      orderNo: 'ZY-1050',
+      orderNo: 'HS-1050',
       items: [
         {
           productId: 'm1',
           variantId: 'v_m1_s',
           name: 'Monolith Tee',
-          sku: 'ZYL-APP-00001-BLAC-S',
+          sku: 'HPS-APP-00001-BLAC-S',
           qty: 1,
           unitPrice: 180000,
           lineTotal: 180000
@@ -97,7 +97,7 @@ describe('Phase 4 - Payment Gateway Integrations (eSewa & Fonepay)', () => {
       expect(data.params.product_code).toBe('EPAYTEST');
       expect(data.params.amount).toBe('1950.00');
       expect(data.params.signature).toBeDefined();
-      expect(data.params.transaction_uuid).toContain('ZY-1050');
+      expect(data.params.transaction_uuid).toContain('HS-1050');
 
       transactionUuid = data.params.transaction_uuid;
     });
@@ -210,13 +210,13 @@ describe('Phase 4 - Payment Gateway Integrations (eSewa & Fonepay)', () => {
 
     beforeAll(async () => {
       fonepayOrder = await Order.create({
-        orderNo: 'ZY-1060',
+        orderNo: 'HS-1060',
         items: [
           {
             productId: 'm1',
             variantId: 'v_m1_s',
             name: 'Monolith Tee',
-            sku: 'ZYL-APP-00001-BLAC-S',
+            sku: 'HPS-APP-00001-BLAC-S',
             qty: 1,
             unitPrice: 180000,
             lineTotal: 180000
@@ -241,7 +241,7 @@ describe('Phase 4 - Payment Gateway Integrations (eSewa & Fonepay)', () => {
       expect(res.status).toBe(200);
       expect(res.body.data.params.merchantCode).toBe('FPAYTEST');
       expect(res.body.data.params.hash).toBeDefined();
-      expect(res.body.data.params.prn).toContain('ZY-1060');
+      expect(res.body.data.params.prn).toContain('HS-1060');
 
       prn = res.body.data.params.prn;
     });

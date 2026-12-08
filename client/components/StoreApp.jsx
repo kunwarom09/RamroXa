@@ -1,935 +1,16 @@
 'use client';
 import React from 'react';
 import Landing from './Landing';
-import RamroxaHomepage from './RamroxaHomepage';
+import HipshadeHomepage from './HipshadeHomepage';
 import { placeOrderApi, fetchUserOrdersApi } from '../services/orderService';
 import { fetchProducts, fetchCategories, fetchProductReviews, submitProductReview } from '../services/productService';
 import { api } from '../services/apiClient';
 import { loadHomepageConfig } from '../services/homepageCms';
-import RamroxaReceiptModal from './admin/RamroxaReceiptModal';
-import { downloadReceiptPdf } from '../services/ramroxaReceiptService';
+import HipshadeReceiptModal from './admin/HipshadeReceiptModal';
+import { downloadReceiptPdf } from '../services/hipshadeReceiptService';
 import { BAG_CAPACITY_CONFIG, BAG_SIZE_KEYS, formatBagCapacity } from '../config/bagCapacityConfig';
 
-const DEFAULT_CATALOG = [
-  {
-    id: "m1",
-    name: "Monolith Tee",
-    slug: "monolith-tee",
-    sku: "ZYL-APP-00001",
-    categoryId: "c_tops",
-    brand: "Ramroxa",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["tee", "core"],
-    price: 1800,
-    compare: 2200,
-    labels: { featured: false, trending: false, newArrival: true, bestSelling: true },
-    description: "240 GSM heavy jersey tee with drop-shoulder fit and high ribbed collar.",
-    options: { Colour: ["Black", "White"], Size: ["S", "M", "L"] },
-    img1: "/assets/ea97fe30fd8d1dfc.q.jpg",
-    img2: "/assets/09789ab9b9e151f6.q.jpg"
-  },
-  {
-    id: "m2",
-    name: "Grid Hoodie",
-    slug: "grid-hoodie",
-    sku: "ZYL-APP-00002",
-    categoryId: "c_tops",
-    brand: "Ramroxa",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["hoodie", "fleece"],
-    price: 3800,
-    compare: 4500,
-    labels: { featured: true, trending: true, newArrival: false, bestSelling: false },
-    description: "420 GSM loopback French terry hoodie with double-layer hood.",
-    options: { Colour: ["Black"], Size: ["S", "M", "L"] },
-    img1: "/assets/eeac2757b9ee2e46.q.jpg",
-    img2: "/assets/67866d53aaeebcac.q.jpg"
-  },
-  {
-    id: "m3",
-    name: "Aperture Cap",
-    slug: "aperture-cap",
-    sku: "ZYL-ACC-00001",
-    categoryId: "c_acc",
-    brand: "Ramroxa",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["cap", "hat"],
-    price: 1500,
-    compare: 1800,
-    labels: { featured: true, trending: false, newArrival: true, bestSelling: false },
-    description: "Low-profile six-panel cap in water-repellent nylon taslan.",
-    options: { Colour: ["Black"], Size: ["One size"] },
-    img1: "/assets/7f3fd1f72139111d.q.jpg",
-    img2: "/assets/4a9712f500002e24.q.jpg"
-  },
-  {
-    id: "m4",
-    name: "Ledger Tote",
-    slug: "ledger-tote",
-    sku: "ZYL-BAG-00001",
-    categoryId: "c_bags",
-    brand: "Ramroxa",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["bag", "canvas"],
-    price: 2200,
-    compare: 2600,
-    labels: { featured: false, trending: true, newArrival: false, bestSelling: false },
-    description: "16oz heavy cotton canvas tote with interior zipped pocket.",
-    options: { Colour: ["Natural", "Black"], Size: ["One size"] },
-    img1: "/assets/e282ebdc1a55d0be.q.jpg",
-    img2: "/assets/08accf483615b0df.q.jpg"
-  },
-  {
-    id: "m5",
-    name: "Contour Jacket",
-    slug: "contour-jacket",
-    sku: "ZYL-OUT-00001",
-    categoryId: "c_out",
-    brand: "Ramroxa",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["jacket"],
-    price: 7200,
-    compare: 8600,
-    labels: { featured: true, trending: false, newArrival: false, bestSelling: false },
-    description: "Cropped shell with taped seams.",
-    options: { Colour: ["Black"], Size: ["S", "M", "L"] },
-    img1: "/assets/57e8f8ec76e792b1.q.jpg",
-    img2: "/assets/e2a028dd8bd0e7b5.q.jpg"
-  },
-  {
-    id: "m6",
-    name: "Frame Trousers",
-    slug: "frame-trousers",
-    sku: "ZYL-APP-00003",
-    categoryId: "c_bottoms",
-    brand: "Ramroxa",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["trousers"],
-    price: 3000,
-    compare: 3600,
-    labels: { featured: false, trending: false, newArrival: false, bestSelling: false },
-    description: "Straight leg with articulated knee.",
-    options: { Colour: ["Black"], Size: ["30", "32", "34"] },
-    img1: "/assets/9a83a5f92f7a34f6.q.jpg",
-    img2: "/assets/19eee9f8e07093fd.q.jpg"
-  },
-  {
-    id: "p_ascent_windbreaker",
-    name: "Ascent Tactical Windbreaker",
-    slug: "ascent-tactical-windbreaker",
-    sku: "ZYL-OUT-WND-01",
-    categoryId: "c_out",
-    brand: "Ramroxa",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["windbreaker", "outerwear", "tactical", "jacket"],
-    price: 4800,
-    compare: 6200,
-    labels: { featured: true, trending: true, newArrival: true, bestSelling: true },
-    description: "Technical lightweight ripstop windbreaker featuring storm-sealed taped zippers, adjustable bungee toggles, and breathable underarm ventilation. Engineered for alpine squalls and daily urban commutes.",
-    options: { Colour: ["Matte Black", "Cobalt Blue", "Cement Grey"], Size: ["S", "M", "L", "XL"] },
-    img1: "/assets/57e8f8ec76e792b1.q.jpg",
-    img2: "/assets/e2a028dd8bd0e7b5.q.jpg"
-  },
-  {
-    id: "p_kuro_crewneck",
-    name: "Kuro Heavyweight Crewneck",
-    slug: "kuro-heavyweight-crewneck",
-    sku: "ZYL-TOP-CRW-01",
-    categoryId: "c_tops",
-    brand: "Ramroxa",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["crewneck", "sweatshirt", "fleece", "heavyweight"],
-    price: 2850,
-    compare: 3600,
-    labels: { featured: true, trending: true, newArrival: true, bestSelling: true },
-    description: "500 GSM loopback organic French terry crewneck with dropped armholes, ribbed cross-grain side panels, and subtle tonal embroidery across the back hem.",
-    options: { Colour: ["Washed Charcoal", "Vintage Cream", "Pitch Black"], Size: ["S", "M", "L", "XL"] },
-    img1: "/assets/eeac2757b9ee2e46.q.jpg",
-    img2: "/assets/67866d53aaeebcac.q.jpg"
-  },
-  {
-    id: "p_solitude_trousers",
-    name: "Solitude Wide-Leg Pleated Trousers",
-    slug: "solitude-wide-leg-pleated-trousers",
-    sku: "ZYL-BOT-SLT-01",
-    categoryId: "c_bottoms",
-    brand: "Ramroxa",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["trousers", "pleated", "tailored", "bottoms"],
-    price: 3400,
-    compare: 4400,
-    labels: { featured: true, trending: false, newArrival: true, bestSelling: true },
-    description: "Architectural front double pleats with a drape-forward wide-leg silhouette. Tailored from a high-twist wool-poly blend that resists creasing throughout the day.",
-    options: { Colour: ["Obsidian Black", "Slate Grey", "Midnight Navy"], Size: ["30", "32", "34", "36"] },
-    img1: "/assets/9a83a5f92f7a34f6.q.jpg",
-    img2: "/assets/19eee9f8e07093fd.q.jpg"
-  },
-  {
-    id: "p_nomad_crossbody",
-    name: "Nomad Ballistic Crossbody Sling",
-    slug: "nomad-ballistic-crossbody-sling",
-    sku: "ZYL-BAG-SLN-01",
-    categoryId: "c_bags",
-    brand: "Ramroxa",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["bag", "crossbody", "sling", "tactical"],
-    price: 1950,
-    compare: 2600,
-    labels: { featured: true, trending: true, newArrival: true, bestSelling: false },
-    description: "1050D Cordura ballistic nylon sling featuring quick-release Fidlock magnetic buckles, weather-shielded YKK Aquaguard zips, and modular Molle webbing loops.",
-    options: { Colour: ["Tactical Black", "Desert Sand", "Stealth Olive"], Size: ["One size"] },
-    img1: "/assets/e282ebdc1a55d0be.q.jpg",
-    img2: "/assets/08accf483615b0df.q.jpg"
-  },
-  {
-    id: "p_obsidian_denim",
-    name: "Obsidian Distressed Selvedge Denim",
-    slug: "obsidian-distressed-selvedge-denim",
-    sku: "ZYL-BOT-OBS-01",
-    categoryId: "c_bottoms",
-    brand: "Ramroxa",
-    gender: "Men",
-    season: "SS26",
-    tags: ["denim", "jeans", "selvedge", "pants"],
-    price: 3650,
-    compare: 4800,
-    labels: { featured: true, trending: true, newArrival: true, bestSelling: true },
-    description: "14.5oz Japanese selvedge denim in a relaxed barrel cut with subtle hand-sanded whiskering, reinforced pocket rivets, and custom matte silver hardware.",
-    options: { Colour: ["Vintage Black", "Raw Indigo"], Size: ["30", "32", "34", "36"] },
-    img1: "/assets/2461720fa204607a.q.jpg",
-    img2: "/assets/39a84305ed8fadbc.q.jpg"
-  },
-  {
-    id: "p_merino_beanie",
-    name: "Merino Wool Ribbed Beanie",
-    slug: "merino-wool-ribbed-beanie",
-    sku: "ZYL-ACC-MRN-01",
-    categoryId: "c_acc",
-    brand: "Ramroxa",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["beanie", "hat", "merino", "wool"],
-    price: 1200,
-    compare: 1600,
-    labels: { featured: false, trending: true, newArrival: true, bestSelling: true },
-    description: "100% extra-fine Merino wool chunky 7-gauge ribbed knit beanie. Soft next-to-skin touch with natural thermoregulation and odor resistance.",
-    options: { Colour: ["Jet Black", "Heather Grey", "Oatmeal"], Size: ["One size"] },
-    img1: "/assets/7f3fd1f72139111d.q.jpg",
-    img2: "/assets/4a9712f500002e24.q.jpg"
-  },
-  {
-    id: "p_eclipse_tee",
-    name: "Eclipse Heavyweight Boxy Tee",
-    slug: "eclipse-heavyweight-boxy-tee",
-    sku: "ZYL-TOP-ECL-01",
-    categoryId: "c_tops",
-    brand: "Ramroxa",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["tee", "tshirt", "boxy", "heavyweight"],
-    price: 2100,
-    compare: 2700,
-    labels: { featured: true, trending: true, newArrival: true, bestSelling: true },
-    description: "280 GSM heavyweight combed cotton boxy tee with structured high-density ribbed crew collar and reinforced double-needle stitched cuffs.",
-    options: { Colour: ["Pitch Black", "Pure White", "Muted Olive"], Size: ["S", "M", "L", "XL"] },
-    img1: "/assets/ea97fe30fd8d1dfc.q.jpg",
-    img2: "/assets/09789ab9b9e151f6.q.jpg"
-  },
-  {
-    id: "p_knit_shirt",
-    name: "Textured Knitted Shirt",
-    slug: "textured-knitted-shirt",
-    sku: "ZYL-TOP-KNIT-01",
-    categoryId: "c_tops",
-    brand: "Ramroxa",
-    gender: "Men",
-    season: "SS26",
-    tags: ["knit", "shirt", "summer"],
-    price: 1750,
-    compare: 2350,
-    labels: { newArrival: true, featured: true, bestSelling: false },
-    description: "An open-weave knit shirt with a relaxed boxy cut. Breathable texture that layers cleanly over a plain tee for everyday wear.",
-    options: { Colour: ["Oatmeal", "Black"], Size: ["S", "M", "L", "XL"] },
-    img1: "/assets/98eab38550301ca9.q.jpg",
-    img2: "/assets/248028cbf9d4d390.q.jpg"
-  },
-  {
-    id: "p_trench_coat",
-    name: "Structured Trench Coat",
-    slug: "structured-trench-coat",
-    sku: "ZYL-OUT-TRN-01",
-    categoryId: "c_out",
-    brand: "Ramroxa",
-    gender: "Men",
-    season: "SS26",
-    tags: ["trench", "coat", "outerwear"],
-    price: 6300,
-    compare: 8400,
-    labels: { newArrival: true, featured: false, bestSelling: false },
-    description: "A sharply tailored trench in a water-resistant twill. Structured shoulders and a clean drape built for the city.",
-    options: { Colour: ["Khaki", "Black"], Size: ["M", "L", "XL"] },
-    img1: "/assets/ee2608e46a586391.q.jpg",
-    img2: "/assets/0e72c7de7ec1a38e.q.jpg"
-  },
-  {
-    id: "p_denim_overalls",
-    name: "Mini Denim Overalls",
-    slug: "mini-denim-overalls",
-    sku: "ZYL-BOT-OVR-01",
-    categoryId: "c_bottoms",
-    brand: "Ramroxa",
-    gender: "Kids",
-    season: "SS26",
-    tags: ["overalls", "denim", "kids"],
-    price: 1350,
-    compare: 1800,
-    labels: { newArrival: true, featured: false, bestSelling: false },
-    description: "Kid-sized denim overalls in a mid-blue wash. Reinforced stitching and adjustable straps for growing frames.",
-    options: { Colour: ["Indigo"], Size: ["4Y", "6Y", "8Y", "10Y"] },
-    img1: "/assets/e282ebdc1a55d0be.q.jpg",
-    img2: "/assets/08accf483615b0df.q.jpg"
-  },
-  {
-    id: "p_riviera_shirt",
-    name: "Riviera Collar Shirt",
-    slug: "riviera-collar-shirt",
-    sku: "ZYL-TOP-RIV-01",
-    categoryId: "c_tops",
-    brand: "Ramroxa",
-    gender: "Women",
-    season: "SS26",
-    tags: ["camp", "shirt", "gauze"],
-    price: 1350,
-    compare: 1800,
-    labels: { newArrival: true, featured: false, bestSelling: false },
-    description: "A camp-collar shirt in crinkled cotton gauze. Light, airy and made for warm afternoons.",
-    options: { Colour: ["White", "Sage"], Size: ["XS", "S", "M", "L"] },
-    img1: "/assets/a22003dc69fc0fc1.q.jpg",
-    img2: "/assets/b3a1fbdacd69bcda.q.jpg"
-  },
-  {
-    id: "p_jersey_tee",
-    name: "Stretch Jersey Tee",
-    slug: "stretch-jersey-tee",
-    sku: "ZYL-TOP-TEE-01",
-    categoryId: "c_tops",
-    brand: "Ramroxa",
-    gender: "Men",
-    season: "SS26",
-    tags: ["tee", "jersey", "essential"],
-    price: 1950,
-    compare: 2850,
-    labels: { newArrival: true, featured: false, bestSelling: false },
-    description: "A heavyweight jersey tee with a touch of stretch. Holds its shape wash after wash.",
-    options: { Colour: ["Black", "Heather Grey"], Size: ["S", "M", "L", "XL"] },
-    img1: "/assets/ea97fe30fd8d1dfc.q.jpg",
-    img2: "/assets/09789ab9b9e151f6.q.jpg"
-  },
-  {
-    id: "p_utility_cargo",
-    name: "Urban Utility Cargo",
-    slug: "urban-utility-cargo",
-    sku: "ZYL-BOT-CRG-01",
-    categoryId: "c_bottoms",
-    brand: "Ramroxa",
-    gender: "Men",
-    season: "SS26",
-    tags: ["cargo", "utility", "canvas"],
-    price: 2700,
-    compare: 3600,
-    labels: { newArrival: true, featured: false, bestSelling: false },
-    description: "Roomy cargo trousers with angled utility pockets and a drawcord hem. Hard-wearing cotton canvas.",
-    options: { Colour: ["Olive", "Black"], Size: ["30", "32", "34", "36"] },
-    img1: "/assets/2461720fa204607a.q.jpg",
-    img2: "/assets/39a84305ed8fadbc.q.jpg"
-  },
-  {
-    id: "p_boxy_tee",
-    name: "Classic Boxy Tee",
-    slug: "classic-boxy-tee",
-    sku: "ZYL-TOP-BOX-01",
-    categoryId: "c_tops",
-    brand: "Ramroxa",
-    gender: "Women",
-    season: "SS26",
-    tags: ["tee", "boxy", "cotton"],
-    price: 1050,
-    compare: 1350,
-    labels: { newArrival: true, featured: false, bestSelling: false },
-    description: "The everyday tee — boxy fit, dropped shoulder, midweight combed cotton in a clean solid.",
-    options: { Colour: ["White", "Charcoal"], Size: ["XS", "S", "M", "L"] },
-    img1: "/assets/0d3fac373da0bd1f.q.jpg",
-    img2: "/assets/bbb4f22211e2dc51.q.jpg"
-  },
-  {
-    id: "p_smart_trousers",
-    name: "Pleated Smart Trousers",
-    slug: "pleated-smart-trousers",
-    sku: "ZYL-BOT-PLT-01",
-    categoryId: "c_bottoms",
-    brand: "Ramroxa",
-    gender: "Men",
-    season: "SS26",
-    tags: ["trousers", "pleated", "formal"],
-    price: 2300,
-    compare: 3000,
-    labels: { newArrival: true, featured: false, bestSelling: false },
-    description: "Double-pleated trousers with a tapered leg. Polished enough for work, easy enough for weekends.",
-    options: { Colour: ["Charcoal", "Navy"], Size: ["30", "32", "34", "36"] },
-    img1: "/assets/9a83a5f92f7a34f6.q.jpg",
-    img2: "/assets/19eee9f8e07093fd.q.jpg"
-  },
-  {
-    id: "p_terry_shorts",
-    name: "French Terry Shorts",
-    slug: "french-terry-shorts",
-    sku: "ZYL-BOT-SHT-01",
-    categoryId: "c_bottoms",
-    brand: "Ramroxa",
-    gender: "Women",
-    season: "SS26",
-    tags: ["shorts", "terry", "loungewear"],
-    price: 1200,
-    compare: 1650,
-    labels: { newArrival: true, featured: false, bestSelling: false },
-    description: "Loopback french terry shorts with a relaxed rise and side pockets. Off-duty essential.",
-    options: { Colour: ["Cream", "Black"], Size: ["S", "M", "L"] },
-    img1: "/assets/b81e3eb6af13055d.q.jpg",
-    img2: "/assets/d4ddd6f6c7954c6b.q.jpg"
-  },
-  {
-    id: "p_oversized_hoodie",
-    name: "Heavyweight Oversized Hoodie",
-    slug: "heavyweight-oversized-hoodie",
-    sku: "ZYL-TOP-HOD-01",
-    categoryId: "c_tops",
-    brand: "Ramroxa",
-    gender: "Men",
-    season: "SS26",
-    tags: ["hoodie", "fleece", "oversized"],
-    price: 2550,
-    compare: 3300,
-    labels: { bestSelling: true, featured: true, newArrival: false },
-    description: "Our signature 480gsm fleece hoodie. Oversized through the body with a double-lined hood and ribbed cuffs.",
-    options: { Colour: ["Vintage Black", "Ash Grey"], Size: ["S", "M", "L", "XL"] },
-    img1: "/assets/eeac2757b9ee2e46.q.jpg",
-    img2: "/assets/67866d53aaeebcac.q.jpg"
-  },
-  {
-    id: "p_knit_sweater",
-    name: "Patterned Knit Sweater",
-    slug: "patterned-knit-sweater",
-    sku: "ZYL-TOP-SWT-01",
-    categoryId: "c_tops",
-    brand: "Ramroxa",
-    gender: "Women",
-    season: "SS26",
-    tags: ["sweater", "jacquard", "knit"],
-    price: 1350,
-    compare: 2700,
-    labels: { bestSelling: true, featured: false, newArrival: false },
-    description: "A jacquard-knit sweater in a tonal stripe. Soft-spun yarn with a regular fit.",
-    options: { Colour: ["Monochrome Stripe"], Size: ["XS", "S", "M", "L"] },
-    img1: "/assets/3b9adec96400865c.q.jpg",
-    img2: "/assets/ea5bdbd64c598cff.q.jpg"
-  },
-  {
-    id: "p_quilted_bomber",
-    name: "Quilted Bomber Jacket",
-    slug: "quilted-bomber-jacket",
-    sku: "ZYL-OUT-BOM-01",
-    categoryId: "c_out",
-    brand: "Ramroxa",
-    gender: "Men",
-    season: "SS26",
-    tags: ["bomber", "jacket", "quilted"],
-    price: 4350,
-    compare: 5400,
-    labels: { bestSelling: true, featured: true, newArrival: false },
-    description: "A diamond-quilted bomber with matte hardware and ribbed trims. Warm without the bulk.",
-    options: { Colour: ["Matte Black", "Olive"], Size: ["M", "L", "XL"] },
-    img1: "/assets/57e8f8ec76e792b1.q.jpg",
-    img2: "/assets/e2a028dd8bd0e7b5.q.jpg"
-  },
-  {
-    id: "p_puffer_vest",
-    name: "Hooded Puffer Vest",
-    slug: "hooded-puffer-vest",
-    sku: "ZYL-OUT-VST-01",
-    categoryId: "c_out",
-    brand: "Ramroxa",
-    gender: "Kids",
-    season: "SS26",
-    tags: ["vest", "puffer", "kids"],
-    price: 1350,
-    compare: 2250,
-    labels: { bestSelling: true, featured: false, newArrival: false },
-    description: "A lightweight puffer vest with a stowable hood. Layer it over knits when the mercury drops.",
-    options: { Colour: ["Black", "Yellow"], Size: ["4Y", "6Y", "8Y", "10Y"] },
-    img1: "/assets/7f3fd1f72139111d.q.jpg",
-    img2: "/assets/4a9712f500002e24.q.jpg"
-  },
-  {
-    id: "p_leather_leggings",
-    name: "Vegan Leather Leggings",
-    slug: "vegan-leather-leggings",
-    sku: "ZYL-BOT-LEG-01",
-    categoryId: "c_bottoms",
-    brand: "Ramroxa",
-    gender: "Women",
-    season: "SS26",
-    tags: ["leggings", "leather", "stretch"],
-    price: 2250,
-    compare: 2950,
-    labels: { bestSelling: true, featured: false, newArrival: false },
-    description: "High-rise leggings in a matte vegan leather with four-way stretch and a clean ankle zip.",
-    options: { Colour: ["Black"], Size: ["XS", "S", "M", "L"] },
-    img1: "/assets/54f4ed23bf992cef.q.jpg",
-    img2: "/assets/365d4729feaf7290.q.jpg"
-  },
-  {
-    id: "p_boxy_blazer",
-    name: "Cropped Boxy Blazer",
-    slug: "cropped-boxy-blazer",
-    sku: "ZYL-OUT-BLZ-01",
-    categoryId: "c_out",
-    brand: "Ramroxa",
-    gender: "Women",
-    season: "SS26",
-    tags: ["blazer", "tailored", "suit"],
-    price: 3900,
-    compare: 5250,
-    labels: { bestSelling: true, featured: true, newArrival: false },
-    description: "A cropped blazer with a boxy shoulder and single-button close. Sharp over anything.",
-    options: { Colour: ["Black", "Pinstripe"], Size: ["XS", "S", "M", "L"] },
-    img1: "/assets/c71fd29c3338e4a5.q.jpg",
-    img2: "/assets/dac45b43062fbe55.q.jpg"
-  },
-  {
-    id: "prod_apex_runner",
-    name: "Apex Carbon Knit Runner",
-    slug: "apex-carbon-knit-runner",
-    sku: "ZYL-SHOE-001",
-    categoryId: "c_footwear",
-    brand: "Zylo Footwear",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["sneakers", "footwear", "runner", "knit"],
-    price: 4850,
-    compare: 6200,
-    labels: { bestSelling: true, featured: true, newArrival: true },
-    description: "Ultra-lightweight breathable engineered knit runner with carbon fiber propulsion plate, responsive EVA midsole, and high-traction rubber outsole.",
-    options: { Colour: ["Blue", "Red"], Size: ["UK 3", "UK 4", "UK 5", "UK 6", "UK 7", "UK 8"] },
-    img1: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_vertex_sneaker",
-    name: "Vertex Street Leather Low-Top",
-    slug: "vertex-street-leather-low-top",
-    sku: "ZYL-SHOE-002",
-    categoryId: "c_footwear",
-    brand: "Zylo Footwear",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["sneakers", "footwear", "leather", "lowtop"],
-    price: 5400,
-    compare: 6900,
-    labels: { bestSelling: true, featured: true, newArrival: false },
-    description: "Full-grain Italian nappa leather low-top sneaker featuring custom tonal eyelets, cushioned OrthoLite insole, and vulcanized rubber sole.",
-    options: { Colour: ["Blue", "Purple"], Size: ["UK 5", "UK 6", "UK 7", "UK 8", "UK 9", "UK 10"] },
-    img1: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_phantom_velocity",
-    name: "Phantom Velocity Trail Runner",
-    slug: "phantom-velocity-trail-runner",
-    sku: "ZYL-SHOE-003",
-    categoryId: "c_footwear",
-    brand: "Ramroxa Footwear",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["shoes", "sneakers", "runner", "footwear", "trail", "carbon", "vibram"],
-    price: 5800,
-    compare: 7500,
-    labels: { bestSelling: true, featured: true, newArrival: true },
-    description: "Engineered for rugged terrains and urban concrete alike. Features a multi-directional Vibram® Megagrip lugged outsole, breathable ripstop Cordura® upper with TPU film overlays, and an energy-returning dual-density nitrogen-infused midsole.",
-    options: { Colour: ["Triple Black", "Desert Sand", "Alpine Green"], Size: ["UK 6", "UK 7", "UK 8", "UK 9", "UK 10", "UK 11"] },
-    img1: "https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_aero_windbreaker",
-    name: "Aero Tech Packable Windbreaker",
-    slug: "aero-tech-packable-windbreaker",
-    sku: "RMX-OUT-00401",
-    brand: "Ramroxa Techwear",
-    categoryId: "c_out",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["windbreaker", "packable", "jacket", "waterproof", "techwear"],
-    price: 4800,
-    compare: 6200,
-    labels: { featured: true, trending: true, newArrival: true, bestSelling: false },
-    description: "Featherlight 40D micro-ripstop shell engineered with DWR coating, reflective safety trim, internal pack-away pouch, and storm-proof hood.",
-    options: { Colour: ["Matte Black", "Forest Green", "Cyber Yellow"], Size: ["S", "M", "L", "XL"] },
-    img1: "https://images.unsplash.com/photo-1548883354-7622d03aca27?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1508427953056-b00b8d78ebf5?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_silk_knit_polo",
-    name: "Komorebi Silk-Blend Knit Polo",
-    slug: "komorebi-silk-blend-knit-polo",
-    sku: "RMX-TOP-00201",
-    brand: "Ramroxa Atelier",
-    categoryId: "c_tops",
-    gender: "Men",
-    season: "SS26",
-    tags: ["polo", "silk", "knitwear", "luxury", "summer"],
-    price: 3200,
-    compare: 4100,
-    labels: { featured: true, trending: false, newArrival: true, bestSelling: true },
-    description: "Crafted from a fluid mulberry silk and combed cotton blend with an open placket collar, ribbed hem, and subtle luster.",
-    options: { Colour: ["Vintage Cream", "Olive", "Midnight Navy"], Size: ["S", "M", "L", "XL"] },
-    img1: "https://images.unsplash.com/photo-1625910513413-72214300e84b?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1625910513413-72214300e84b?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_sculpt_leggings",
-    name: "Sculpt High-Waisted Seamless Leggings",
-    slug: "sculpt-high-waisted-seamless-leggings",
-    sku: "RMX-BOT-00301",
-    brand: "Ramroxa Studio",
-    categoryId: "c_bottoms",
-    gender: "Women",
-    season: "SS26",
-    tags: ["leggings", "seamless", "activewear", "gym", "bottoms"],
-    price: 2400,
-    compare: 3000,
-    labels: { featured: false, trending: true, newArrival: true, bestSelling: true },
-    description: "Four-way stretch sweat-wicking knit with zoned compressive ribbing and a stay-put double-layer contour waistband for zero distraction.",
-    options: { Colour: ["Charcoal", "Sage Green", "Pitch Black"], Size: ["XS", "S", "M", "L"] },
-    img1: "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_altitude_flannel",
-    name: "Altitude Heavy Flannel Overshirt",
-    slug: "altitude-heavy-flannel-overshirt",
-    sku: "RMX-TOP-00202",
-    brand: "Ramroxa Mountain",
-    categoryId: "c_tops",
-    gender: "Men",
-    season: "AW25",
-    tags: ["flannel", "plaid", "overshirt", "winter", "warm"],
-    price: 3900,
-    compare: 4900,
-    labels: { featured: true, trending: true, newArrival: false, bestSelling: true },
-    description: "330 GSM brushed twin-pocket heavy cotton flannel. Double-needle stitched with horn buttons and custom oversized silhouette for layering.",
-    options: { Colour: ["Washed Red", "Pine Green"], Size: ["S", "M", "L", "XL"] },
-    img1: "https://images.unsplash.com/photo-1589310243389-96a5483213a8?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1589310243389-96a5483213a8?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_aura_blazer",
-    name: "Aura Structured Oversized Blazer",
-    slug: "aura-structured-oversized-blazer",
-    sku: "RMX-OUT-00402",
-    brand: "Ramroxa Atelier",
-    categoryId: "c_out",
-    gender: "Women",
-    season: "SS26",
-    tags: ["blazer", "tailored", "oversized", "formal", "outerwear"],
-    price: 6500,
-    compare: 8200,
-    labels: { featured: true, trending: true, newArrival: true, bestSelling: false },
-    description: "Architectural peaked lapels, padded shoulders, and a relaxed double-breasted closure cut from structured crepe twill with satin interior lining.",
-    options: { Colour: ["Jet Black", "Desert Sand", "Vintage Cream"], Size: ["S", "M", "L"] },
-    img1: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_drift_acid_tee",
-    name: "Drift Acid-Wash Heavyweight Tee",
-    slug: "drift-acid-wash-heavyweight-tee",
-    sku: "RMX-TOP-00203",
-    brand: "Ramroxa Street",
-    categoryId: "c_tops",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["tee", "acid-wash", "oversized", "streetwear", "vintage"],
-    price: 2100,
-    compare: 2700,
-    labels: { featured: false, trending: true, newArrival: true, bestSelling: true },
-    description: "Custom mineral acid wash on 260 GSM combed cotton jersey. Drop-shoulder relaxed fit with thick 1.25-inch ribbed collar.",
-    options: { Colour: ["Acid Grey", "Cobalt Blue", "Pitch Black"], Size: ["S", "M", "L", "XL"] },
-    img1: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_vanguard_tactical_vest",
-    name: "Vanguard Multi-Pocket Tactical Vest",
-    slug: "vanguard-multi-pocket-tactical-vest",
-    sku: "RMX-OUT-00403",
-    brand: "Ramroxa Techwear",
-    categoryId: "c_out",
-    gender: "Men",
-    season: "AW25",
-    tags: ["vest", "tactical", "techwear", "utility", "layering"],
-    price: 4200,
-    compare: 5500,
-    labels: { featured: true, trending: false, newArrival: true, bestSelling: false },
-    description: "Heavyweight Cordura tactical vest with 8 modular 3D utility pockets, MOLLE webbing attachments, and adjustable quick-release side straps.",
-    options: { Colour: ["Tactical Black", "Desert Sand"], Size: ["S", "M", "L", "XL"] },
-    img1: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_solstice_linen_shorts",
-    name: "Solstice Relaxed Linen Drawstring Shorts",
-    slug: "solstice-relaxed-linen-drawstring-shorts",
-    sku: "RMX-BOT-00302",
-    brand: "Ramroxa Atelier",
-    categoryId: "c_bottoms",
-    gender: "Men",
-    season: "SS26",
-    tags: ["shorts", "linen", "summer", "breathable", "casual"],
-    price: 2600,
-    compare: 3400,
-    labels: { featured: false, trending: true, newArrival: false, bestSelling: true },
-    description: "100% Normandy flax linen with a 6-inch inseam, elastic drawstring waist, deep side pockets, and back welt pocket with coconut button closure.",
-    options: { Colour: ["Natural", "Midnight Navy", "Olive"], Size: ["S", "M", "L", "XL"] },
-    img1: "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_cloudsoft_mockneck",
-    name: "CloudSoft Fleece Mockneck Pullover",
-    slug: "cloudsoft-fleece-mockneck-pullover",
-    sku: "RMX-TOP-00204",
-    brand: "Ramroxa Basics",
-    categoryId: "c_tops",
-    gender: "Women",
-    season: "AW25",
-    tags: ["fleece", "mockneck", "pullover", "warm", "winter"],
-    price: 3400,
-    compare: 4200,
-    labels: { featured: true, trending: true, newArrival: true, bestSelling: false },
-    description: "Plush thermal polar fleece with a structured mockneck collar, quarter-zip brass hardware, and cinchable hem drawcord for customizable styling.",
-    options: { Colour: ["Vintage Cream", "Sage Green", "Charcoal"], Size: ["S", "M", "L", "XL"] },
-    img1: "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_apex_rolltop_backpack",
-    name: "Apex Waterproof Roll-Top Commuter Backpack",
-    slug: "apex-waterproof-roll-top-commuter-backpack",
-    sku: "RMX-BAG-00101",
-    brand: "Ramroxa Gear",
-    categoryId: "c_bags",
-    gender: "Unisex",
-    season: "All-Season",
-    tags: ["backpack", "waterproof", "commuter", "bag", "laptop"],
-    price: 4600,
-    compare: 5900,
-    labels: { featured: true, trending: false, newArrival: true, bestSelling: true },
-    description: "28L roll-top waterproof TPU laminate backpack featuring an external 16-inch fleece-lined laptop compartment, ergonomic EVA padded straps, and magnetic Fidlock buckle.",
-    options: { Colour: ["Matte Black", "Cement Grey", "Stealth Olive"], Size: ["One size"] },
-    img1: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_orbit_leather_crossbody",
-    name: "Orbit Structured Leather Crossbody Bag",
-    slug: "orbit-structured-leather-crossbody-bag",
-    sku: "RMX-BAG-00102",
-    brand: "Ramroxa Atelier",
-    categoryId: "c_bags",
-    gender: "Women",
-    season: "SS26",
-    tags: ["bag", "crossbody", "leather", "luxury", "handbag"],
-    price: 3800,
-    compare: 4900,
-    labels: { featured: true, trending: true, newArrival: false, bestSelling: true },
-    description: "Full-grain vegetable-tanned Italian leather saddle crossbody with gold-tone hardware, magnetic clasp closure, and an adjustable wide leather strap.",
-    options: { Colour: ["Espresso Brown", "Tan", "Jet Black"], Size: ["One size"] },
-    img1: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_zenith_cable_cardigan",
-    name: "Zenith Cable-Knit Wool Cardigan",
-    slug: "zenith-cable-knit-wool-cardigan",
-    sku: "RMX-TOP-00205",
-    brand: "Ramroxa Knitwear",
-    categoryId: "c_tops",
-    gender: "Women",
-    season: "AW25",
-    tags: ["knitwear", "cardigan", "wool", "cable-knit", "cozy"],
-    price: 4700,
-    compare: 6000,
-    labels: { featured: true, trending: true, newArrival: true, bestSelling: false },
-    description: "Hand-linked 100% pure virgin wool cardigan featuring heritage Aran cable stitches, dropped shoulder seams, and genuine horn toggle buttons.",
-    options: { Colour: ["Vintage Cream", "Desert Sand", "Forest Green"], Size: ["S", "M", "L"] },
-    img1: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_subzero_puffer_jacket",
-    name: "Subzero 700-Fill Down Puffer Jacket",
-    slug: "subzero-700-fill-down-puffer-jacket",
-    sku: "RMX-OUT-00404",
-    brand: "Ramroxa Mountain",
-    categoryId: "c_out",
-    gender: "Unisex",
-    season: "AW25",
-    tags: ["puffer", "jacket", "down", "winter", "himalayan"],
-    price: 8400,
-    compare: 10800,
-    labels: { featured: true, trending: true, newArrival: true, bestSelling: true },
-    description: "700-fill responsibly sourced goose down insulation encased in a durable water-resistant ripstop shell with storm baffle, fleece-lined pockets, and detachable hood.",
-    options: { Colour: ["Pitch Black", "Pure White", "Cobalt Blue"], Size: ["S", "M", "L", "XL"] },
-    img1: "https://images.unsplash.com/photo-1548883354-7622d03aca27?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1548883354-7622d03aca27?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_strata_chino_pants",
-    name: "Strata Relaxed Tapered Chino Pants",
-    slug: "strata-relaxed-tapered-chino-pants",
-    sku: "RMX-BOT-00303",
-    brand: "Ramroxa Atelier",
-    categoryId: "c_bottoms",
-    gender: "Men",
-    season: "SS26",
-    tags: ["chino", "trousers", "pants", "smart-casual", "cotton"],
-    price: 3300,
-    compare: 4200,
-    labels: { featured: false, trending: false, newArrival: false, bestSelling: true },
-    description: "9oz stretch cotton twill garment-dyed for a soft lived-in feel. Tailored with a relaxed thigh and gentle taper toward the ankle cuff.",
-    options: { Colour: ["Khaki", "Olive", "Midnight Navy"], Size: ["30", "32", "34", "36"] },
-    img1: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_horizon_corduroy_cap",
-    name: "Horizon Embroidered Corduroy Cap",
-    slug: "horizon-embroidered-corduroy-cap",
-    sku: "RMX-ACC-00201",
-    brand: "Ramroxa Accessories",
-    categoryId: "c_acc",
-    gender: "Unisex",
-    season: "SS26",
-    tags: ["cap", "corduroy", "hat", "streetwear", "accessories"],
-    price: 1400,
-    compare: 1800,
-    labels: { featured: false, trending: true, newArrival: true, bestSelling: false },
-    description: "8-wale heavy corduroy unconstructed 6-panel cap with tonal embroidered logo crest, curved brim, and adjustable leather back closure.",
-    options: { Colour: ["Orange", "Olive", "Midnight Navy"], Size: ["One size"] },
-    img1: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_kids_nebula_windbreaker",
-    name: "Kids Nebula Colourblock Windbreaker",
-    slug: "kids-nebula-colourblock-windbreaker",
-    sku: "RMX-KID-00101",
-    brand: "Ramroxa Kids",
-    categoryId: "c_out",
-    gender: "Kids",
-    season: "SS26",
-    tags: ["kids", "windbreaker", "jacket", "colourblock", "playwear"],
-    price: 2800,
-    compare: 3600,
-    labels: { featured: false, trending: true, newArrival: true, bestSelling: true },
-    description: "Durable water-resistant nylon shell with breathable mesh lining, high-vis safety accents, and elastic cuffs for active kids outdoors.",
-    options: { Colour: ["Blue", "Green"], Size: ["S", "M", "L", "XL"] },
-    img1: "https://images.unsplash.com/photo-1596870230751-ebdfce98ec42?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1596870230751-ebdfce98ec42?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_kids_organic_hoodie",
-    name: "Kids Graphic Organic Cotton Hoodie",
-    slug: "kids-graphic-organic-cotton-hoodie",
-    sku: "RMX-KID-00102",
-    brand: "Ramroxa Kids",
-    categoryId: "c_tops",
-    gender: "Kids",
-    season: "AW25",
-    tags: ["kids", "hoodie", "organic", "fleece", "cotton"],
-    price: 2400,
-    compare: 3100,
-    labels: { featured: false, trending: false, newArrival: true, bestSelling: true },
-    description: "Ultra-soft 100% GOTS-certified organic cotton fleece with ribbed cuffs, safe tagless neck label, and playful embroidered chest badge.",
-    options: { Colour: ["Yellow", "Charcoal"], Size: ["S", "M", "L", "XL"] },
-    img1: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_stealth_tech_track_pants",
-    name: "Stealth Tech Track Pants",
-    slug: "stealth-tech-track-pants",
-    sku: "RMX-BOT-00304",
-    brand: "Ramroxa Techwear",
-    categoryId: "c_bottoms",
-    gender: "Men",
-    season: "SS26",
-    tags: ["trackpants", "techwear", "joggers", "athletic", "bottoms"],
-    price: 3600,
-    compare: 4600,
-    labels: { featured: true, trending: true, newArrival: false, bestSelling: true },
-    description: "Dual-weave weather-resistant technical fabric with zipped ankle gussets, waterproof side zip pockets, and an elastic drawcord waistband.",
-    options: { Colour: ["Matte Black", "Cement Grey"], Size: ["S", "M", "L", "XL"] },
-    img1: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_solstice_platform_loafer",
-    name: "Solstice Chunky Platform Leather Loafer",
-    slug: "solstice-chunky-platform-leather-loafer",
-    sku: "RMX-SHOE-00101",
-    brand: "Ramroxa Footwear",
-    categoryId: "c_footwear",
-    gender: "Women",
-    season: "SS26",
-    tags: ["loafer", "shoes", "footwear", "platform", "leather"],
-    price: 5200,
-    compare: 6800,
-    labels: { featured: true, trending: true, newArrival: true, bestSelling: false },
-    description: "High-shine polished box calf leather penny loafer perched on a lightweight 45mm cleated lug platform sole with padded memory foam footbed.",
-    options: { Colour: ["Jet Black", "Burgundy"], Size: ["UK 4", "UK 5", "UK 6", "UK 7", "UK 8"] },
-    img1: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=800&auto=format&fit=crop&q=80"
-  },
-  {
-    id: "prod_merino_ribbed_beanie",
-    name: "Merino Wool Ribbed Watch Beanie",
-    slug: "merino-wool-ribbed-watch-beanie",
-    sku: "RMX-ACC-00202",
-    brand: "Ramroxa Accessories",
-    categoryId: "c_acc",
-    gender: "Unisex",
-    season: "AW25",
-    tags: ["beanie", "hat", "merino", "wool", "winter", "accessories"],
-    price: 1200,
-    compare: 1600,
-    labels: { featured: false, trending: true, newArrival: true, bestSelling: true },
-    description: "100% extrafine merino wool watch cap with dense 2x2 rib knit, adjustable fold-over cuff, and natural thermal temperature regulation.",
-    options: { Colour: ["Oatmeal", "Forest Green", "Orange", "Matte Black"], Size: ["One size"] },
-    img1: "https://images.unsplash.com/photo-1576871337622-98d48d1cf531?w=800&auto=format&fit=crop&q=80",
-    img2: "https://images.unsplash.com/photo-1576871337622-98d48d1cf531?w=800&auto=format&fit=crop&q=80"
-  }
-];
+const DEFAULT_CATALOG = [];
 
 const slugForProduct = (p, i) => (p?.slug || (p?.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || String(i));
 
@@ -970,19 +51,16 @@ function matchesCategory(p, filterCat) {
   return false;
 }
 
-function getDeterministicRating(p, idx = 0) {
+function getDeterministicRating(p) {
   if (p && typeof p.ratingAvg === 'number' && p.ratingAvg > 0) return p.ratingAvg;
   if (p && typeof p.rating === 'number' && p.rating > 0) return p.rating;
-  const hash = String((p && (p.id || p._id || p.sku || p.name)) || idx || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-  const sampleRatings = [4.8, 4.5, 4.2, 4.9, 4.6, 5.0, 4.4, 3.9, 4.7, 4.3];
-  return sampleRatings[hash % sampleRatings.length];
+  return 0;
 }
 
-function getDeterministicRatingCount(p, idx = 0) {
+function getDeterministicRatingCount(p) {
   if (p && typeof p.ratingCount === 'number' && p.ratingCount > 0) return p.ratingCount;
   if (p && typeof p.reviewsCount === 'number' && p.reviewsCount > 0) return p.reviewsCount;
-  const hash = String((p && (p.id || p._id || p.sku || p.name)) || idx || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-  return (hash % 85) + 12;
+  return 0;
 }
 
 function formatProductItem(p, i) {
@@ -1011,7 +89,7 @@ function formatProductItem(p, i) {
     images: p.images || [{ url: featuredImg?.url || p.img1, isFeatured: true }],
     slug: p.slug || slugForProduct(p, idx),
     gender: p.gender || 'Unisex',
-    brand: p.brand || p.brandName || (p.tags && p.tags.length ? p.tags[0] : 'Ramroxa'),
+    brand: p.brand || p.brandName || (p.tags && p.tags.length ? p.tags[0] : 'Hipshade'),
     category: catVal || catIdVal || '',
     categoryId: catIdVal || '',
     tags: p.tags || [],
@@ -1019,7 +97,7 @@ function formatProductItem(p, i) {
     variantGroups: p.variantGroups || [],
     variants: p.variants || [],
     allVariants: p.allVariants || p.variants || [],
-    totalStock: p.totalStock !== undefined ? p.totalStock : (p.availableStock !== undefined ? p.availableStock : 10),
+    totalStock: p.totalStock !== undefined ? p.totalStock : (p.availableStock !== undefined ? p.availableStock : 0),
     ratingAvg: Number((p.ratingAvg !== undefined && p.ratingAvg > 0) ? p.ratingAvg : getDeterministicRating(p, idx)),
     ratingCount: Number((p.ratingCount !== undefined && p.ratingCount > 0) ? p.ratingCount : getDeterministicRatingCount(p, idx)),
     colors: (Array.isArray(p.colors) && p.colors.length > 0)
@@ -1406,7 +484,7 @@ function QR() {
 function loadStoredCart() {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem('zylo-store-cart');
+    const raw = localStorage.getItem('hipshade-store-cart');
     return raw ? JSON.parse(raw) : [];
   } catch (e) {
     return [];
@@ -1416,14 +494,14 @@ function loadStoredCart() {
 function saveStoredCart(cart) {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem('zylo-store-cart', JSON.stringify(cart || []));
+    localStorage.setItem('hipshade-store-cart', JSON.stringify(cart || []));
   } catch (e) { }
 }
 
 function loadStoredWishlist() {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem('zylo-store-wishlist');
+    const raw = localStorage.getItem('hipshade-store-wishlist');
     return raw ? JSON.parse(raw) : [];
   } catch (e) {
     return [];
@@ -1433,7 +511,7 @@ function loadStoredWishlist() {
 function saveStoredWishlist(wishlist) {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem('zylo-store-wishlist', JSON.stringify(wishlist || []));
+    localStorage.setItem('hipshade-store-wishlist', JSON.stringify(wishlist || []));
   } catch (e) { }
 }
 
@@ -1461,9 +539,11 @@ export default class StoreApp extends React.Component {
     } else if (props.initialProduct != null) {
       initialSel = props.initialProduct;
       const initialProd = initialCatalog[initialSel];
-      const { sizes: initSizes, colours: initColours } = getProductCardVariants(initialProd);
-      initialSize = (initSizes && initSizes[0]) || 'M';
-      initialColor = (initColours && initColours[0]?.name) || '';
+      if (initialProd) {
+        const { sizes: initSizes, colours: initColours } = getProductCardVariants(initialProd);
+        initialSize = (initSizes && initSizes[0]) || 'M';
+        initialColor = (initColours && initColours[0]?.name) || '';
+      }
     }
 
     let initialCart = [];
@@ -1481,14 +561,14 @@ export default class StoreApp extends React.Component {
       initialCart = loadStoredCart();
       initialWishlist = loadStoredWishlist();
       try {
-        initialName = localStorage.getItem('zylo-c-name') || '';
-        initialPhone = localStorage.getItem('zylo-c-phone') || '';
-        initialAddress = localStorage.getItem('zylo-c-address') || '';
-        initialAddress2 = localStorage.getItem('zylo-c-address2') || '';
-        initialReceiverPhone = localStorage.getItem('zylo-c-receiver-phone') || '';
-        initialCity = localStorage.getItem('zylo-c-city') || 'Kathmandu';
-        initialPay = localStorage.getItem('zylo-c-pay') || 'cod';
-        const storedUser = localStorage.getItem('zylo_user');
+        initialName = localStorage.getItem('hipshade-c-name') || '';
+        initialPhone = localStorage.getItem('hipshade-c-phone') || '';
+        initialAddress = localStorage.getItem('hipshade-c-address') || '';
+        initialAddress2 = localStorage.getItem('hipshade-c-address2') || '';
+        initialReceiverPhone = localStorage.getItem('hipshade-c-receiver-phone') || '';
+        initialCity = localStorage.getItem('hipshade-c-city') || 'Kathmandu';
+        initialPay = localStorage.getItem('hipshade-c-pay') || 'cod';
+        const storedUser = localStorage.getItem('hipshade_user');
         if (storedUser) {
           const u = JSON.parse(storedUser);
           if (u && (u._id || u.id || u.email)) {
@@ -1596,14 +676,14 @@ export default class StoreApp extends React.Component {
     if (this.state.currentUser) return true;
     if (typeof window !== 'undefined') {
       try {
-        const stored = localStorage.getItem('zylo_user');
+        const stored = localStorage.getItem('hipshade_user');
         if (stored) {
           const u = JSON.parse(stored);
           if (u && (u._id || u.id || u.email)) return true;
         }
-        const token = localStorage.getItem('zylo_access_token') || localStorage.getItem('zylo_admin_token');
+        const token = localStorage.getItem('hipshade_access_token') || localStorage.getItem('hipshade_admin_token');
         if (token) return true;
-        if (document.cookie && (document.cookie.includes('zylo_access_token=') || document.cookie.includes('XSRF-TOKEN='))) {
+        if (document.cookie && (document.cookie.includes('hipshade_access_token=') || document.cookie.includes('XSRF-TOKEN='))) {
           return true;
         }
       } catch (e) { }
@@ -1670,7 +750,7 @@ export default class StoreApp extends React.Component {
       let u = this.state.currentUser;
       if (!u && typeof window !== 'undefined') {
         try {
-          const raw = localStorage.getItem('zylo_user');
+          const raw = localStorage.getItem('hipshade_user');
           if (raw) u = JSON.parse(raw);
         } catch (e) { }
       }
@@ -1729,7 +809,7 @@ export default class StoreApp extends React.Component {
   componentDidMount() {
     if (typeof window !== 'undefined') {
       try {
-        const storedReviewed = JSON.parse(localStorage.getItem('zylo_reviewed_items') || '[]');
+        const storedReviewed = JSON.parse(localStorage.getItem('hipshade_reviewed_items') || '[]');
         if (Array.isArray(storedReviewed)) {
           this.setState({ reviewedItems: storedReviewed });
         }
@@ -1820,11 +900,11 @@ export default class StoreApp extends React.Component {
       this.setState({ cmsConfig: e?.detail || loadHomepageConfig() });
     };
     if (typeof window !== 'undefined') {
-      window.addEventListener('rmx-homepage-updated', this._cmsUpdateHandler);
+      window.addEventListener('hps-homepage-updated', this._cmsUpdateHandler);
     }
 
     this._cmsStorageHandler = (e) => {
-      if (e.key === 'rmx-homepage-config') {
+      if (e.key === 'hps-homepage-config') {
         this.setState({ cmsConfig: loadHomepageConfig() });
       }
     };
@@ -1850,7 +930,7 @@ export default class StoreApp extends React.Component {
       try {
         let user = this.state.currentUser;
         if (!user && typeof window !== 'undefined') {
-          const stored = localStorage.getItem('zylo_user');
+          const stored = localStorage.getItem('hipshade_user');
           if (stored) {
             try {
               user = JSON.parse(stored);
@@ -1896,7 +976,7 @@ export default class StoreApp extends React.Component {
               cReceiverPhone: defReceiver || this.state.cReceiverPhone || user.phone || this.state.cPhone || ''
             });
             if (typeof window !== 'undefined') {
-              localStorage.setItem('zylo_user', JSON.stringify(user));
+              localStorage.setItem('hipshade_user', JSON.stringify(user));
             }
           }
         } catch (meErr) { }
@@ -1911,7 +991,7 @@ export default class StoreApp extends React.Component {
     if (typeof window !== 'undefined') {
       this._authChangeHandler = () => checkAuthSession();
       window.addEventListener('storage', this._authChangeHandler);
-      window.addEventListener('zylo:auth-change', this._authChangeHandler);
+      window.addEventListener('hipshade:auth-change', this._authChangeHandler);
     }
 
     this.updateLandingScale = () => {
@@ -1973,7 +1053,7 @@ export default class StoreApp extends React.Component {
 
     this._click = (e) => {
       if (this.state.view !== 'shop') return;
-      if (e.target.closest('button, a, input, select, textarea, .rmx-wishlist-heart-btn, .zylo-wishlist-remove-btn, .zylo-wishlist-add-btn, .zylo-modal-overlay, [data-no-product-click]')) {
+      if (e.target.closest('button, a, input, select, textarea, .hps-wishlist-heart-btn, .hipshade-wishlist-remove-btn, .hipshade-wishlist-add-btn, .hipshade-modal-overlay, [data-no-product-click]')) {
         return;
       }
       const label = (e.target.textContent || '').trim();
@@ -1985,7 +1065,7 @@ export default class StoreApp extends React.Component {
         return;
       }
       if (label.length < 30) {
-        if (/^(Contact|Contact us|Contact Ramroxa|Contact Zylo)$/.test(label)) { stop(); this.goToView('contact'); return; }
+        if (/^(Contact|Contact us|Contact Hipshade|Contact Hipshade)$/.test(label)) { stop(); this.goToView('contact'); return; }
         if (/^Home$/.test(label)) { stop(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
         if (/^(Shop|Shop all items)$/.test(label)) { stop(); this.goToView('collections', { colFilter: 'all' }); return; }
         if (/^See all collections$/.test(label)) { stop(); this.goToView('collections', { colFilter: 'all' }); return; }
@@ -2006,7 +1086,7 @@ export default class StoreApp extends React.Component {
     };
     document.addEventListener('click', this._click, true);
 
-    // ZYLO wordmark swap
+    // HIPSHADE wordmark swap
     this._logoT = setInterval(() => {
       const logo = document.querySelector('.logo-area');
       if (logo && logo.querySelector('span')) {
@@ -2042,11 +1122,11 @@ export default class StoreApp extends React.Component {
       window.removeEventListener('scroll', this._onScroll);
     }
     if (typeof window !== 'undefined') {
-      window.removeEventListener('rmx-homepage-updated', this._cmsUpdateHandler);
+      window.removeEventListener('hps-homepage-updated', this._cmsUpdateHandler);
       window.removeEventListener('storage', this._cmsStorageHandler);
       if (this._authChangeHandler) {
         window.removeEventListener('storage', this._authChangeHandler);
-        window.removeEventListener('zylo:auth-change', this._authChangeHandler);
+        window.removeEventListener('hipshade:auth-change', this._authChangeHandler);
       }
     }
     clearInterval(this._collectionsHeroInterval);
@@ -2235,7 +1315,7 @@ export default class StoreApp extends React.Component {
       name: p.name || 'Product',
       price: variantPrice,
       compare: p.compare || p.price || 0,
-      brand: p.brand || 'Ramroxa',
+      brand: p.brand || 'Hipshade',
       img1: variantImg,
       size: chosenSize,
       color: chosenColor,
@@ -2386,7 +1466,7 @@ export default class StoreApp extends React.Component {
     let user = this.state.currentUser;
     if (!user && typeof window !== 'undefined') {
       try {
-        const stored = localStorage.getItem('zylo_user');
+        const stored = localStorage.getItem('hipshade_user');
         if (stored) user = JSON.parse(stored);
       } catch (e) { }
     }
@@ -2412,12 +1492,12 @@ export default class StoreApp extends React.Component {
     // Persist customer inputs to localStorage before checking auth
     if (typeof window !== 'undefined') {
       try {
-        localStorage.setItem('zylo-c-name', customerName);
-        localStorage.setItem('zylo-c-phone', customerPhone);
-        localStorage.setItem('zylo-c-address', customerAddress);
-        localStorage.setItem('zylo-c-address2', customerAddress2);
-        localStorage.setItem('zylo-c-receiver-phone', customerReceiverPhone);
-        localStorage.setItem('zylo-c-pay', this.state.pay || 'cod');
+        localStorage.setItem('hipshade-c-name', customerName);
+        localStorage.setItem('hipshade-c-phone', customerPhone);
+        localStorage.setItem('hipshade-c-address', customerAddress);
+        localStorage.setItem('hipshade-c-address2', customerAddress2);
+        localStorage.setItem('hipshade-c-receiver-phone', customerReceiverPhone);
+        localStorage.setItem('hipshade-c-pay', this.state.pay || 'cod');
         saveStoredCart(this.state.cart);
       } catch (e) { }
     }
@@ -2491,7 +1571,7 @@ export default class StoreApp extends React.Component {
       return;
     }
 
-    const serverOrderNo = createdOrder?.orderNo || ('ZY-' + Math.floor(100000 + Math.random() * 900000));
+    const serverOrderNo = createdOrder?.orderNo || ('HS-' + Math.floor(100000 + Math.random() * 900000));
 
     // Refresh dynamic catalog in background to reflect deducted stock
     fetchProducts({ limit: 100 }).then(apiProds => {
@@ -2545,10 +1625,10 @@ export default class StoreApp extends React.Component {
       });
       if (res?.data?.user) {
         if (typeof window !== 'undefined') {
-          localStorage.setItem('zylo_user', JSON.stringify(res.data.user));
-          if (permanentAddr) localStorage.setItem('zylo-c-address', permanentAddr);
-          if (temporaryAddr) localStorage.setItem('zylo-c-address2', temporaryAddr);
-          if (receiverPhone) localStorage.setItem('zylo-c-receiver-phone', receiverPhone);
+          localStorage.setItem('hipshade_user', JSON.stringify(res.data.user));
+          if (permanentAddr) localStorage.setItem('hipshade-c-address', permanentAddr);
+          if (temporaryAddr) localStorage.setItem('hipshade-c-address2', temporaryAddr);
+          if (receiverPhone) localStorage.setItem('hipshade-c-receiver-phone', receiverPhone);
         }
         this.setState({
           currentUser: res.data.user,
@@ -2571,7 +1651,7 @@ export default class StoreApp extends React.Component {
       await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
     } catch (e) { }
     if (typeof window !== 'undefined') {
-      localStorage.removeItem('zylo_user');
+      localStorage.removeItem('hipshade_user');
     }
     this.setState({
       currentUser: null,
@@ -2629,19 +1709,19 @@ export default class StoreApp extends React.Component {
                   <span />
                 </div>
               </button>
-              <div onClick={this.nav('shop')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}><img src="/assets/ramroxa-logo-white.png" alt="Ramroxa" style={{ height: 24, width: 'auto', display: 'block' }} /></div>
+              <div onClick={this.nav('shop')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}><img src="/assets/hipshade-logo-white.png" alt="Hipshade" style={{ height: 24, width: 'auto', display: 'block' }} /></div>
               <div className="desktop-nav-links" style={{ display: 'flex', alignItems: 'center', gap: 28, marginLeft: 8 }}>
                 {link('HOME', view === 'shop', this.nav('shop'))}
 
                 {/* Collections & Categories Hover Dropdown */}
                 <div
-                  className="zylo-nav-dropdown-wrapper"
+                  className="hipshade-nav-dropdown-wrapper"
                   onMouseEnter={this.handleCollectionsEnter}
                   onMouseLeave={this.handleCollectionsLeave}
                 >
                   <button
                     onClick={() => this.goToView('collections', { colFilter: 'all', filterCategory: 'all', collectionsDropdownOpen: false })}
-                    className="zylo-nav-dropdown-trigger"
+                    className="hipshade-nav-dropdown-trigger"
                     style={{
                       background: 'none',
                       border: 'none',
@@ -2663,87 +1743,87 @@ export default class StoreApp extends React.Component {
                   </button>
 
                   {/* Mega Dropdown Menu */}
-                  <div className={`zylo-categories-dropdown ${this.state.collectionsDropdownOpen ? 'open' : ''}`}>
-                    <div className="zylo-categories-dropdown-inner">
-                      <div className="zylo-categories-dropdown-cols">
+                  <div className={`hipshade-categories-dropdown ${this.state.collectionsDropdownOpen ? 'open' : ''}`}>
+                    <div className="hipshade-categories-dropdown-inner">
+                      <div className="hipshade-categories-dropdown-cols">
                         {/* Column 1: Categories */}
-                        <div className="zylo-cat-col">
-                          <h4 className="zylo-cat-col-title">By Category</h4>
-                          <ul className="zylo-cat-list">
+                        <div className="hipshade-cat-col">
+                          <h4 className="hipshade-cat-col-title">By Category</h4>
+                          <ul className="hipshade-cat-list">
                             <li>
                               <button
                                 onClick={() => this.goToView('collections', { filterCategory: 'all', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="zylo-cat-item-btn"
+                                className="hipshade-cat-item-btn"
                               >
                                 <div>
-                                  <span className="zylo-cat-name">All Products</span>
-                                  <span className="zylo-cat-sub">Complete catalog ({this.getCatalog().length} items)</span>
+                                  <span className="hipshade-cat-name">All Products</span>
+                                  <span className="hipshade-cat-sub">Complete catalog ({this.getCatalog().length} items)</span>
                                 </div>
                               </button>
                             </li>
                             <li>
                               <button
                                 onClick={() => this.goToView('collections', { filterCategory: 'c_tops', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="zylo-cat-item-btn"
+                                className="hipshade-cat-item-btn"
                               >
                                 <div>
-                                  <span className="zylo-cat-name">Tops &amp; Tees</span>
-                                  <span className="zylo-cat-sub">T-shirts, hoodies, knit shirts, sweaters</span>
+                                  <span className="hipshade-cat-name">Tops &amp; Tees</span>
+                                  <span className="hipshade-cat-sub">T-shirts, hoodies, knit shirts, sweaters</span>
                                 </div>
                               </button>
                             </li>
                             <li>
                               <button
                                 onClick={() => this.goToView('collections', { filterCategory: 'c_bottoms', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="zylo-cat-item-btn"
+                                className="hipshade-cat-item-btn"
                               >
                                 <div>
-                                  <span className="zylo-cat-name">Bottoms &amp; Denim</span>
-                                  <span className="zylo-cat-sub">Trousers, cargos, selvedge denim, shorts</span>
+                                  <span className="hipshade-cat-name">Bottoms &amp; Denim</span>
+                                  <span className="hipshade-cat-sub">Trousers, cargos, selvedge denim, shorts</span>
                                 </div>
                               </button>
                             </li>
                             <li>
                               <button
                                 onClick={() => this.goToView('collections', { filterCategory: 'c_out', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="zylo-cat-item-btn"
+                                className="hipshade-cat-item-btn"
                               >
                                 <div>
-                                  <span className="zylo-cat-name">Outerwear &amp; Jackets</span>
-                                  <span className="zylo-cat-sub">Windbreakers, trench coats, bombers</span>
+                                  <span className="hipshade-cat-name">Outerwear &amp; Jackets</span>
+                                  <span className="hipshade-cat-sub">Windbreakers, trench coats, bombers</span>
                                 </div>
                               </button>
                             </li>
                             <li>
                               <button
                                 onClick={() => this.goToView('collections', { filterCategory: 'c_footwear', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="zylo-cat-item-btn"
+                                className="hipshade-cat-item-btn"
                               >
                                 <div>
-                                  <span className="zylo-cat-name">Footwear &amp; Shoes</span>
-                                  <span className="zylo-cat-sub">Sneakers, runners, loafers &amp; boots</span>
+                                  <span className="hipshade-cat-name">Footwear &amp; Shoes</span>
+                                  <span className="hipshade-cat-sub">Sneakers, runners, loafers &amp; boots</span>
                                 </div>
                               </button>
                             </li>
                             <li>
                               <button
                                 onClick={() => this.goToView('collections', { filterCategory: 'c_bags', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="zylo-cat-item-btn"
+                                className="hipshade-cat-item-btn"
                               >
                                 <div>
-                                  <span className="zylo-cat-name">Bags &amp; Slings</span>
-                                  <span className="zylo-cat-sub">Tactical crossbody, heavy canvas totes</span>
+                                  <span className="hipshade-cat-name">Bags &amp; Slings</span>
+                                  <span className="hipshade-cat-sub">Tactical crossbody, heavy canvas totes</span>
                                 </div>
                               </button>
                             </li>
                             <li>
                               <button
                                 onClick={() => this.goToView('collections', { filterCategory: 'c_acc', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="zylo-cat-item-btn"
+                                className="hipshade-cat-item-btn"
                               >
                                 <div>
-                                  <span className="zylo-cat-name">Accessories &amp; Headwear</span>
-                                  <span className="zylo-cat-sub">Merino beanies, taslan caps, hats</span>
+                                  <span className="hipshade-cat-name">Accessories &amp; Headwear</span>
+                                  <span className="hipshade-cat-sub">Merino beanies, taslan caps, hats</span>
                                 </div>
                               </button>
                             </li>
@@ -2751,50 +1831,50 @@ export default class StoreApp extends React.Component {
                         </div>
 
                         {/* Column 2: By Gender / Collection */}
-                        <div className="zylo-cat-col">
-                          <h4 className="zylo-cat-col-title">By Collection</h4>
-                          <ul className="zylo-cat-list">
+                        <div className="hipshade-cat-col">
+                          <h4 className="hipshade-cat-col-title">By Collection</h4>
+                          <ul className="hipshade-cat-list">
                             <li>
                               <button
                                 onClick={() => this.goToView('collections', { colFilter: 'men', filterCategory: 'all', collectionsDropdownOpen: false })}
-                                className="zylo-cat-item-btn"
+                                className="hipshade-cat-item-btn"
                               >
                                 <div>
-                                  <span className="zylo-cat-name">Men's Collection</span>
-                                  <span className="zylo-cat-sub">Tailored cuts &amp; everyday staples</span>
+                                  <span className="hipshade-cat-name">Men's Collection</span>
+                                  <span className="hipshade-cat-sub">Tailored cuts &amp; everyday staples</span>
                                 </div>
                               </button>
                             </li>
                             <li>
                               <button
                                 onClick={() => this.goToView('collections', { colFilter: 'women', filterCategory: 'all', collectionsDropdownOpen: false })}
-                                className="zylo-cat-item-btn"
+                                className="hipshade-cat-item-btn"
                               >
                                 <div>
-                                  <span className="zylo-cat-name">Women's Collection</span>
-                                  <span className="zylo-cat-sub">Modern silhouettes &amp; layered sets</span>
+                                  <span className="hipshade-cat-name">Women's Collection</span>
+                                  <span className="hipshade-cat-sub">Modern silhouettes &amp; layered sets</span>
                                 </div>
                               </button>
                             </li>
                             <li>
                               <button
                                 onClick={() => this.goToView('collections', { colFilter: 'kids', filterCategory: 'all', collectionsDropdownOpen: false })}
-                                className="zylo-cat-item-btn"
+                                className="hipshade-cat-item-btn"
                               >
                                 <div>
-                                  <span className="zylo-cat-name">Kids' Collection</span>
-                                  <span className="zylo-cat-sub">Overalls, vests, and minis</span>
+                                  <span className="hipshade-cat-name">Kids' Collection</span>
+                                  <span className="hipshade-cat-sub">Overalls, vests, and minis</span>
                                 </div>
                               </button>
                             </li>
                             <li>
                               <button
                                 onClick={() => this.goToView('collections', { colFilter: 'unisex', filterCategory: 'all', collectionsDropdownOpen: false })}
-                                className="zylo-cat-item-btn"
+                                className="hipshade-cat-item-btn"
                               >
                                 <div>
-                                  <span className="zylo-cat-name">Unisex Core</span>
-                                  <span className="zylo-cat-sub">Universal luxury streetwear cuts</span>
+                                  <span className="hipshade-cat-name">Unisex Core</span>
+                                  <span className="hipshade-cat-sub">Universal luxury streetwear cuts</span>
                                 </div>
                               </button>
                             </li>
@@ -2802,39 +1882,39 @@ export default class StoreApp extends React.Component {
                         </div>
 
                         {/* Column 3: Curations & Special Drops */}
-                        <div className="zylo-cat-col zylo-cat-col-featured">
-                          <h4 className="zylo-cat-col-title">Curated Drops</h4>
-                          <ul className="zylo-cat-list">
+                        <div className="hipshade-cat-col hipshade-cat-col-featured">
+                          <h4 className="hipshade-cat-col-title">Curated Drops</h4>
+                          <ul className="hipshade-cat-list">
                             <li>
                               <button
                                 onClick={() => this.goToView('collections', { sortBy: 'bestselling', filterCategory: 'all', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="zylo-cat-item-btn"
+                                className="hipshade-cat-item-btn"
                               >
                                 <div>
-                                  <span className="zylo-cat-name">Best Sellers</span>
-                                  <span className="zylo-cat-sub">Top rated customer favorites</span>
+                                  <span className="hipshade-cat-name">Best Sellers</span>
+                                  <span className="hipshade-cat-sub">Top rated customer favorites</span>
                                 </div>
                               </button>
                             </li>
                             <li>
                               <button
                                 onClick={() => this.goToView('collections', { sortBy: 'newest', filterCategory: 'all', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="zylo-cat-item-btn"
+                                className="hipshade-cat-item-btn"
                               >
                                 <div>
-                                  <span className="zylo-cat-name">New Arrivals</span>
-                                  <span className="zylo-cat-sub">Latest season drops &amp; additions</span>
+                                  <span className="hipshade-cat-name">New Arrivals</span>
+                                  <span className="hipshade-cat-sub">Latest season drops &amp; additions</span>
                                 </div>
                               </button>
                             </li>
                             <li>
                               <button
                                 onClick={() => this.goToView('collections', { sortBy: 'featured', filterCategory: 'all', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="zylo-cat-item-btn"
+                                className="hipshade-cat-item-btn"
                               >
                                 <div>
-                                  <span className="zylo-cat-name">Featured Drops</span>
-                                  <span className="zylo-cat-sub">Hand-picked spotlight styles</span>
+                                  <span className="hipshade-cat-name">Featured Drops</span>
+                                  <span className="hipshade-cat-sub">Hand-picked spotlight styles</span>
                                 </div>
                               </button>
                             </li>
@@ -2851,7 +1931,7 @@ export default class StoreApp extends React.Component {
             <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
               {/* Amazon-style Account & Lists Button with Flyout Dropdown */}
               <div
-                className="zylo-nav-account-wrapper"
+                className="hipshade-nav-account-wrapper"
                 onMouseEnter={this.handleAccountEnter}
                 onMouseLeave={this.handleAccountLeave}
               >
@@ -2859,7 +1939,7 @@ export default class StoreApp extends React.Component {
                 <button
                   type="button"
                   onClick={() => this.setState(s => ({ accountDropdownOpen: !s.accountDropdownOpen }))}
-                  className="zylo-nav-cart-btn"
+                  className="hipshade-nav-cart-btn"
                   title="Account & Lists"
                   aria-label="Account & Lists"
                 >
@@ -2872,19 +1952,19 @@ export default class StoreApp extends React.Component {
                 {/* Mobile Backdrop */}
                 {this.state.accountDropdownOpen && (
                   <div
-                    className="zylo-account-backdrop open"
+                    className="hipshade-account-backdrop open"
                     onClick={() => this.setState({ accountDropdownOpen: false })}
                   />
                 )}
 
                 {/* Flyout Panel / Right Drawer */}
-                <div className={`zylo-account-flyout ${this.state.accountDropdownOpen ? 'open' : ''}`}>
-                  <div className="zylo-account-flyout-inner">
-                    <div className="zylo-flyout-mobile-header">
-                      <span className="zylo-flyout-mobile-title">Account &amp; Lists</span>
+                <div className={`hipshade-account-flyout ${this.state.accountDropdownOpen ? 'open' : ''}`}>
+                  <div className="hipshade-account-flyout-inner">
+                    <div className="hipshade-flyout-mobile-header">
+                      <span className="hipshade-flyout-mobile-title">Account &amp; Lists</span>
                       <button
                         type="button"
-                        className="zylo-flyout-close-btn"
+                        className="hipshade-flyout-close-btn"
                         onClick={() => this.setState({ accountDropdownOpen: false })}
                         aria-label="Close"
                       >
@@ -2893,31 +1973,31 @@ export default class StoreApp extends React.Component {
                     </div>
 
                     {currentUser ? (
-                      <div className="zylo-flyout-auth-header logged-in">
-                        <div className="zylo-flyout-user-info">
-                          <span className="zylo-flyout-greeting">Hello,</span>
-                          <span className="zylo-flyout-username">{currentUser.name}</span>
-                          {currentUser.email && <span className="zylo-flyout-email">{currentUser.email}</span>}
+                      <div className="hipshade-flyout-auth-header logged-in">
+                        <div className="hipshade-flyout-user-info">
+                          <span className="hipshade-flyout-greeting">Hello,</span>
+                          <span className="hipshade-flyout-username">{currentUser.name}</span>
+                          {currentUser.email && <span className="hipshade-flyout-email">{currentUser.email}</span>}
                         </div>
                       </div>
                     ) : (
-                      <div className="zylo-flyout-signin-row">
-                        <a href={this.getAuthRedirectUrl('login')} className="zylo-flyout-signin-btn" onClick={() => this.setState({ accountDropdownOpen: false })}>
+                      <div className="hipshade-flyout-signin-row">
+                        <a href={this.getAuthRedirectUrl('login')} className="hipshade-flyout-signin-btn" onClick={() => this.setState({ accountDropdownOpen: false })}>
                           Sign in
                         </a>
-                        <p className="zylo-flyout-new-cust">
+                        <p className="hipshade-flyout-new-cust">
                           New customer? <a href={this.getAuthRedirectUrl('signup')} onClick={() => this.setState({ accountDropdownOpen: false })}>Start here.</a>
                         </p>
                       </div>
                     )}
 
-                    <div className="zylo-flyout-divider" />
+                    <div className="hipshade-flyout-divider" />
 
-                    <div className="zylo-flyout-columns">
+                    <div className="hipshade-flyout-columns">
                       {/* Left Column: Your Lists */}
-                      <div className="zylo-flyout-col">
-                        <h4 className="zylo-flyout-col-title">Your Lists</h4>
-                        <ul className="zylo-flyout-list">
+                      <div className="hipshade-flyout-col">
+                        <h4 className="hipshade-flyout-col-title">Your Lists</h4>
+                        <ul className="hipshade-flyout-list">
                           <li>
                             <button onClick={() => { this.goToView('wishlist'); this.setState({ accountDropdownOpen: false }); }}>
                               My Wishlist ({totalWishlist})
@@ -2942,9 +2022,9 @@ export default class StoreApp extends React.Component {
                       </div>
 
                       {/* Right Column: Your Account */}
-                      <div className="zylo-flyout-col">
-                        <h4 className="zylo-flyout-col-title">Your Account</h4>
-                        <ul className="zylo-flyout-list">
+                      <div className="hipshade-flyout-col">
+                        <h4 className="hipshade-flyout-col-title">Your Account</h4>
+                        <ul className="hipshade-flyout-list">
                           <li>
                             <button onClick={() => {
                               if (currentUser) {
@@ -2984,13 +2064,13 @@ export default class StoreApp extends React.Component {
                             </button>
                           </li>
                           {currentUser && (
-                            <li className="zylo-flyout-signout-item">
+                            <li className="hipshade-flyout-signout-item">
                               <button
                                 onClick={() => {
                                   this.handleLogout();
                                   this.setState({ accountDropdownOpen: false });
                                 }}
-                                className="zylo-flyout-signout-btn"
+                                className="hipshade-flyout-signout-btn"
                               >
                                 Sign Out
                               </button>
@@ -3006,11 +2086,11 @@ export default class StoreApp extends React.Component {
               {/* Wishlist Header Button */}
               <button
                 onClick={this.nav('wishlist')}
-                className="zylo-nav-cart-btn"
+                className="hipshade-nav-cart-btn"
                 title="Wishlist"
                 style={{ padding: '0 8px' }}
               >
-                <div className="zylo-nav-cart-icon-wrap" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div className="hipshade-nav-cart-icon-wrap" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                   </svg>
@@ -3043,10 +2123,10 @@ export default class StoreApp extends React.Component {
               {/* Cart Button */}
               <button
                 onClick={this.nav('cart')}
-                className="zylo-nav-cart-btn"
+                className="hipshade-nav-cart-btn"
                 title="Shopping Cart"
               >
-                <div className="zylo-nav-cart-icon-wrap" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div className="hipshade-nav-cart-icon-wrap" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M3.32352 13.0113C3.6739 10.009 4.18586 7.75784 4.66063 6.15851C5.04994 4.84711 5.24459 4.19141 6.04283 3.5957C6.84107 3 7.65697 3 9.28876 3H14.7113C16.3431 3 17.159 3 17.9572 3.5957C18.7554 4.19141 18.9501 4.84711 19.3394 6.15851C19.8142 7.75784 20.3261 10.009 20.6765 13.0113C21.0895 16.5497 21.2959 18.3189 20.1027 19.6594C18.9095 21 16.9758 21 13.1084 21H10.8916C7.02422 21 5.09052 21 3.89731 19.6594C2.70411 18.3189 2.91058 16.5497 3.32352 13.0113Z" />
                     <path d="M9 7C9 8.65685 10.3431 10 12 10C13.6569 10 15 8.65685 15 7" />
@@ -3083,7 +2163,7 @@ export default class StoreApp extends React.Component {
         {/* Mobile Navigation Drawer */}
         <div className={`mobile-nav-drawer ${mobileMenuOpen ? 'open' : ''}`}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32, borderBottom: '1px solid #222', paddingBottom: 16 }}>
-            <img src="/assets/ramroxa-logo-white.png" alt="Ramroxa" style={{ height: 22, width: 'auto', display: 'block' }} />
+            <img src="/assets/hipshade-logo-white.png" alt="Hipshade" style={{ height: 22, width: 'auto', display: 'block' }} />
             <button onClick={this.closeMobileMenu} style={{ background: 'none', border: 'none', color: '#fff', fontSize: 24, cursor: 'pointer', padding: 8 }}>&times;</button>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -3207,7 +2287,7 @@ export default class StoreApp extends React.Component {
         <div className="store-footer-inner">
           <div className="store-footer-grid">
             <div>
-              <img src="/assets/ramroxa-logo-white.png" alt="Ramroxa" style={{ height: 28, width: 'auto', marginBottom: 14, display: 'block' }} />
+              <img src="/assets/hipshade-logo-white.png" alt="Hipshade" style={{ height: 28, width: 'auto', marginBottom: 14, display: 'block' }} />
               <p style={{ color: '#888', fontSize: 13, lineHeight: 1.6, maxWidth: 320 }}>
                 Thoughtfully designed clothing, footwear and everyday essentials made for comfort, quality and lasting style. From Kathmandu to every corner of Nepal.
               </p>
@@ -3236,11 +2316,11 @@ export default class StoreApp extends React.Component {
             </div>
           </div>
           <div style={{ borderTop: '1px solid #222', paddingTop: 24, display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#666', flexWrap: 'wrap', gap: 12 }}>
-            <span>&copy; {new Date().getFullYear()} Ramroxa Pvt. Ltd. All rights reserved.</span>
+            <span>&copy; {new Date().getFullYear()} Hipshade Pvt. Ltd. All rights reserved.</span>
             <span>Thamel, Kathmandu &middot; PAN: 601234567</span>
           </div>
           <div style={{ width: '100%', overflow: 'hidden', textAlign: 'center', marginTop: 36, opacity: 0.18, pointerEvents: 'none', userSelect: 'none', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-            <img src="/assets/ramroxa-logo-white.png" alt="Ramroxa" style={{ maxHeight: 72, maxWidth: '85%', objectFit: 'contain', width: 'auto' }} />
+            <img src="/assets/hipshade-logo-white.png" alt="Hipshade" style={{ maxHeight: 72, maxWidth: '85%', objectFit: 'contain', width: 'auto' }} />
           </div>
         </div>
       </footer>
@@ -3252,41 +2332,41 @@ export default class StoreApp extends React.Component {
     const currentPreset = HERO_PRESETS.find((p) => p.key === heroPreset) || HERO_PRESETS[3];
 
     return (
-      <section className="zylo-home-hero-full">
+      <section className="hipshade-home-hero-full">
         <div
           key={currentPreset.key}
-          className="zylo-home-hero-bg"
+          className="hipshade-home-hero-bg"
           style={{
             backgroundImage: `url('${asset(currentPreset.hash)}')`
           }}
         />
-        <div className="zylo-home-hero-overlay" />
+        <div className="hipshade-home-hero-overlay" />
 
         {/* Center Content */}
-        <div className="zylo-home-hero-center">
-          <div className="zylo-hero-badge">
-            <span className="zylo-hero-badge-tag">Soft</span>
-            <span className="zylo-hero-badge-sub">Warm Winter Layers</span>
+        <div className="hipshade-home-hero-center">
+          <div className="hipshade-hero-badge">
+            <span className="hipshade-hero-badge-tag">Soft</span>
+            <span className="hipshade-hero-badge-sub">Warm Winter Layers</span>
           </div>
 
-          <h1 className="zylo-home-hero-title">
+          <h1 className="hipshade-home-hero-title">
             Premium wear<br />for modern living
           </h1>
 
-          <p className="zylo-home-hero-desc">
+          <p className="hipshade-home-hero-desc">
             Discover our new range of soft clothes made for your daily look and your best days with the finest fabrics.
           </p>
 
-          <div className="zylo-home-hero-actions">
+          <div className="hipshade-home-hero-actions">
             <button
               onClick={this.nav('collections', 'all')}
-              className="zylo-hero-btn-primary"
+              className="hipshade-hero-btn-primary"
             >
               See all collections
             </button>
             <button
               onClick={this.nav('contact')}
-              className="zylo-hero-btn-secondary"
+              className="hipshade-hero-btn-secondary"
             >
               Contact us
             </button>
@@ -3294,8 +2374,8 @@ export default class StoreApp extends React.Component {
         </div>
 
         {/* Bottom Thumbnails Carousel */}
-        <div className="zylo-home-hero-thumbnails-wrap">
-          <div className="zylo-home-hero-thumbnails">
+        <div className="hipshade-home-hero-thumbnails-wrap">
+          <div className="hipshade-home-hero-thumbnails">
             {HERO_PRESETS.map((preset) => {
               const isActive = preset.key === heroPreset;
               return (
@@ -3307,13 +2387,13 @@ export default class StoreApp extends React.Component {
                     e.stopPropagation();
                     this.setState({ heroPreset: preset.key });
                   }}
-                  className={`zylo-hero-thumb-btn ${isActive ? 'active' : ''}`}
+                  className={`hipshade-hero-thumb-btn ${isActive ? 'active' : ''}`}
                   style={{
                     backgroundImage: `url('${asset(preset.hash)}')`
                   }}
                   title={`Switch background to ${preset.label}`}
                 >
-                  <span className="zylo-hero-thumb-label">{preset.label}</span>
+                  <span className="hipshade-hero-thumb-label">{preset.label}</span>
                 </button>
               );
             })}
@@ -3348,7 +2428,7 @@ export default class StoreApp extends React.Component {
     const catList = this.getCatalog().map((p, idx) => ({
       ...p,
       idx,
-      brand: p.brand || 'Ramroxa',
+      brand: p.brand || 'Hipshade',
       gender: p.gender || 'Unisex',
       price: p.price || 0,
       ratingAvg: Number((p.ratingAvg !== undefined && p.ratingAvg > 0) ? p.ratingAvg : getDeterministicRating(p, idx)),
@@ -3501,9 +2581,9 @@ export default class StoreApp extends React.Component {
       filterRating !== 'all';
 
     const renderFilterControls = () => (
-      <div className="zylo-filter-sidebar-inner">
-        <div className="zylo-filter-sidebar-header">
-          <h3 className="zylo-filter-main-title">Filters</h3>
+      <div className="hipshade-filter-sidebar-inner">
+        <div className="hipshade-filter-sidebar-header">
+          <h3 className="hipshade-filter-main-title">Filters</h3>
           {hasActiveFilters && (
             <button
               onClick={() => this.setState({
@@ -3521,7 +2601,7 @@ export default class StoreApp extends React.Component {
                 filterColors: [],
                 currentPage: 1
               })}
-              className="zylo-filter-clear-btn"
+              className="hipshade-filter-clear-btn"
             >
               Clear all
             </button>
@@ -3529,9 +2609,9 @@ export default class StoreApp extends React.Component {
         </div>
 
         {/* 0. Category Filter */}
-        <div className="zylo-filter-section">
-          <h4 className="zylo-filter-section-title">Category</h4>
-          <div className="zylo-filter-options-list">
+        <div className="hipshade-filter-section">
+          <h4 className="hipshade-filter-section-title">Category</h4>
+          <div className="hipshade-filter-options-list">
             {(() => {
               const catOptions = [
                 { id: 'all', label: 'All Categories', count: categoryCounts.all },
@@ -3549,23 +2629,23 @@ export default class StoreApp extends React.Component {
               return (
                 <>
                   {visibleCats.map(({ id, label, count }) => (
-                    <label key={id} className={`zylo-filter-option-row ${filterCategory === id ? 'selected' : ''}`}>
+                    <label key={id} className={`hipshade-filter-option-row ${filterCategory === id ? 'selected' : ''}`}>
                       <input
                         type="radio"
                         name="sidebarCategoryFilter"
                         checked={filterCategory === id}
                         onChange={() => this.setState({ filterCategory: id, currentPage: 1 })}
-                        className="zylo-filter-radio"
+                        className="hipshade-filter-radio"
                       />
-                      <span className="zylo-filter-option-name">{label}</span>
-                      <span className="zylo-filter-option-count">({count})</span>
+                      <span className="hipshade-filter-option-name">{label}</span>
+                      <span className="hipshade-filter-option-count">({count})</span>
                     </label>
                   ))}
                   {catOptions.length > 5 && (
                     <button
                       type="button"
                       onClick={() => this.setState(s => ({ showMoreCategories: !s.showMoreCategories }))}
-                      className="zylo-filter-show-more-btn"
+                      className="hipshade-filter-show-more-btn"
                     >
                       {showMoreCategories ? '− Show less' : `+ Show more (${catOptions.length - 5})`}
                     </button>
@@ -3577,9 +2657,9 @@ export default class StoreApp extends React.Component {
         </div>
 
         {/* 1. Gender Filter */}
-        <div className="zylo-filter-section">
-          <h4 className="zylo-filter-section-title">Gender</h4>
-          <div className="zylo-filter-options-list">
+        <div className="hipshade-filter-section">
+          <h4 className="hipshade-filter-section-title">Gender</h4>
+          <div className="hipshade-filter-options-list">
             {[
               { id: 'all', label: 'All Products', count: genderCounts.all },
               { id: 'men', label: 'Men', count: genderCounts.men },
@@ -3587,46 +2667,46 @@ export default class StoreApp extends React.Component {
               { id: 'kids', label: 'Kids', count: genderCounts.kids },
               { id: 'unisex', label: 'Unisex', count: genderCounts.unisex }
             ].map(({ id, label, count }) => (
-              <label key={id} className={`zylo-filter-option-row ${colFilter === id ? 'selected' : ''}`}>
+              <label key={id} className={`hipshade-filter-option-row ${colFilter === id ? 'selected' : ''}`}>
                 <input
                   type="radio"
                   name="sidebarColFilter"
                   checked={colFilter === id}
                   onChange={() => this.setState({ colFilter: id, currentPage: 1 })}
-                  className="zylo-filter-radio"
+                  className="hipshade-filter-radio"
                 />
-                <span className="zylo-filter-option-name">{label}</span>
-                <span className="zylo-filter-option-count">({count})</span>
+                <span className="hipshade-filter-option-name">{label}</span>
+                <span className="hipshade-filter-option-count">({count})</span>
               </label>
             ))}
           </div>
         </div>
 
         {/* Customer Reviews Filter (Matching Reference) */}
-        <div className="zylo-filter-section">
-          <h4 className="zylo-filter-section-title">Customer Reviews</h4>
-          <div className="zylo-filter-options-list">
-            <label className={`zylo-filter-option-row ${filterRating === 'all' ? 'selected' : ''}`}>
+        <div className="hipshade-filter-section">
+          <h4 className="hipshade-filter-section-title">Customer Reviews</h4>
+          <div className="hipshade-filter-options-list">
+            <label className={`hipshade-filter-option-row ${filterRating === 'all' ? 'selected' : ''}`}>
               <input
                 type="radio"
                 name="sidebarRatingFilter"
                 checked={filterRating === 'all'}
                 onChange={() => this.setState({ filterRating: 'all', currentPage: 1 })}
-                className="zylo-filter-custom-radio"
+                className="hipshade-filter-custom-radio"
               />
-              <span className="zylo-filter-option-name" style={{ fontWeight: filterRating === 'all' ? 600 : 400 }}>All</span>
+              <span className="hipshade-filter-option-name" style={{ fontWeight: filterRating === 'all' ? 600 : 400 }}>All</span>
             </label>
 
-            <label className={`zylo-filter-option-row ${filterRating === '4' ? 'selected' : ''}`}>
+            <label className={`hipshade-filter-option-row ${filterRating === '4' ? 'selected' : ''}`}>
               <input
                 type="radio"
                 name="sidebarRatingFilter"
                 checked={filterRating === '4'}
                 onChange={() => this.setState({ filterRating: '4', currentPage: 1 })}
-                className="zylo-filter-custom-radio"
+                className="hipshade-filter-custom-radio"
               />
-              <span className="zylo-filter-option-name" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <span className="zylo-stars-row" style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+              <span className="hipshade-filter-option-name" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span className="hipshade-stars-row" style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
                   {[1, 2, 3, 4].map(k => (
                     <svg key={k} width="16" height="16" viewBox="0 0 24 24" fill="#ff7a00" stroke="#ff7a00" strokeWidth="1.5">
                       <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
@@ -3643,16 +2723,16 @@ export default class StoreApp extends React.Component {
         </div>
 
         {/* Price Filter with Dual Range Slider (Matching Reference) */}
-        <div className="zylo-filter-section">
-          <h4 className="zylo-filter-section-title">Price</h4>
-          <div className="zylo-price-range-label" style={{ fontSize: '15px', fontWeight: 700, color: '#111111', margin: '4px 0 12px 0', letterSpacing: '-0.2px' }}>
+        <div className="hipshade-filter-section">
+          <h4 className="hipshade-filter-section-title">Price</h4>
+          <div className="hipshade-price-range-label" style={{ fontSize: '15px', fontWeight: 700, color: '#111111', margin: '4px 0 12px 0', letterSpacing: '-0.2px' }}>
             रू {sliderMinPrice.toLocaleString('en-US')} – रू {sliderMaxPrice.toLocaleString('en-US')}
           </div>
 
-          <div className="zylo-dual-range-container">
-            <div className="zylo-dual-range-track" />
+          <div className="hipshade-dual-range-container">
+            <div className="hipshade-dual-range-track" />
             <div
-              className="zylo-dual-range-progress"
+              className="hipshade-dual-range-progress"
               style={{
                 left: `${Math.max(0, Math.min(100, ((sliderMinPrice - SLIDER_MIN_DEFAULT) / (SLIDER_MAX_DEFAULT - SLIDER_MIN_DEFAULT)) * 100))}%`,
                 width: `${Math.max(0, Math.min(100, ((sliderMaxPrice - sliderMinPrice) / (SLIDER_MAX_DEFAULT - SLIDER_MIN_DEFAULT)) * 100))}%`
@@ -3668,7 +2748,7 @@ export default class StoreApp extends React.Component {
                 const val = Math.min(Number(e.target.value), sliderMaxPrice - 100);
                 this.setState({ sliderMinPrice: val, filterPriceBucket: 'all', filterMinPrice: '', filterMaxPrice: '', currentPage: 1 });
               }}
-              className="zylo-dual-range-input zylo-range-input-min"
+              className="hipshade-dual-range-input hipshade-range-input-min"
               aria-label="Minimum price"
             />
             <input
@@ -3681,13 +2761,13 @@ export default class StoreApp extends React.Component {
                 const val = Math.max(Number(e.target.value), sliderMinPrice + 100);
                 this.setState({ sliderMaxPrice: val, filterPriceBucket: 'all', filterMinPrice: '', filterMaxPrice: '', currentPage: 1 });
               }}
-              className="zylo-dual-range-input zylo-range-input-max"
+              className="hipshade-dual-range-input hipshade-range-input-max"
               aria-label="Maximum price"
             />
           </div>
 
           {/* Quick Price Presets */}
-          <div className="zylo-filter-options-list" style={{ marginTop: '8px' }}>
+          <div className="hipshade-filter-options-list" style={{ marginTop: '8px' }}>
             {[
               { id: 'all', label: 'All Prices' },
               { id: 'under-2000', label: 'Under रू 2,000' },
@@ -3695,7 +2775,7 @@ export default class StoreApp extends React.Component {
               { id: '5000-10000', label: 'रू 5,000 – रू 10,000' },
               { id: 'above-10000', label: 'Above रू 10,000' }
             ].map(({ id, label }) => (
-              <label key={id} className={`zylo-filter-option-row ${filterPriceBucket === id ? 'selected' : ''}`}>
+              <label key={id} className={`hipshade-filter-option-row ${filterPriceBucket === id ? 'selected' : ''}`}>
                 <input
                   type="radio"
                   name="sidebarPriceBucket"
@@ -3716,9 +2796,9 @@ export default class StoreApp extends React.Component {
                       currentPage: 1
                     });
                   }}
-                  className="zylo-filter-custom-radio"
+                  className="hipshade-filter-custom-radio"
                 />
-                <span className="zylo-filter-option-name">{label}</span>
+                <span className="hipshade-filter-option-name">{label}</span>
               </label>
             ))}
           </div>
@@ -3726,9 +2806,9 @@ export default class StoreApp extends React.Component {
 
         {/* 3. Brands Filter */}
         {allBrands.length > 0 && (
-          <div className="zylo-filter-section">
-            <h4 className="zylo-filter-section-title">Brands</h4>
-            <div className="zylo-filter-options-list">
+          <div className="hipshade-filter-section">
+            <h4 className="hipshade-filter-section-title">Brands</h4>
+            <div className="hipshade-filter-options-list">
               {(() => {
                 const visibleBrands = showMoreBrands
                   ? allBrands
@@ -3739,7 +2819,7 @@ export default class StoreApp extends React.Component {
                     {visibleBrands.map(brandName => {
                       const isChecked = filterBrands.includes(brandName);
                       return (
-                        <label key={brandName} className={`zylo-filter-option-row ${isChecked ? 'selected' : ''}`}>
+                        <label key={brandName} className={`hipshade-filter-option-row ${isChecked ? 'selected' : ''}`}>
                           <input
                             type="checkbox"
                             checked={isChecked}
@@ -3749,10 +2829,10 @@ export default class StoreApp extends React.Component {
                                 : [...filterBrands, brandName];
                               this.setState({ filterBrands: next, currentPage: 1 });
                             }}
-                            className="zylo-filter-checkbox"
+                            className="hipshade-filter-checkbox"
                           />
-                          <span className="zylo-filter-option-name">{brandName}</span>
-                          <span className="zylo-filter-option-count">({brandCounts[brandName] || 0})</span>
+                          <span className="hipshade-filter-option-name">{brandName}</span>
+                          <span className="hipshade-filter-option-count">({brandCounts[brandName] || 0})</span>
                         </label>
                       );
                     })}
@@ -3760,7 +2840,7 @@ export default class StoreApp extends React.Component {
                       <button
                         type="button"
                         onClick={() => this.setState(s => ({ showMoreBrands: !s.showMoreBrands }))}
-                        className="zylo-filter-show-more-btn"
+                        className="hipshade-filter-show-more-btn"
                       >
                         {showMoreBrands ? '− Show less' : `+ Show more (${allBrands.length - 5})`}
                       </button>
@@ -3774,9 +2854,9 @@ export default class StoreApp extends React.Component {
 
         {/* 4. Color Filter */}
         {allColors.length > 0 && (
-          <div className="zylo-filter-section">
-            <h4 className="zylo-filter-section-title">Colour</h4>
-            <div className="zylo-filter-options-list">
+          <div className="hipshade-filter-section">
+            <h4 className="hipshade-filter-section-title">Colour</h4>
+            <div className="hipshade-filter-options-list">
               {(() => {
                 const visibleColors = showMoreColors
                   ? allColors
@@ -3788,7 +2868,7 @@ export default class StoreApp extends React.Component {
                       const isChecked = filterColors.includes(colName);
                       const hex = COLOR_HEX_MAP[colName.toLowerCase()] || '#cccccc';
                       return (
-                        <label key={colName} className={`zylo-filter-option-row ${isChecked ? 'selected' : ''}`}>
+                        <label key={colName} className={`hipshade-filter-option-row ${isChecked ? 'selected' : ''}`}>
                           <input
                             type="checkbox"
                             checked={isChecked}
@@ -3798,16 +2878,16 @@ export default class StoreApp extends React.Component {
                                 : [...filterColors, colName];
                               this.setState({ filterColors: next, currentPage: 1 });
                             }}
-                            className="zylo-filter-checkbox"
+                            className="hipshade-filter-checkbox"
                           />
-                          <span className="zylo-filter-option-name">
+                          <span className="hipshade-filter-option-name">
                             <span
-                              className="zylo-color-swatch-dot"
+                              className="hipshade-color-swatch-dot"
                               style={{ backgroundColor: hex }}
                             />
                             {colName}
                           </span>
-                          <span className="zylo-filter-option-count">({colorCounts[colName] || 0})</span>
+                          <span className="hipshade-filter-option-count">({colorCounts[colName] || 0})</span>
                         </label>
                       );
                     })}
@@ -3815,7 +2895,7 @@ export default class StoreApp extends React.Component {
                       <button
                         type="button"
                         onClick={() => this.setState(s => ({ showMoreColors: !s.showMoreColors }))}
-                        className="zylo-filter-show-more-btn"
+                        className="hipshade-filter-show-more-btn"
                       >
                         {showMoreColors ? '− Show less' : `+ Show more (${allColors.length - 5})`}
                       </button>
@@ -3830,7 +2910,7 @@ export default class StoreApp extends React.Component {
     );
 
     return (
-      <div className="zylo-collections-wrapper">
+      <div className="hipshade-collections-wrapper">
         {/* Single Collections Hero Banner */}
         {(() => {
           const { cmsConfig, collectionsSlideIdx = 0 } = this.state;
@@ -3887,9 +2967,9 @@ export default class StoreApp extends React.Component {
           const bannerSecondaryCtaUrl = currentSlide?.secondaryCtaUrl || '/contact';
 
           return (
-            <div className="zylo-collections-hero-fullwidth">
+            <div className="hipshade-collections-hero-fullwidth">
               <section
-                className="zylo-collections-hero"
+                className="hipshade-collections-hero"
                 style={{
                   backgroundImage: `url('${bannerImg}')`,
                   backgroundPosition: 'center 30%',
@@ -3907,8 +2987,8 @@ export default class StoreApp extends React.Component {
                       <span style={{ fontSize: 12, background: 'rgba(255,255,255,0.2)', borderRadius: 999, padding: '4px 12px' }}>The new season</span>
                     </div>
                   )}
-                  <h1 className="zylo-hero-title">{bannerHeading}</h1>
-                  {bannerDesc && <p className="zylo-hero-sub">{bannerDesc}</p>}
+                  <h1 className="hipshade-hero-title">{bannerHeading}</h1>
+                  {bannerDesc && <p className="hipshade-hero-sub">{bannerDesc}</p>}
                   <div style={{ display: 'flex', gap: 10, marginTop: 4, flexWrap: 'wrap', justifyContent: 'center' }}>
                     {bannerPrimaryCta && (
                       <button
@@ -3916,7 +2996,7 @@ export default class StoreApp extends React.Component {
                           if (bannerPrimaryCtaUrl && bannerPrimaryCtaUrl !== '/shop') {
                             this.goToView(bannerPrimaryCtaUrl.replace(/^\//, ''));
                           } else {
-                            const el = document.getElementById('zylo-shop-main');
+                            const el = document.getElementById('hipshade-shop-main');
                             if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
                           }
                         }}
@@ -3947,7 +3027,7 @@ export default class StoreApp extends React.Component {
                   <>
                     <button
                       type="button"
-                      className="rmx-hero-arrow prev"
+                      className="hps-hero-arrow prev"
                       onClick={() => this.setState({ collectionsSlideIdx: (collectionsSlideIdx - 1 + slidesToUse.length) % slidesToUse.length })}
                       aria-label="Previous Slide"
                     >
@@ -3955,18 +3035,18 @@ export default class StoreApp extends React.Component {
                     </button>
                     <button
                       type="button"
-                      className="rmx-hero-arrow next"
+                      className="hps-hero-arrow next"
                       onClick={() => this.setState({ collectionsSlideIdx: (collectionsSlideIdx + 1) % slidesToUse.length })}
                       aria-label="Next Slide"
                     >
                       ›
                     </button>
-                    <div className="rmx-hero-dots">
+                    <div className="hps-hero-dots">
                       {slidesToUse.map((_, dotIdx) => (
                         <button
                           key={dotIdx}
                           type="button"
-                          className={`rmx-hero-dot ${dotIdx === currentSlideIdx ? 'active' : ''}`}
+                          className={`hps-hero-dot ${dotIdx === currentSlideIdx ? 'active' : ''}`}
                           onClick={() => this.setState({ collectionsSlideIdx: dotIdx })}
                           aria-label={`Go to slide ${dotIdx + 1}`}
                         />
@@ -3979,11 +3059,11 @@ export default class StoreApp extends React.Component {
           );
         })()}
 
-        <div className="zylo-collections-content">
+        <div className="hipshade-collections-content">
           {/* Top Header / Toolbar */}
-          <div className="zylo-shop-toolbar zylo-collections-toolbar">
-            <div className="zylo-toolbar-left">
-              <h2 className="zylo-toolbar-title">
+          <div className="hipshade-shop-toolbar hipshade-collections-toolbar">
+            <div className="hipshade-toolbar-left">
+              <h2 className="hipshade-toolbar-title">
                 {(() => {
                   const genNames = { men: "Men's Collection", women: "Women's Collection", kids: "Kids' Collection", unisex: 'Unisex Collection' };
                   const catNames = {
@@ -4015,7 +3095,7 @@ export default class StoreApp extends React.Component {
                   return 'All Products';
                 })()}
               </h2>
-              <span className="zylo-toolbar-count">
+              <span className="hipshade-toolbar-count">
                 {totalItems === 0
                   ? '0 products'
                   : totalItems <= PAGE_SIZE
@@ -4024,11 +3104,11 @@ export default class StoreApp extends React.Component {
               </span>
             </div>
 
-            <div className="zylo-toolbar-right">
+            <div className="hipshade-toolbar-right">
               {/* Mobile Filter Toggle Button */}
               <button
                 onClick={() => this.setState({ showMobileFilters: true })}
-                className="zylo-mobile-filter-btn"
+                className="hipshade-mobile-filter-btn"
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <line x1="4" y1="21" x2="4" y2="14" />
@@ -4045,13 +3125,13 @@ export default class StoreApp extends React.Component {
               </button>
 
               {/* Top Right Sort Option */}
-              <div className="zylo-sort-wrapper">
-                <label htmlFor="zylo-sort-select" className="zylo-sort-label">Sort by:</label>
+              <div className="hipshade-sort-wrapper">
+                <label htmlFor="hipshade-sort-select" className="hipshade-sort-label">Sort by:</label>
                 <select
-                  id="zylo-sort-select"
+                  id="hipshade-sort-select"
                   value={sortBy}
                   onChange={(e) => this.setState({ sortBy: e.target.value, currentPage: 1 })}
-                  className="zylo-sort-select"
+                  className="hipshade-sort-select"
                 >
                   <option value="featured">Featured</option>
                   <option value="price-asc">Price: Low to High</option>
@@ -4066,16 +3146,16 @@ export default class StoreApp extends React.Component {
 
           {/* Active Filter Chips / Pills */}
           {hasActiveFilters && (
-            <div className="zylo-active-filter-chips">
-              <span className="zylo-active-chips-label">Active Filters:</span>
+            <div className="hipshade-active-filter-chips">
+              <span className="hipshade-active-chips-label">Active Filters:</span>
               {colFilter !== 'all' && (
-                <span className="zylo-filter-chip">
+                <span className="hipshade-filter-chip">
                   Gender: {colFilter.toUpperCase()}
                   <button onClick={() => this.setState({ colFilter: 'all', currentPage: 1 })}>&times;</button>
                 </span>
               )}
               {filterCategory !== 'all' && (
-                <span className="zylo-filter-chip">
+                <span className="hipshade-filter-chip">
                   Category: {(() => {
                     const catNames = { c_tops: 'Tops & Tees', c_bottoms: 'Bottoms & Denim', c_out: 'Outerwear & Jackets', c_footwear: 'Footwear', c_bags: 'Bags & Slings', c_acc: 'Accessories & Headwear' };
                     return catNames[filterCategory] || (filterCategory.replace('c_', '').toUpperCase());
@@ -4084,37 +3164,37 @@ export default class StoreApp extends React.Component {
                 </span>
               )}
               {filterRating && filterRating !== 'all' && (
-                <span className="zylo-filter-chip">
+                <span className="hipshade-filter-chip">
                   Rating: {filterRating}★ & up
                   <button onClick={() => this.setState({ filterRating: 'all', currentPage: 1 })}>&times;</button>
                 </span>
               )}
               {(sliderMinPrice > SLIDER_MIN_DEFAULT || sliderMaxPrice < SLIDER_MAX_DEFAULT) && (
-                <span className="zylo-filter-chip">
+                <span className="hipshade-filter-chip">
                   Price: रू {sliderMinPrice.toLocaleString('en-US')} – रू {sliderMaxPrice.toLocaleString('en-US')}
                   <button onClick={() => this.setState({ sliderMinPrice: SLIDER_MIN_DEFAULT, sliderMaxPrice: SLIDER_MAX_DEFAULT, currentPage: 1 })}>&times;</button>
                 </span>
               )}
               {filterPriceBucket !== 'all' && filterPriceBucket !== 'custom' && (
-                <span className="zylo-filter-chip">
+                <span className="hipshade-filter-chip">
                   Price: {filterPriceBucket.replace('-', ' to ').replace('under-', 'Under रू ').replace('above-', 'Above रू ')}
                   <button onClick={() => this.setState({ filterPriceBucket: 'all', sliderMinPrice: SLIDER_MIN_DEFAULT, sliderMaxPrice: SLIDER_MAX_DEFAULT, currentPage: 1 })}>&times;</button>
                 </span>
               )}
               {(filterMinPrice !== '' || filterMaxPrice !== '' || debouncedMinPrice !== '' || debouncedMaxPrice !== '') && (
-                <span className="zylo-filter-chip">
+                <span className="hipshade-filter-chip">
                   Price: रू {filterMinPrice || debouncedMinPrice || '0'} – रू {filterMaxPrice || debouncedMaxPrice || '∞'}
                   <button onClick={() => this.setState({ filterMinPrice: '', filterMaxPrice: '', debouncedMinPrice: '', debouncedMaxPrice: '', filterPriceBucket: 'all', currentPage: 1 })}>&times;</button>
                 </span>
               )}
               {filterBrands.map(b => (
-                <span key={b} className="zylo-filter-chip">
+                <span key={b} className="hipshade-filter-chip">
                   Brand: {b}
                   <button onClick={() => this.setState(s => ({ filterBrands: s.filterBrands.filter(brand => brand !== b), currentPage: 1 }))}>&times;</button>
                 </span>
               ))}
               {filterColors.map(c => (
-                <span key={c} className="zylo-filter-chip">
+                <span key={c} className="hipshade-filter-chip">
                   Color: {c}
                   <button onClick={() => this.setState(s => ({ filterColors: s.filterColors.filter(color => color !== c), currentPage: 1 }))}>&times;</button>
                 </span>
@@ -4135,7 +3215,7 @@ export default class StoreApp extends React.Component {
                   filterColors: [],
                   currentPage: 1
                 })}
-                className="zylo-clear-all-chips-btn"
+                className="hipshade-clear-all-chips-btn"
               >
                 Clear All
               </button>
@@ -4143,17 +3223,17 @@ export default class StoreApp extends React.Component {
           )}
 
           {/* Main 2-Column Layout: Left Filters Sidebar + Right Product Grid */}
-          <div className="zylo-shop-layout">
+          <div className="hipshade-shop-layout">
             {/* Desktop Left Sidebar */}
-            <aside className="zylo-filter-sidebar">
+            <aside className="hipshade-filter-sidebar">
               {renderFilterControls()}
             </aside>
 
             {/* Right Column: Products Grid */}
-            <div className="zylo-shop-products-column">
+            <div className="hipshade-shop-products-column">
               {items.length === 0 ? (
-                <div className="zylo-no-products-box">
-                  <div className="zylo-no-products-icon">
+                <div className="hipshade-no-products-box">
+                  <div className="hipshade-no-products-icon">
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#666" strokeWidth="2">
                       <circle cx="11" cy="11" r="8" />
                       <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -4177,26 +3257,26 @@ export default class StoreApp extends React.Component {
                       filterColors: [],
                       currentPage: 1
                     })}
-                    className="zylo-reset-filters-btn"
+                    className="hipshade-reset-filters-btn"
                   >
                     Reset All Filters
                   </button>
                 </div>
               ) : (
                 <>
-                  <div className="zylo-products-grid">
+                  <div className="hipshade-products-grid">
                     {paginatedItems.map(p => {
                       const best = p.tag === 'BEST SELLER';
                       const { sizes: pSizes, colours: pColours } = getProductCardVariants(p);
                       return (
-                        <div key={p.idx} onClick={() => this.openProduct(p.idx)} className="zylo-product-card">
-                          <div className="zylo-product-img-wrap" style={{ background: img(p.img1), backgroundColor: '#eee', position: 'relative' }}>
-                            <span className={`zylo-product-tag-badge ${best ? 'best-seller' : 'new'}`}>
+                        <div key={p.idx} onClick={() => this.openProduct(p.idx)} className="hipshade-product-card">
+                          <div className="hipshade-product-img-wrap" style={{ background: img(p.img1), backgroundColor: '#eee', position: 'relative' }}>
+                            <span className={`hipshade-product-tag-badge ${best ? 'best-seller' : 'new'}`}>
                               {best ? '★ Best seller' : (p.tag || '✦ New')}
                             </span>
                             <button
                               type="button"
-                              className={`rmx-wishlist-heart-btn ${this.isWishlisted(p) ? 'active' : ''}`}
+                              className={`hps-wishlist-heart-btn ${this.isWishlisted(p) ? 'active' : ''}`}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 this.toggleWishlist(p);
@@ -4204,15 +3284,15 @@ export default class StoreApp extends React.Component {
                               aria-label={this.isWishlisted(p) ? 'Remove from wishlist' : 'Add to wishlist'}
                               title={this.isWishlisted(p) ? 'Remove from wishlist' : 'Add to wishlist'}
                             >
-                              <svg className="rmx-heart-svg" viewBox="0 0 24 24">
+                              <svg className="hps-heart-svg" viewBox="0 0 24 24">
                                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                               </svg>
                             </button>
                           </div>
-                          <div className="zylo-product-card-body">
-                            <div className="zylo-product-card-info">
-                              <span className="zylo-product-brand-tag">{p.brand || 'Ramroxa'}</span>
-                              <span className="zylo-product-name">{p.name}</span>
+                          <div className="hipshade-product-card-body">
+                            <div className="hipshade-product-card-info">
+                              <span className="hipshade-product-brand-tag">{p.brand || 'Hipshade'}</span>
+                              <span className="hipshade-product-name">{p.name}</span>
                               {p.ratingAvg > 0 && (
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px', margin: '3px 0', fontSize: '12px' }}>
                                   <span style={{ color: '#ff7a00', fontSize: '13px' }}>★</span>
@@ -4220,16 +3300,16 @@ export default class StoreApp extends React.Component {
                                   <span style={{ color: '#71717a', fontSize: '11px' }}>({p.ratingCount || 12})</span>
                                 </div>
                               )}
-                              <div className="zylo-product-price-row">
-                                <div className="zylo-product-prices">
-                                  <span className="zylo-product-price">{rs(p.price)}</span>
-                                  {p.compare > p.price && <span className="zylo-product-compare">{rs(p.compare)}</span>}
+                              <div className="hipshade-product-price-row">
+                                <div className="hipshade-product-prices">
+                                  <span className="hipshade-product-price">{rs(p.price)}</span>
+                                  {p.compare > p.price && <span className="hipshade-product-compare">{rs(p.compare)}</span>}
                                 </div>
                               </div>
 
                               {/* Size Information Row */}
                               {pSizes && pSizes.length > 0 && (
-                                <div className="zylo-card-size-row" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#71717a', marginTop: '6px', flexWrap: 'wrap' }}>
+                                <div className="hipshade-card-size-row" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#71717a', marginTop: '6px', flexWrap: 'wrap' }}>
                                   <span style={{ fontWeight: 600, color: '#18181b', letterSpacing: '0.4px' }}>Size:</span>
                                   <span style={{ color: '#52525b', letterSpacing: '0.6px', fontWeight: 500 }}>{pSizes.join('  ')}</span>
                                 </div>
@@ -4237,7 +3317,7 @@ export default class StoreApp extends React.Component {
 
                               {/* Colour sub-variant swatches directly under size */}
                               {pColours && pColours.length > 0 && (
-                                <div className="zylo-card-colour-block" style={{ marginTop: '5px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                <div className="hipshade-card-colour-block" style={{ marginTop: '5px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                                   <span style={{ fontSize: '11px', fontWeight: 600, color: '#18181b', letterSpacing: '0.4px' }}>Colour:</span>
                                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                                     {pColours.map((colItem) => (
@@ -4284,11 +3364,11 @@ export default class StoreApp extends React.Component {
 
                   {/* Pagination Controls */}
                   {totalPages > 1 && (
-                    <div className="zylo-pagination-container">
-                      <div className="zylo-pagination-info">
+                    <div className="hipshade-pagination-container">
+                      <div className="hipshade-pagination-info">
                         Showing <strong>{startIndex + 1}</strong>–<strong>{endIndex}</strong> of <strong>{totalItems}</strong> products
                       </div>
-                      <div className="zylo-pagination-controls">
+                      <div className="hipshade-pagination-controls">
                         {/* Previous Page Button */}
                         <button
                           type="button"
@@ -4301,7 +3381,7 @@ export default class StoreApp extends React.Component {
                               }
                             }
                           }}
-                          className="zylo-pagination-nav-btn"
+                          className="hipshade-pagination-nav-btn"
                           aria-label="Previous page"
                         >
                           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -4311,7 +3391,7 @@ export default class StoreApp extends React.Component {
                         </button>
 
                         {/* Page Numbers */}
-                        <div className="zylo-pagination-pages">
+                        <div className="hipshade-pagination-pages">
                           {(() => {
                             const pages = [];
                             const delta = 2;
@@ -4334,7 +3414,7 @@ export default class StoreApp extends React.Component {
                             return pages.map((item, pIdx) => {
                               if (item === '...') {
                                 return (
-                                  <span key={`dots-${pIdx}`} className="zylo-pagination-dots">
+                                  <span key={`dots-${pIdx}`} className="hipshade-pagination-dots">
                                     &hellip;
                                   </span>
                                 );
@@ -4352,7 +3432,7 @@ export default class StoreApp extends React.Component {
                                       }
                                     }
                                   }}
-                                  className={`zylo-pagination-page-btn ${isCurrent ? 'active' : ''}`}
+                                  className={`hipshade-pagination-page-btn ${isCurrent ? 'active' : ''}`}
                                   aria-current={isCurrent ? 'page' : undefined}
                                 >
                                   {item}
@@ -4374,7 +3454,7 @@ export default class StoreApp extends React.Component {
                               }
                             }
                           }}
-                          className="zylo-pagination-nav-btn"
+                          className="hipshade-pagination-nav-btn"
                           aria-label="Next page"
                         >
                           <span>Next</span>
@@ -4389,23 +3469,23 @@ export default class StoreApp extends React.Component {
               )}
             </div>
           </div>
-        </div>{/* end zylo-collections-content */}
+        </div>{/* end hipshade-collections-content */}
 
         {/* Mobile Filter Slide-in Drawer Modal */}
         {showMobileFilters && (
-          <div className="zylo-mobile-filter-modal-overlay" onClick={() => this.setState({ showMobileFilters: false })}>
-            <div className="zylo-mobile-filter-modal" onClick={(e) => e.stopPropagation()}>
-              <div className="zylo-mobile-filter-modal-header">
+          <div className="hipshade-mobile-filter-modal-overlay" onClick={() => this.setState({ showMobileFilters: false })}>
+            <div className="hipshade-mobile-filter-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="hipshade-mobile-filter-modal-header">
                 <h3>Filters</h3>
                 <button onClick={() => this.setState({ showMobileFilters: false })}>&times;</button>
               </div>
-              <div className="zylo-mobile-filter-modal-body">
+              <div className="hipshade-mobile-filter-modal-body">
                 {renderFilterControls()}
               </div>
-              <div className="zylo-mobile-filter-modal-footer">
+              <div className="hipshade-mobile-filter-modal-footer">
                 <button
                   onClick={() => this.setState({ showMobileFilters: false })}
-                  className="zylo-mobile-apply-btn"
+                  className="hipshade-mobile-apply-btn"
                 >
                   Show {items.length} {items.length === 1 ? 'Result' : 'Results'}
                 </button>
@@ -4422,7 +3502,7 @@ export default class StoreApp extends React.Component {
     const p = cat[this.state.sel] || cat[0];
     if (!p) {
       return (
-        <main className="zylo-page-container" style={{ textAlign: 'center', padding: '60px 20px' }}>
+        <main className="hipshade-page-container" style={{ textAlign: 'center', padding: '60px 20px' }}>
           <h2 style={{ fontSize: 28, fontWeight: 400, marginBottom: 12 }}>Product Not Found</h2>
           <button onClick={() => this.goToView('collections', { colFilter: 'all' })} style={pillBtn(true)}>Back to Shop</button>
         </main>
@@ -4455,11 +3535,11 @@ export default class StoreApp extends React.Component {
     const discountPct = p.compare > p.price ? Math.round((1 - p.price / p.compare) * 100) : 0;
 
     return (
-      <main className="zylo-page-container">
+      <main className="hipshade-page-container">
         <button
           type="button"
           onClick={() => this.goToView('collections', { colFilter: 'all' })}
-          className="zylo-detail-back-link"
+          className="hipshade-detail-back-link"
           style={{
             background: 'none',
             border: 'none',
@@ -4483,7 +3563,7 @@ export default class StoreApp extends React.Component {
         </button>
 
         {/* Semantic Accessible Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="zylo-breadcrumb-nav" style={{ marginBottom: 18, fontSize: 13, color: '#666' }}>
+        <nav aria-label="Breadcrumb" className="hipshade-breadcrumb-nav" style={{ marginBottom: 18, fontSize: 13, color: '#666' }}>
           <ol style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
             <li>
               <span
@@ -4513,7 +3593,7 @@ export default class StoreApp extends React.Component {
           </ol>
         </nav>
 
-        <div className="zylo-detail-grid">
+        <div className="hipshade-detail-grid">
           {/* Left Column: Images */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div
@@ -4539,12 +3619,12 @@ export default class StoreApp extends React.Component {
               />
               <button
                 type="button"
-                className={`rmx-wishlist-heart-btn ${this.isWishlisted(p) ? 'active' : ''}`}
+                className={`hps-wishlist-heart-btn ${this.isWishlisted(p) ? 'active' : ''}`}
                 onClick={() => this.toggleWishlist(p)}
                 aria-label={this.isWishlisted(p) ? 'Remove from wishlist' : 'Add to wishlist'}
                 title={this.isWishlisted(p) ? 'Remove from wishlist' : 'Add to wishlist'}
               >
-                <svg className="rmx-heart-svg" viewBox="0 0 24 24">
+                <svg className="hps-heart-svg" viewBox="0 0 24 24">
                   <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                 </svg>
               </button>
@@ -4581,7 +3661,7 @@ export default class StoreApp extends React.Component {
               <div style={{ fontSize: 11, letterSpacing: 3, color: '#888', textTransform: 'uppercase' }}>
                 {p.tag || 'BEST SELLER'}
               </div>
-              <h1 className="zylo-product-h1" style={{ margin: 0, fontSize: 34, fontWeight: 300, letterSpacing: 0.5, lineHeight: 1.2 }}>
+              <h1 className="hipshade-product-h1" style={{ margin: 0, fontSize: 34, fontWeight: 300, letterSpacing: 0.5, lineHeight: 1.2 }}>
                 {p.name}
               </h1>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginTop: 4 }}>
@@ -4942,7 +4022,7 @@ export default class StoreApp extends React.Component {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="zylo-detail-actions" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <div className="hipshade-detail-actions" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                     <button
                       type="button"
                       disabled={isOutOfStock || availableStock <= 0}
@@ -4990,10 +4070,10 @@ export default class StoreApp extends React.Component {
                           this.saveVariantToWishlist(p, this.state.selSize || currentSize || 'M', this.state.selColor || currentColor || '');
                         }
                       }}
-                      className={`zylo-detail-wishlist-btn ${this.isWishlisted(p) ? 'active' : ''}`}
+                      className={`hipshade-detail-wishlist-btn ${this.isWishlisted(p) ? 'active' : ''}`}
                       title={this.isWishlisted(p) ? 'Remove from wishlist' : 'Add to wishlist'}
                     >
-                      <svg className="rmx-heart-svg" viewBox="0 0 24 24">
+                      <svg className="hps-heart-svg" viewBox="0 0 24 24">
                         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                       </svg>
                     </button>
@@ -5046,7 +4126,7 @@ export default class StoreApp extends React.Component {
       reviewTarget: {
         productId: it.productId || it.product || catItem?.id,
         productSlug: catItem?.slug || it.productId,
-        name: it.name || catItem?.name || 'Ramroxa Item',
+        name: it.name || catItem?.name || 'Hipshade Item',
         image: itemImg,
         variantLabel,
         color: it.color || it.colour || '',
@@ -5090,7 +4170,7 @@ export default class StoreApp extends React.Component {
       const itemKey = reviewTarget.itemKey || `${reviewTarget.orderNo}_${targetKey}`;
       const updatedReviewed = [...new Set([...(this.state.reviewedItems || []), itemKey, targetKey, reviewTarget.productId])];
       if (typeof window !== 'undefined') {
-        try { localStorage.setItem('zylo_reviewed_items', JSON.stringify(updatedReviewed)); } catch (e) {}
+        try { localStorage.setItem('hipshade_reviewed_items', JSON.stringify(updatedReviewed)); } catch (e) {}
       }
       this.showToast('✓ Review submitted successfully! Thank you.');
       this.setState({
@@ -5111,7 +4191,7 @@ export default class StoreApp extends React.Component {
         const itemKey = reviewTarget.itemKey || `${reviewTarget.orderNo}_${targetKey}`;
         const updatedReviewed = [...new Set([...(this.state.reviewedItems || []), itemKey, targetKey, reviewTarget.productId])];
         if (typeof window !== 'undefined') {
-          try { localStorage.setItem('zylo_reviewed_items', JSON.stringify(updatedReviewed)); } catch (e) {}
+          try { localStorage.setItem('hipshade_reviewed_items', JSON.stringify(updatedReviewed)); } catch (e) {}
         }
         this.showToast('You have already submitted a review for this product.');
         this.setState({
@@ -5162,12 +4242,12 @@ export default class StoreApp extends React.Component {
     };
 
     return (
-      <section className="rmx-reviews-section">
+      <section className="hps-reviews-section">
         {/* Header */}
-        <div className="rmx-reviews-header">
+        <div className="hps-reviews-header">
           <div>
-            <h3 className="rmx-reviews-title">Customer Reviews &amp; Ratings</h3>
-            <p className="rmx-reviews-subtitle">
+            <h3 className="hps-reviews-title">Customer Reviews &amp; Ratings</h3>
+            <p className="hps-reviews-subtitle">
               <span>★ {avgScore} out of 5</span>
               <span>•</span>
               <span>Based on {totalReviews} {totalReviews === 1 ? 'review' : 'reviews'}</span>
@@ -5180,9 +4260,9 @@ export default class StoreApp extends React.Component {
         </div>
 
         {/* Overview Box */}
-        <div className="rmx-reviews-overview-card">
-          <div className="rmx-score-display">
-            <span className="rmx-score-number">{avgScore}</span>
+        <div className="hps-reviews-overview-card">
+          <div className="hps-score-display">
+            <span className="hps-score-number">{avgScore}</span>
             <div style={{ display: 'flex', gap: 2 }}>{renderStars(Math.round(Number(avgScore)), 18)}</div>
             <span style={{ fontSize: 13, color: 'var(--mute, #737373)', marginTop: 4 }}>
               {totalReviews > 0 ? `${totalReviews} customer ratings` : 'Be the first to rate!'}
@@ -5193,12 +4273,12 @@ export default class StoreApp extends React.Component {
             {[5, 4, 3, 2, 1].map(stars => {
               const pct = dist[stars] !== undefined ? dist[stars] : (stars === 5 ? (totalReviews > 0 ? 80 : 0) : (stars === 4 ? (totalReviews > 0 ? 20 : 0) : 0));
               return (
-                <div key={stars} className="rmx-breakdown-row">
+                <div key={stars} className="hps-breakdown-row">
                   <span style={{ width: 44, display: 'flex', alignItems: 'center', gap: 2 }}>
                     {stars} <span style={{ color: '#f59e0b' }}>★</span>
                   </span>
-                  <div className="rmx-breakdown-bar-track">
-                    <div className="rmx-breakdown-bar-fill" style={{ width: `${pct}%` }} />
+                  <div className="hps-breakdown-bar-track">
+                    <div className="hps-breakdown-bar-fill" style={{ width: `${pct}%` }} />
                   </div>
                   <span style={{ width: 34, textAlign: 'right' }}>{pct}%</span>
                 </div>
@@ -5231,22 +4311,22 @@ export default class StoreApp extends React.Component {
             </div>
           </div>
         ) : (
-          <div className="rmx-reviews-list">
+          <div className="hps-reviews-list">
             {productReviews.map((rev, idx) => (
-              <div key={rev._id || rev.id || idx} className="rmx-review-card">
-                <div className="rmx-review-card-header">
+              <div key={rev._id || rev.id || idx} className="hps-review-card">
+                <div className="hps-review-card-header">
                   <div style={{ display: 'flex', gap: 2 }}>{renderStars(rev.rating || 5, 14)}</div>
                   {rev.verifiedPurchase && (
-                    <span className="rmx-review-verified-badge">
+                    <span className="hps-review-verified-badge">
                       ✓ Verified
                     </span>
                   )}
                 </div>
-                {rev.title && <h5 className="rmx-review-title">{rev.title}</h5>}
-                <p className="rmx-review-comment">{rev.comment}</p>
+                {rev.title && <h5 className="hps-review-title">{rev.title}</h5>}
+                <p className="hps-review-comment">{rev.comment}</p>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: 8, borderTop: '1px solid var(--line, #f0f0f0)' }}>
-                  <span className="rmx-review-user">{rev.userName || 'Verified Buyer'}</span>
-                  <span className="rmx-review-date">
+                  <span className="hps-review-user">{rev.userName || 'Verified Buyer'}</span>
+                  <span className="hps-review-date">
                     {rev.createdAt ? new Date(rev.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent'}
                   </span>
                 </div>
@@ -5280,7 +4360,7 @@ export default class StoreApp extends React.Component {
 
     return (
       <div
-        className="zylo-modal-backdrop"
+        className="hipshade-modal-backdrop"
         style={{
           position: 'fixed',
           inset: 0,
@@ -5294,7 +4374,7 @@ export default class StoreApp extends React.Component {
         onClick={(e) => { if (e.target === e.currentTarget) this.setState({ writeReviewOpen: false }); }}
       >
         <div
-          className="zylo-modal-card"
+          className="hipshade-modal-card"
           style={{
             background: 'var(--paper, #ffffff)',
             border: '1px solid var(--line, #e5e5e5)',
@@ -5531,7 +4611,7 @@ export default class StoreApp extends React.Component {
               <button
                 type="button"
                 onClick={this.addAllWishlistToCart}
-                className="zylo-wishlist-add-all-btn"
+                className="hipshade-wishlist-add-all-btn"
               >
                 ADD ALL TO CART
               </button>
@@ -5542,7 +4622,7 @@ export default class StoreApp extends React.Component {
                   this.setState({ wishlist: [] });
                   this.showToast('Wishlist cleared');
                 }}
-                className="zylo-wishlist-clear-btn"
+                className="hipshade-wishlist-clear-btn"
                 title="Remove all items from wishlist"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -5575,7 +4655,7 @@ export default class StoreApp extends React.Component {
             </button>
           </div>
         ) : (
-          <div className="zylo-products-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '28px 20px' }}>
+          <div className="hipshade-products-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '28px 20px' }}>
             {wishlist.map((item, idx) => {
               const fullProd = cat.find(p => p.slug === item.slug || p.id === item.id || p.name === item.name) || item;
               const imgSrc = item.img1 || fullProd.img1 || '';
@@ -5583,9 +4663,9 @@ export default class StoreApp extends React.Component {
               const compare = item.compare || fullProd.compare || priceNpr;
 
               return (
-                <div key={item.id || item.slug || idx} className="zylo-product-card" style={{ display: 'flex', flexDirection: 'column' }}>
+                <div key={item.id || item.slug || idx} className="hipshade-product-card" style={{ display: 'flex', flexDirection: 'column' }}>
                   <div
-                    className="zylo-product-img-wrap"
+                    className="hipshade-product-img-wrap"
                     style={{ background: img(imgSrc), backgroundColor: '#eee', cursor: 'pointer', position: 'relative' }}
                     onClick={() => {
                       const catIdx = cat.findIndex(p => p.slug === item.slug || p.id === item.id || p.name === item.name);
@@ -5595,7 +4675,7 @@ export default class StoreApp extends React.Component {
                   >
                     <button
                       type="button"
-                      className="rmx-wishlist-heart-btn active"
+                      className="hps-wishlist-heart-btn active"
                       onClick={(e) => {
                         e.stopPropagation();
                         this.toggleWishlist(item);
@@ -5603,16 +4683,16 @@ export default class StoreApp extends React.Component {
                       title="Remove from wishlist"
                       aria-label="Remove from wishlist"
                     >
-                      <svg className="rmx-heart-svg" viewBox="0 0 24 24">
+                      <svg className="hps-heart-svg" viewBox="0 0 24 24">
                         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                       </svg>
                     </button>
                   </div>
-                  <div className="zylo-product-card-body" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%', boxSizing: 'border-box' }}>
-                    <div className="zylo-product-card-info" style={{ width: '100%' }}>
-                      <span className="zylo-product-brand-tag">{item.brand || fullProd.brand || 'Ramroxa'}</span>
+                  <div className="hipshade-product-card-body" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%', boxSizing: 'border-box' }}>
+                    <div className="hipshade-product-card-info" style={{ width: '100%' }}>
+                      <span className="hipshade-product-brand-tag">{item.brand || fullProd.brand || 'Hipshade'}</span>
                       <span
-                        className="zylo-product-name"
+                        className="hipshade-product-name"
                         style={{ cursor: 'pointer' }}
                         onClick={() => {
                           const catIdx = cat.findIndex(p => p.slug === item.slug || p.id === item.id || p.name === item.name);
@@ -5621,10 +4701,10 @@ export default class StoreApp extends React.Component {
                       >
                         {item.name}
                       </span>
-                      <div className="zylo-product-price-row">
-                        <div className="zylo-product-prices">
-                          <span className="zylo-product-price">{rs(priceNpr)}</span>
-                          {compare > priceNpr && <span className="zylo-product-compare">{rs(compare)}</span>}
+                      <div className="hipshade-product-price-row">
+                        <div className="hipshade-product-prices">
+                          <span className="hipshade-product-price">{rs(priceNpr)}</span>
+                          {compare > priceNpr && <span className="hipshade-product-compare">{rs(compare)}</span>}
                         </div>
                       </div>
                       {(item.size || item.color) && (
@@ -5642,18 +4722,18 @@ export default class StoreApp extends React.Component {
                         </div>
                       )}
                     </div>
-                    <div className="zylo-wishlist-actions-row">
+                    <div className="hipshade-wishlist-actions-row">
                       <button
                         type="button"
                         onClick={() => this.addToCartFromWishlist(item)}
-                        className="zylo-wishlist-add-btn"
+                        className="hipshade-wishlist-add-btn"
                       >
                         Add to Cart
                       </button>
                       <button
                         type="button"
                         onClick={() => this.toggleWishlist(item)}
-                        className="zylo-wishlist-remove-btn"
+                        className="hipshade-wishlist-remove-btn"
                         title="Remove from wishlist"
                         aria-label="Remove from wishlist"
                       >
@@ -5699,8 +4779,8 @@ export default class StoreApp extends React.Component {
     }
 
     return (
-      <div className="zylo-cart-page" style={{ width: '100%', maxWidth: 1188, margin: '0 auto', padding: '48px 24px', boxSizing: 'border-box' }}>
-        <div className="zylo-cart-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 28, flexWrap: 'wrap', gap: 16 }}>
+      <div className="hipshade-cart-page" style={{ width: '100%', maxWidth: 1188, margin: '0 auto', padding: '48px 24px', boxSizing: 'border-box' }}>
+        <div className="hipshade-cart-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 28, flexWrap: 'wrap', gap: 16 }}>
           <div>
             <h2 style={{ fontSize: 36, fontWeight: 300, margin: '0 0 6px', letterSpacing: 0.5 }}>SHOPPING CART</h2>
             <span style={{ color: '#666', fontSize: 14 }}>{totalCount} {totalCount === 1 ? 'item' : 'items'} in your bag</span>
@@ -5708,7 +4788,7 @@ export default class StoreApp extends React.Component {
           <button
             type="button"
             onClick={this.clearCart}
-            className="zylo-cart-clear-btn"
+            className="hipshade-cart-clear-btn"
             title="Remove all items from cart"
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -5719,34 +4799,34 @@ export default class StoreApp extends React.Component {
           </button>
         </div>
 
-        <div className="zylo-cart-grid" style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: 40, alignItems: 'start' }}>
+        <div className="hipshade-cart-grid" style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: 40, alignItems: 'start' }}>
           <div>
             {cart.map((l, i) => {
-              const p = cat[l.idx] || { name: 'Item', price: 0, img1: '', brand: 'Ramroxa' };
+              const p = cat[l.idx] || { name: 'Item', price: 0, img1: '', brand: 'Hipshade' };
               const lineTotal = (p.price || 0) * (l.qty || 1);
 
               return (
-                <div key={i} className="zylo-cart-item-row">
+                <div key={i} className="hipshade-cart-item-row">
                   {/* Product Thumbnail */}
                   <div
-                    className="zylo-cart-item-img"
+                    className="hipshade-cart-item-img"
                     style={{ backgroundImage: `url('${p.img1 || (p.images && p.images[0]?.url) || ''}')` }}
                     onClick={() => this.openProduct(l.idx)}
                     title="View product details"
                   />
 
                   {/* Product Details */}
-                  <div className="zylo-cart-item-info">
-                    <span className="zylo-cart-item-brand">{p.brand || 'Ramroxa'}</span>
+                  <div className="hipshade-cart-item-info">
+                    <span className="hipshade-cart-item-brand">{p.brand || 'Hipshade'}</span>
                     <a
-                      className="zylo-cart-item-title"
+                      className="hipshade-cart-item-title"
                       onClick={() => this.openProduct(l.idx)}
                     >
                       {p.name}
                     </a>
-                    <div className="zylo-cart-item-meta">
-                      <span className="zylo-cart-item-size-badge">Size: {l.size}{l.color ? ` / Colour: ${l.color}` : ''}</span>
-                      <span className="zylo-cart-item-price">{rs(p.price)}</span>
+                    <div className="hipshade-cart-item-meta">
+                      <span className="hipshade-cart-item-size-badge">Size: {l.size}{l.color ? ` / Colour: ${l.color}` : ''}</span>
+                      <span className="hipshade-cart-item-price">{rs(p.price)}</span>
                       {l.qty > 1 && (
                         <span style={{ fontSize: 12, color: '#888' }}>
                           ({rs(lineTotal)} total)
@@ -5756,22 +4836,22 @@ export default class StoreApp extends React.Component {
                   </div>
 
                   {/* Stepper and Remove Action */}
-                  <div className="zylo-cart-item-actions">
-                    <div className="zylo-cart-stepper">
+                  <div className="hipshade-cart-item-actions">
+                    <div className="hipshade-cart-stepper">
                       <button
                         type="button"
                         onClick={() => this.bump(i, -1)}
-                        className="zylo-cart-stepper-btn"
+                        className="hipshade-cart-stepper-btn"
                         title="Decrease quantity"
                         aria-label="Decrease quantity"
                       >
                         −
                       </button>
-                      <span className="zylo-cart-stepper-qty">{l.qty}</span>
+                      <span className="hipshade-cart-stepper-qty">{l.qty}</span>
                       <button
                         type="button"
                         onClick={() => this.bump(i, 1)}
-                        className="zylo-cart-stepper-btn"
+                        className="hipshade-cart-stepper-btn"
                         title="Increase quantity"
                         aria-label="Increase quantity"
                       >
@@ -5783,11 +4863,11 @@ export default class StoreApp extends React.Component {
                     <button
                       type="button"
                       onClick={() => this.removeFromCart(i)}
-                      className="zylo-cart-remove-btn"
+                      className="hipshade-cart-remove-btn"
                       title={`Remove ${p.name} from cart`}
                       aria-label={`Remove ${p.name} from cart`}
                     >
-                      <svg className="zylo-cart-remove-icon" viewBox="0 0 24 24">
+                      <svg className="hipshade-cart-remove-icon" viewBox="0 0 24 24">
                         <polyline points="3 6 5 6 21 6" />
                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                         <line x1="10" y1="11" x2="10" y2="17" />
@@ -5802,7 +4882,7 @@ export default class StoreApp extends React.Component {
           </div>
 
           {/* Order Summary */}
-          <div className="zylo-cart-summary" style={{ background: '#f5f5f5', padding: 28, borderRadius: 16, border: '1px solid #eaeaea', position: 'sticky', top: 80 }}>
+          <div className="hipshade-cart-summary" style={{ background: '#f5f5f5', padding: 28, borderRadius: 16, border: '1px solid #eaeaea', position: 'sticky', top: 80 }}>
             <h3 style={{ fontSize: 18, margin: '0 0 18px', fontWeight: 600, letterSpacing: 0.5 }}>ORDER SUMMARY</h3>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12, fontSize: 14 }}>
               <span style={{ color: '#555' }}>Subtotal ({totalCount} items)</span>
@@ -5857,11 +4937,11 @@ export default class StoreApp extends React.Component {
     }
 
     return (
-      <div className="zylo-checkout-page" style={{ width: '100%', maxWidth: 1188, margin: '0 auto', padding: '48px 24px', boxSizing: 'border-box' }}>
-        <h2 className="zylo-checkout-title" style={{ fontSize: 36, fontWeight: 300, marginBottom: 32 }}>CHECKOUT</h2>
-        <div className="zylo-checkout-grid" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 40, alignItems: 'start' }}>
+      <div className="hipshade-checkout-page" style={{ width: '100%', maxWidth: 1188, margin: '0 auto', padding: '48px 24px', boxSizing: 'border-box' }}>
+        <h2 className="hipshade-checkout-title" style={{ fontSize: 36, fontWeight: 300, marginBottom: 32 }}>CHECKOUT</h2>
+        <div className="hipshade-checkout-grid" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 40, alignItems: 'start' }}>
           {/* Left: Customer & Shipping Details */}
-          <div className="zylo-checkout-form">
+          <div className="hipshade-checkout-form">
             <div style={{ border: '1px solid #e0e0e0', borderRadius: 12, padding: 24, marginBottom: 24, background: '#fff' }}>
               <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 20, letterSpacing: 0.5 }}>1. SHIPPING & CONTACT</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -5871,7 +4951,7 @@ export default class StoreApp extends React.Component {
                     value={cName || ''}
                     onChange={e => {
                       this.setState({ cName: e.target.value });
-                      if (typeof window !== 'undefined') localStorage.setItem('zylo-c-name', e.target.value);
+                      if (typeof window !== 'undefined') localStorage.setItem('hipshade-c-name', e.target.value);
                     }}
                     placeholder="e.g. Aarav Sharma"
                     style={{ ...input, width: '100%' }}
@@ -5886,10 +4966,10 @@ export default class StoreApp extends React.Component {
                       const updates = { cPhone: newPhone };
                       if (!this.state.cReceiverPhone || this.state.cReceiverPhone === this.state.cPhone) {
                         updates.cReceiverPhone = newPhone;
-                        if (typeof window !== 'undefined') localStorage.setItem('zylo-c-receiver-phone', newPhone);
+                        if (typeof window !== 'undefined') localStorage.setItem('hipshade-c-receiver-phone', newPhone);
                       }
                       this.setState(updates);
-                      if (typeof window !== 'undefined') localStorage.setItem('zylo-c-phone', newPhone);
+                      if (typeof window !== 'undefined') localStorage.setItem('hipshade-c-phone', newPhone);
                     }}
                     placeholder="e.g. 9801234567"
                     style={{ ...input, width: '100%' }}
@@ -5905,7 +4985,7 @@ export default class StoreApp extends React.Component {
                         value={activeAddress}
                         onChange={e => {
                           this.setState({ cAddress: e.target.value });
-                          if (typeof window !== 'undefined') localStorage.setItem('zylo-c-address', e.target.value);
+                          if (typeof window !== 'undefined') localStorage.setItem('hipshade-c-address', e.target.value);
                         }}
                         placeholder="e.g. Ward 4, Baluwatar, Kathmandu (Street / House No.)"
                         style={{ ...input, width: '100%', height: 44 }}
@@ -5924,7 +5004,7 @@ export default class StoreApp extends React.Component {
                         const primaryNum = (this.state.cPhone || this.state.profilePhone || this.state.currentUser?.phone || '').trim();
                         if (primaryNum) {
                           this.setState({ cReceiverPhone: primaryNum });
-                          if (typeof window !== 'undefined') localStorage.setItem('zylo-c-receiver-phone', primaryNum);
+                          if (typeof window !== 'undefined') localStorage.setItem('hipshade-c-receiver-phone', primaryNum);
                           this.showToast('Receiver number set to primary phone number.');
                         } else {
                           this.showToast('Please enter your primary phone number first.');
@@ -5963,7 +5043,7 @@ export default class StoreApp extends React.Component {
                         value={activeReceiver || ''}
                         onChange={e => {
                           this.setState({ cReceiverPhone: e.target.value });
-                          if (typeof window !== 'undefined') localStorage.setItem('zylo-c-receiver-phone', e.target.value);
+                          if (typeof window !== 'undefined') localStorage.setItem('hipshade-c-receiver-phone', e.target.value);
                         }}
                         placeholder="e.g. 9841234567 (Alternate receiver contact for delivery)"
                         style={{ ...input, width: '100%', height: 44 }}
@@ -5986,7 +5066,7 @@ export default class StoreApp extends React.Component {
                     key={method.id}
                     onClick={() => {
                       this.setState({ pay: method.id });
-                      if (typeof window !== 'undefined') localStorage.setItem('zylo-c-pay', method.id);
+                      if (typeof window !== 'undefined') localStorage.setItem('hipshade-c-pay', method.id);
                     }}
                     style={{
                       display: 'flex',
@@ -6005,7 +5085,7 @@ export default class StoreApp extends React.Component {
                       checked={pay === method.id}
                       onChange={() => {
                         this.setState({ pay: method.id });
-                        if (typeof window !== 'undefined') localStorage.setItem('zylo-c-pay', method.id);
+                        if (typeof window !== 'undefined') localStorage.setItem('hipshade-c-pay', method.id);
                       }}
                     />
                     <div>
@@ -6019,7 +5099,7 @@ export default class StoreApp extends React.Component {
           </div>
 
           {/* Right: Order Items & Pricing Summary */}
-          <div className="zylo-checkout-summary" style={{ background: '#f9f9f9', border: '1px solid #e5e5e5', borderRadius: 16, padding: 28, position: 'sticky', top: 80 }}>
+          <div className="hipshade-checkout-summary" style={{ background: '#f9f9f9', border: '1px solid #e5e5e5', borderRadius: 16, padding: 28, position: 'sticky', top: 80 }}>
             <h3 style={{ fontSize: 18, margin: '0 0 20px', fontWeight: 600 }}>ORDER REVIEW</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 24, maxHeight: 320, overflowY: 'auto' }}>
               {cart.map((it, idx) => {
@@ -6104,7 +5184,7 @@ export default class StoreApp extends React.Component {
         </div>
         <h2 style={{ fontSize: 32, fontWeight: 700, margin: '0 0 10px', letterSpacing: 0.5 }}>ORDER CONFIRMED!</h2>
         <p style={{ color: '#666', fontSize: 15, marginBottom: 24, lineHeight: 1.6 }}>
-          Thank you for your order. Your order reference is <strong style={{ color: '#000' }}>#{orderId || 'ZY-104928'}</strong>.
+          Thank you for your order. Your order reference is <strong style={{ color: '#000' }}>#{orderId || 'HS-104928'}</strong>.
         </p>
 
         <div style={{ background: '#fafafa', border: '1px solid #e5e5e5', padding: 24, borderRadius: 14, marginBottom: 28, textAlign: 'left' }}>
@@ -6196,8 +5276,8 @@ export default class StoreApp extends React.Component {
 
     const faqs = [
       {
-        q: 'What is Ramroxa?',
-        a: 'Ramroxa is a contemporary streetwear and lifestyle label based in Kathmandu, Nepal. We craft premium heavyweight t-shirts, relaxed bottoms, hoodies, and everyday essentials focusing on structured cuts, durable craft, and sustainable textile sourcing.'
+        q: 'What is Hipshade?',
+        a: 'Hipshade is a contemporary streetwear and lifestyle label based in Kathmandu, Nepal. We craft premium heavyweight t-shirts, relaxed bottoms, hoodies, and everyday essentials focusing on structured cuts, durable craft, and sustainable textile sourcing.'
       },
       {
         q: 'How long does delivery take across Nepal?',
@@ -6231,7 +5311,7 @@ export default class StoreApp extends React.Component {
           <span style={{ fontSize: 11, letterSpacing: 2, background: '#000', color: '#fff', padding: '4px 12px', borderRadius: 999, display: 'inline-block', marginBottom: 12 }}>
             CUSTOMER SUPPORT & INQUIRIES
           </span>
-          <h2 style={{ fontSize: 40, margin: '0 0 10px', fontWeight: 300, letterSpacing: 1 }}>CONTACT RAMROXA</h2>
+          <h2 style={{ fontSize: 40, margin: '0 0 10px', fontWeight: 300, letterSpacing: 1 }}>CONTACT HIPSHADE</h2>
           <p style={{ color: '#666', fontSize: 15, lineHeight: 1.6, maxWidth: 640, margin: 0 }}>
             Have questions about an existing order, sizing guidance, custom orders, or wholesale? Our Kathmandu team is here to assist you.
           </p>
@@ -6342,7 +5422,7 @@ export default class StoreApp extends React.Component {
                     <input
                       value={cOrderNo}
                       onChange={e => this.setState({ cOrderNo: e.target.value })}
-                      placeholder="e.g. ZY-104928"
+                      placeholder="e.g. HS-104928"
                       style={{ ...input, width: '100%' }}
                     />
                   </div>
@@ -6374,7 +5454,7 @@ export default class StoreApp extends React.Component {
             {/* Showroom Card */}
             <div style={{ background: '#000', color: '#fff', borderRadius: 16, padding: '28px 24px' }}>
               <div style={{ fontSize: 11, letterSpacing: 2, color: '#aaa', marginBottom: 8 }}>FLAGSHIP STUDIO</div>
-              <div style={{ fontSize: 20, fontWeight: 500, marginBottom: 12, letterSpacing: 1 }}>RAMROXA SHOWROOM</div>
+              <div style={{ fontSize: 20, fontWeight: 500, marginBottom: 12, letterSpacing: 1 }}>HIPSHADE SHOWROOM</div>
               <div style={{ fontSize: 13, color: '#bbb', lineHeight: 1.6, marginBottom: 16 }}>
                 Thamel Marg, Ward 29<br />
                 Kathmandu 44600, Nepal<br />
@@ -6400,7 +5480,7 @@ export default class StoreApp extends React.Component {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ color: '#666' }}>Inquiry Email:</span>
-                  <a href="mailto:hello@ramroxa.com.np" style={{ fontWeight: 600, color: '#000', textDecoration: 'none' }}>hello@ramroxa.com.np</a>
+                  <a href="mailto:hello@hipshade.com" style={{ fontWeight: 600, color: '#000', textDecoration: 'none' }}>hello@hipshade.com</a>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ color: '#666' }}>Tax / PAN:</span>
@@ -7099,7 +6179,7 @@ export default class StoreApp extends React.Component {
                                   <img src={itemImg} alt={it.name || 'Item'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                 </div>
                                 <div style={{ flex: 1, minWidth: 200 }}>
-                                  <h4 style={{ margin: 0, fontSize: 14.5, fontWeight: 600, color: '#111' }}>{it.name || 'Ramroxa Garment'}</h4>
+                                  <h4 style={{ margin: 0, fontSize: 14.5, fontWeight: 600, color: '#111' }}>{it.name || 'Hipshade Garment'}</h4>
                                   <div style={{ fontSize: 12.5, color: '#666', marginTop: 4 }}>
                                     {variantDetails ? `${variantDetails} • ` : ''}Qty: {qty}
                                   </div>
@@ -7488,7 +6568,7 @@ export default class StoreApp extends React.Component {
 
     return (
       <div
-        className="zylo-modal-overlay"
+        className="hipshade-modal-overlay"
         style={{
           position: 'fixed',
           inset: 0,
@@ -7550,7 +6630,7 @@ export default class StoreApp extends React.Component {
           <div style={{ padding: '16px 24px', display: 'flex', gap: 14, alignItems: 'center', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
             <div style={{ width: 64, height: 64, borderRadius: 10, background: img(imgSrc), backgroundColor: '#eee', flexShrink: 0, border: '1px solid #e5e5e5' }} />
             <div style={{ minWidth: 0, flex: 1 }}>
-              <span style={{ fontSize: 10.5, fontWeight: 700, color: '#888', textTransform: 'uppercase' }}>{p.brand || 'Ramroxa'}</span>
+              <span style={{ fontSize: 10.5, fontWeight: 700, color: '#888', textTransform: 'uppercase' }}>{p.brand || 'Hipshade'}</span>
               <h4 style={{ margin: '2px 0 4px', fontSize: 14, fontWeight: 600, color: '#111', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</h4>
               <span style={{ fontSize: 14, fontWeight: 700, color: '#000' }}>{rs(priceNpr)}</span>
             </div>
@@ -7717,7 +6797,7 @@ export default class StoreApp extends React.Component {
         {this.header()}
         <main style={{ flex: 1, width: '100%', overflowX: 'hidden' }}>
           {view === 'shop' && (
-            <RamroxaHomepage
+            <HipshadeHomepage
               catalog={this.getCatalog()}
               onOpenProduct={this.openProduct}
               onNav={this.goToView}
@@ -7741,11 +6821,11 @@ export default class StoreApp extends React.Component {
         <button
           type="button"
           onClick={this.scrollToTop}
-          className={`rmx-go-to-top ${this.state.showGoToTop ? 'visible' : 'hidden'}`}
+          className={`hps-go-to-top ${this.state.showGoToTop ? 'visible' : 'hidden'}`}
           aria-label="Back to top"
           title="Back to top"
         >
-          <svg className="rmx-go-to-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg className="hps-go-to-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="18 15 12 9 6 15" />
           </svg>
           <span>Top</span>
@@ -7758,7 +6838,7 @@ export default class StoreApp extends React.Component {
         {this.renderReviewModal()}
 
         {/* Tax Invoice / Receipt Modal for Completed Orders */}
-        <RamroxaReceiptModal
+        <HipshadeReceiptModal
           order={this.state.invoiceModalOrder}
           isOpen={!!this.state.invoiceModalOrder}
           onClose={() => this.setState({ invoiceModalOrder: null })}

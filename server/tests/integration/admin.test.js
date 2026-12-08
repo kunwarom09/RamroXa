@@ -22,11 +22,11 @@ describe('Phase 5 - Admin CRUD & Management API', () => {
     await Warehouse.insertMany(defaultWarehouses);
 
     // 1. Create Admin User
-    await createAdminUser('admin@zylo.com.np', 'AdminPass123!', 'Super Admin');
+    await createAdminUser('admin@hipshade.com', 'AdminPass123!', 'Super Admin');
 
     const adminLoginRes = await request(app)
       .post('/api/auth/admin/login')
-      .send({ email: 'admin@zylo.com.np', password: 'AdminPass123!' });
+      .send({ email: 'admin@hipshade.com', password: 'AdminPass123!' });
 
     adminToken = adminLoginRes.body.data.accessToken;
 
@@ -124,7 +124,7 @@ describe('Phase 5 - Admin CRUD & Management API', () => {
         name: 'Technical Parka',
         slug: 'technical-parka',
         categoryId: 'outerwear',
-        brand: 'Zylo Lab',
+        brand: 'Hipshade Lab',
         basePrice: 650000, // Rs 6,500
         mrp: 750000,
         status: 'published',
@@ -134,14 +134,14 @@ describe('Phase 5 - Admin CRUD & Management API', () => {
         variants: [
           {
             id: 'v_parka_charcoal_m',
-            sku: 'ZYL-OUT-PARK-CHAR-M',
+            sku: 'HPS-OUT-PARK-CHAR-M',
             options: { Colour: 'Charcoal', Size: 'M' },
             price: 650000,
             stock: 15
           },
           {
             id: 'v_parka_olive_l',
-            sku: 'ZYL-OUT-PARK-OLIV-L',
+            sku: 'HPS-OUT-PARK-OLIV-L',
             options: { Colour: 'Olive', Size: 'L' },
             price: 650000,
             stock: 20
@@ -214,23 +214,23 @@ describe('Phase 5 - Admin CRUD & Management API', () => {
         name: 'Heritage Trench Coat',
         slug: 'heritage-trench-coat',
         categoryId: 'outerwear',
-        brand: 'Zylo Heritage',
+        brand: 'Hipshade Heritage',
         basePrice: 850000, // Rs 8,500
         variants: [
           {
             name: 'Beige Heritage',
-            sku: 'ZYL-OUT-TRN-BEI',
+            sku: 'HPS-OUT-TRN-BEI',
             amount: 850000,
             stock: 12,
             subVariants: [
               {
                 name: 'Beige / Small',
-                sku: 'ZYL-OUT-TRN-BEI-S',
+                sku: 'HPS-OUT-TRN-BEI-S',
                 hidden: false
               },
               {
                 name: 'Beige / Extra Small (Prototype)',
-                sku: 'ZYL-OUT-TRN-BEI-XS',
+                sku: 'HPS-OUT-TRN-BEI-XS',
                 amount: 900000,
                 hidden: true // Hidden from storefront!
               }
@@ -251,8 +251,8 @@ describe('Phase 5 - Admin CRUD & Management API', () => {
       expect(prod.variants[0].name).toBe('Beige Heritage');
       expect(prod.variants[0].subVariants.length).toBe(2);
 
-      const visibleSub = prod.variants[0].subVariants.find((s) => s.sku === 'ZYL-OUT-TRN-BEI-S');
-      const hiddenSub = prod.variants[0].subVariants.find((s) => s.sku === 'ZYL-OUT-TRN-BEI-XS');
+      const visibleSub = prod.variants[0].subVariants.find((s) => s.sku === 'HPS-OUT-TRN-BEI-S');
+      const hiddenSub = prod.variants[0].subVariants.find((s) => s.sku === 'HPS-OUT-TRN-BEI-XS');
       expect(visibleSub.price).toBe(850000);
       expect(visibleSub.hidden).toBe(false);
       expect(hiddenSub.price).toBe(900000);
@@ -262,9 +262,9 @@ describe('Phase 5 - Admin CRUD & Management API', () => {
       const storefrontRes = await request(app).get('/api/products/heritage-trench-coat');
       expect(storefrontRes.status).toBe(200);
       const publicVariants = storefrontRes.body.data.variants;
-      const foundHiddenInStore = publicVariants.some((v) => v.sku === 'ZYL-OUT-TRN-BEI-XS');
+      const foundHiddenInStore = publicVariants.some((v) => v.sku === 'HPS-OUT-TRN-BEI-XS');
       expect(foundHiddenInStore).toBe(false);
-      const foundVisibleInStore = publicVariants.some((v) => v.sku === 'ZYL-OUT-TRN-BEI-S');
+      const foundVisibleInStore = publicVariants.some((v) => v.sku === 'HPS-OUT-TRN-BEI-S');
       expect(foundVisibleInStore).toBe(true);
     });
   });
@@ -307,13 +307,13 @@ describe('Phase 5 - Admin CRUD & Management API', () => {
 
     beforeAll(async () => {
       orderToManage = await Order.create({
-        orderNo: 'ZY-ADMIN-9001',
+        orderNo: 'HS-ADMIN-9001',
         items: [
           {
             productId: 'p_test',
             variantId: 'v_parka_charcoal_m',
             name: 'Technical Parka',
-            sku: 'ZYL-OUT-PARK-CHAR-M',
+            sku: 'HPS-OUT-PARK-CHAR-M',
             qty: 1,
             unitPrice: 620000,
             lineTotal: 620000
@@ -330,12 +330,12 @@ describe('Phase 5 - Admin CRUD & Management API', () => {
 
     it('GET /api/admin/orders should list orders with filters', async () => {
       const res = await request(app)
-        .get('/api/admin/orders?q=ZY-ADMIN-9001')
+        .get('/api/admin/orders?q=HS-ADMIN-9001')
         .set('Authorization', `Bearer ${adminToken}`);
 
       expect(res.status).toBe(200);
       expect(res.body.data.orders.length).toBe(1);
-      expect(res.body.data.orders[0].orderNo).toBe('ZY-ADMIN-9001');
+      expect(res.body.data.orders[0].orderNo).toBe('HS-ADMIN-9001');
     });
 
     it('PATCH /api/admin/orders/:id/status should update valid state transitions', async () => {

@@ -1,5 +1,5 @@
-Contact: mailto:security@ramroxa.com
+Contact: mailto:security@hipshade.com
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: en
-Canonical: https://ramroxa.com/.well-known/security.txt
-Policy: https://ramroxa.com/security
+Canonical: https://hipshade.com/.well-known/security.txt
+Policy: https://hipshade.com/security

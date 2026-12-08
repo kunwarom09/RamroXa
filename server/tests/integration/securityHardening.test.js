@@ -30,7 +30,7 @@ describe('Security Hardening & Vulnerability Remediation Suite', () => {
     testVariant = await Variant.create({
       id: 'v_sec_test',
       productId: 'm1',
-      sku: 'ZYL-SEC-001-BLAC-M',
+      sku: 'HPS-SEC-001-BLAC-M',
       options: { Colour: 'Black', Size: 'M' },
       price: 180000,
       published: true
@@ -230,14 +230,14 @@ describe('Security Hardening & Vulnerability Remediation Suite', () => {
     it('should reject forged eSewa webhook signatures in constant time', () => {
       const validSig = generateEsewaSignature({
         total_amount: '1800.00',
-        transaction_uuid: 'ZY-TEST-001',
+        transaction_uuid: 'HS-TEST-001',
         product_code: 'EPAYTEST'
       });
 
       const validPayload = Buffer.from(
         JSON.stringify({
           total_amount: '1800.00',
-          transaction_uuid: 'ZY-TEST-001',
+          transaction_uuid: 'HS-TEST-001',
           product_code: 'EPAYTEST',
           signature: validSig,
           signed_field_names: 'total_amount,transaction_uuid,product_code'
@@ -250,7 +250,7 @@ describe('Security Hardening & Vulnerability Remediation Suite', () => {
       const forgedPayload = Buffer.from(
         JSON.stringify({
           total_amount: '1800.00',
-          transaction_uuid: 'ZY-TEST-001',
+          transaction_uuid: 'HS-TEST-001',
           product_code: 'EPAYTEST',
           signature: 'forged_fake_signature_abc123',
           signed_field_names: 'total_amount,transaction_uuid,product_code'

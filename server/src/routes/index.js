@@ -19,7 +19,7 @@ export const apiRouter = express.Router();
 // Root API status
 apiRouter.get('/', (req, res) => {
   res.json({
-    name: 'Zylo E-Commerce API',
+    name: 'Hipshade E-Commerce API',
     version: '1.0.0',
     status: 'active',
     documentation: '/api/docs'

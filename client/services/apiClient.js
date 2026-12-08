@@ -1,5 +1,5 @@
 /**
- * Zylo Frontend API Client
+ * Hipshade Frontend API Client
  * Handles requests to /api with standardized error normalization,
  * automatic Bearer token passing, CSRF token handling, and credential cookies.
  */
@@ -19,11 +19,11 @@ export class ApiClientError extends Error {
 function getStoredToken() {
   if (typeof window === 'undefined') return null;
   try {
-    const local = localStorage.getItem('zylo_access_token') || localStorage.getItem('zylo_admin_token');
+    const local = localStorage.getItem('hipshade_access_token') || localStorage.getItem('hipshade_admin_token');
     if (local) return local;
 
     if (document.cookie) {
-      const match = document.cookie.match(/(?:^|;\s*)zylo_access_token=([^;]+)/);
+      const match = document.cookie.match(/(?:^|;\s*)hipshade_access_token=([^;]+)/);
       if (match) return decodeURIComponent(match[1]);
     }
   } catch (e) {
@@ -35,11 +35,11 @@ function getStoredToken() {
 function getStoredRefreshToken() {
   if (typeof window === 'undefined') return null;
   try {
-    const local = localStorage.getItem('zylo_refresh_token');
+    const local = localStorage.getItem('hipshade_refresh_token');
     if (local) return local;
 
     if (document.cookie) {
-      const match = document.cookie.match(/(?:^|;\s*)zylo_refresh_token=([^;]+)/);
+      const match = document.cookie.match(/(?:^|;\s*)hipshade_refresh_token=([^;]+)/);
       if (match) return decodeURIComponent(match[1]);
     }
   } catch (e) {}
@@ -49,13 +49,13 @@ function getStoredRefreshToken() {
 export function clearStoredAuth() {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.removeItem('zylo_access_token');
-    localStorage.removeItem('zylo_admin_token');
-    localStorage.removeItem('zylo_refresh_token');
-    localStorage.removeItem('zylo_user');
-    localStorage.removeItem('zylo_csrf_token');
-    document.cookie = 'zylo_access_token=; path=/; max-age=0;';
-    document.cookie = 'zylo_refresh_token=; path=/; max-age=0;';
+    localStorage.removeItem('hipshade_access_token');
+    localStorage.removeItem('hipshade_admin_token');
+    localStorage.removeItem('hipshade_refresh_token');
+    localStorage.removeItem('hipshade_user');
+    localStorage.removeItem('hipshade_csrf_token');
+    document.cookie = 'hipshade_access_token=; path=/; max-age=0;';
+    document.cookie = 'hipshade_refresh_token=; path=/; max-age=0;';
     document.cookie = 'XSRF-TOKEN=; path=/; max-age=0;';
   } catch (e) {}
 }
@@ -63,7 +63,7 @@ export function clearStoredAuth() {
 function getStoredCsrfToken() {
   if (typeof window === 'undefined') return null;
   try {
-    const local = localStorage.getItem('zylo_csrf_token');
+    const local = localStorage.getItem('hipshade_csrf_token');
     if (local) return local;
 
     if (document.cookie) {
@@ -81,26 +81,26 @@ function persistTokens(data) {
   try {
     const token = data?.data?.accessToken || data?.accessToken;
     if (token) {
-      localStorage.setItem('zylo_access_token', token);
-      localStorage.setItem('zylo_admin_token', token);
-      document.cookie = `zylo_access_token=${token}; path=/; max-age=86400; SameSite=Lax;`;
+      localStorage.setItem('hipshade_access_token', token);
+      localStorage.setItem('hipshade_admin_token', token);
+      document.cookie = `hipshade_access_token=${token}; path=/; max-age=86400; SameSite=Lax;`;
     }
 
     const refreshToken = data?.data?.refreshToken || data?.refreshToken;
     if (refreshToken) {
-      localStorage.setItem('zylo_refresh_token', refreshToken);
-      document.cookie = `zylo_refresh_token=${refreshToken}; path=/; max-age=604800; SameSite=Lax;`;
+      localStorage.setItem('hipshade_refresh_token', refreshToken);
+      document.cookie = `hipshade_refresh_token=${refreshToken}; path=/; max-age=604800; SameSite=Lax;`;
     }
 
     const csrfToken = data?.data?.csrfToken || data?.csrfToken;
     if (csrfToken) {
-      localStorage.setItem('zylo_csrf_token', csrfToken);
+      localStorage.setItem('hipshade_csrf_token', csrfToken);
       document.cookie = `XSRF-TOKEN=${csrfToken}; path=/; max-age=86400; SameSite=Lax;`;
     }
 
     const user = data?.data?.user || data?.user;
     if (user) {
-      localStorage.setItem('zylo_user', JSON.stringify(user));
+      localStorage.setItem('hipshade_user', JSON.stringify(user));
     }
   } catch (e) {
     // Ignore storage errors

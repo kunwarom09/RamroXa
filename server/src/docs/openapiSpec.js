@@ -1,12 +1,12 @@
 export const openapiSpec = {
   openapi: '3.0.3',
   info: {
-    title: 'Zylo E-Commerce API',
+    title: 'Hipshade E-Commerce API',
     version: '1.0.0',
-    description: 'Production-ready REST API for Zylo E-Commerce Platform supporting high-concurrency inventory, multi-gateway payments (eSewa, Fonepay, Khalti, COD), double-entry accounting, IRD Nepal VAT compliance, customer personalization, and admin backoffice operations.',
+    description: 'Production-ready REST API for Hipshade E-Commerce Platform supporting high-concurrency inventory, multi-gateway payments (eSewa, Fonepay, Khalti, COD), double-entry accounting, IRD Nepal VAT compliance, customer personalization, and admin backoffice operations.',
     contact: {
-      name: 'Zylo Engineering Team',
-      email: 'engineering@zylo.com.np'
+      name: 'Hipshade Engineering Team',
+      email: 'engineering@hipshade.com'
     }
   },
   servers: [
@@ -15,7 +15,7 @@ export const openapiSpec = {
       description: 'Local Development Server'
     },
     {
-      url: 'https://api.zylo.com.np',
+      url: 'https://api.hipshade.com',
       description: 'Production API Gateway'
     }
   ],
@@ -25,7 +25,7 @@ export const openapiSpec = {
         type: 'http',
         scheme: 'bearer',
         bearerFormat: 'JWT',
-        description: 'JWT access token passed in Authorization header or zylo_access_token HttpOnly cookie.'
+        description: 'JWT access token passed in Authorization header or hipshade_access_token HttpOnly cookie.'
       }
     },
     schemas: {
@@ -71,7 +71,7 @@ export const openapiSpec = {
       Order: {
         type: 'object',
         properties: {
-          orderNo: { type: 'string', example: 'ZYL-20260816-0001' },
+          orderNo: { type: 'string', example: 'HPS-20260816-0001' },
           subtotal: { type: 'integer', description: 'In Paisa' },
           discountTotal: { type: 'integer', description: 'In Paisa' },
           shippingTotal: { type: 'integer', description: 'In Paisa' },

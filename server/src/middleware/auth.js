@@ -9,8 +9,8 @@ export const authenticate = asyncHandler(async (req, res, next) => {
   // Prefer explicit Authorization Bearer header first, then cookie
   if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
     token = req.headers.authorization.split(' ')[1];
-  } else if (req.cookies && req.cookies.zylo_access_token) {
-    token = req.cookies.zylo_access_token;
+  } else if (req.cookies && req.cookies.hipshade_access_token) {
+    token = req.cookies.hipshade_access_token;
   }
 
   if (!token) {
@@ -20,8 +20,8 @@ export const authenticate = asyncHandler(async (req, res, next) => {
   let decoded = verifyAccessToken(token);
 
   // Fallback: If header token failed and cookie is present, try cookie
-  if (!decoded && req.cookies && req.cookies.zylo_access_token && token !== req.cookies.zylo_access_token) {
-    token = req.cookies.zylo_access_token;
+  if (!decoded && req.cookies && req.cookies.hipshade_access_token && token !== req.cookies.hipshade_access_token) {
+    token = req.cookies.hipshade_access_token;
     decoded = verifyAccessToken(token);
   }
 
@@ -95,7 +95,7 @@ export const verifyCsrf = (req, res, next) => {
   }
 
   // If no auth cookie is present, allow API requests
-  if (!req.cookies.zylo_access_token) {
+  if (!req.cookies.hipshade_access_token) {
     return next();
   }
 

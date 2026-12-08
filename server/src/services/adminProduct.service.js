@@ -351,7 +351,7 @@ export async function createAdminProduct(data, user) {
     slug,
     sku,
     categoryId,
-    brand = 'Zylo',
+    brand = 'Hipshade',
     gender = 'Unisex',
     season = 'SS26',
     tags = [],
@@ -390,7 +390,7 @@ export async function createAdminProduct(data, user) {
     finalSlug = `${baseSlug}-${counter}`;
   }
   const id = 'p_' + crypto.randomBytes(6).toString('hex');
-  let baseSku = sku || `ZYL-${categoryPrefix(categoryId)}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+  let baseSku = sku || `HPS-${categoryPrefix(categoryId)}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
   let finalSku = baseSku;
   let skuCounter = 1;
   while (await Product.findOne({ sku: finalSku, deletedAt: null })) {

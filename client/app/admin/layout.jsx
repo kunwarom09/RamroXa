@@ -2,8 +2,8 @@ import React from 'react';
 import AdminClientLayout from './AdminClientLayout';
 
 export const metadata = {
-  title: 'Admin Console | RamroXa ERP & Catalog Manager',
-  description: 'RamroXa administrative control, catalog, orders, and ERP dashboard.',
+  title: 'Admin Console | Hipshade ERP & Catalog Manager',
+  description: 'Hipshade administrative control, catalog, orders, and ERP dashboard.',
   robots: {
     index: false,
     follow: false,
