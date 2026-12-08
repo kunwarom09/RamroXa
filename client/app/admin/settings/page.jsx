@@ -11,7 +11,7 @@ const TEAM_KEY = 'hps_admin_team';
 const DEFAULT_SETTINGS = {
   company: 'Hipshade Pvt. Ltd.',
   email: 'hello@hipshade.com',
-  phone: '+977 1-4123456',
+  phone: '+977 9848931009',
   address: 'Thamel, Kathmandu, Nepal',
   pan: '601234567',
   vatRate: 13,
@@ -486,7 +486,7 @@ export default function AdminSettingsPage() {
                 <div style={{ color: 'var(--muted-foreground)', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                   <div><strong>Legal Entity:</strong> {settings.company || 'Hipshade Pvt. Ltd.'}</div>
                   <div><strong>Address:</strong> {settings.address || 'Thamel, Kathmandu, Nepal'}</div>
-                  <div><strong>Contact:</strong> {settings.phone || '+977 1-4123456'} &bull; {settings.email || 'hello@hipshade.com'}</div>
+                  <div><strong>Contact:</strong> {settings.phone || '+977 9848931009'} &bull; {settings.email || 'hello@hipshade.com'}</div>
                   <div><strong>Currency &amp; Time:</strong> {settings.currency || 'NPR'} ({settings.timezone || 'Asia/Kathmandu'})</div>
                 </div>
               </div>

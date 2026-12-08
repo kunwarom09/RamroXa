@@ -2312,12 +2312,11 @@ export default class StoreApp extends React.Component {
             </div>
             <div>
               <div style={{ fontSize: 12, letterSpacing: 2, marginBottom: 16, color: '#aaa' }}>PAYMENTS</div>
-              <p style={{ color: '#888', fontSize: 13, lineHeight: 1.6 }}>Cash on delivery across Nepal. eSewa and Fonepay accepted.</p>
+              <p style={{ color: '#888', fontSize: 13, lineHeight: 1.6 }}>Cash on delivery across Nepal.</p>
             </div>
           </div>
           <div style={{ borderTop: '1px solid #222', paddingTop: 24, display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#666', flexWrap: 'wrap', gap: 12 }}>
             <span>&copy; {new Date().getFullYear()} Hipshade Pvt. Ltd. All rights reserved.</span>
-            <span>Thamel, Kathmandu &middot; PAN: 601234567</span>
           </div>
           <div style={{ width: '100%', overflow: 'hidden', textAlign: 'center', marginTop: 36, opacity: 0.18, pointerEvents: 'none', userSelect: 'none', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
             <img src="/assets/hipshade-logo-white.png" alt="Hipshade" style={{ maxHeight: 72, maxWidth: '85%', objectFit: 'contain', width: 'auto' }} />
@@ -5472,19 +5471,15 @@ export default class StoreApp extends React.Component {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 13 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ color: '#666' }}>Phone / Hotline:</span>
-                  <a href="tel:+97714123456" style={{ fontWeight: 600, color: '#000', textDecoration: 'none' }}>+977 1-4123456</a>
+                  <a href="tel:+9779848931009" style={{ fontWeight: 600, color: '#000', textDecoration: 'none' }}>+977 9848931009</a>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ color: '#666' }}>WhatsApp Support:</span>
-                  <a href="https://wa.me/9779801234567" target="_blank" rel="noreferrer" style={{ fontWeight: 600, color: '#000', textDecoration: 'none' }}>+977 9801234567</a>
+                  <a href="https://wa.me/9779848931009" target="_blank" rel="noreferrer" style={{ fontWeight: 600, color: '#000', textDecoration: 'none' }}>+977 9848931009</a>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ color: '#666' }}>Inquiry Email:</span>
                   <a href="mailto:hello@hipshade.com" style={{ fontWeight: 600, color: '#000', textDecoration: 'none' }}>hello@hipshade.com</a>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#666' }}>Tax / PAN:</span>
-                  <span style={{ fontWeight: 600, color: '#000' }}>601234567</span>
                 </div>
               </div>
             </div>

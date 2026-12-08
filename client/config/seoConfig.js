@@ -15,7 +15,7 @@ export const BUSINESS_INFO = {
   url: SITE_URL,
   logo: `${SITE_URL}/hipshade-logo.png`,
   email: 'support@hipshade.com', // TODO: Update with real business email
-  phone: '+977-9841234567', // TODO: Update with real business phone
+  phone: '+977-9848931009',
   address: {
     streetAddress: 'New Road',
     addressLocality: 'Kathmandu',

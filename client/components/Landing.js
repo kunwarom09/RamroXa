@@ -2396,7 +2396,7 @@ function Container(_p = {}) {
       flexShrink: 0,
       alignSelf: "stretch"
     }
-  }, "+977 1-4123456"))))), /*#__PURE__*/React.createElement("div", {
+  }, "+977 9848931009"))))), /*#__PURE__*/React.createElement("div", {
     style: {
       position: "relative",
       display: "flex",
