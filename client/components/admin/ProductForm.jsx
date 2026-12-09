@@ -94,15 +94,17 @@ export default function ProductForm({ productId = null }) {
     router.push(query ? `/admin/products?${query}` : '/admin/products');
   };
 
-  const handleSaveEditedVariantImage = (editedUrl) => {
+  const handleSaveEditedVariantImage = (editedResult) => {
     if (!editingVariantTarget) return;
+    const resolvedUrl = typeof editedResult === 'string' ? editedResult : editedResult?.url;
+    if (!resolvedUrl) return;
     const { vgIdx, valIdx, subIdx, standaloneColIdx } = editingVariantTarget;
     if (standaloneColIdx !== null && standaloneColIdx !== undefined) {
-      handleUpdateStandaloneColour(standaloneColIdx, { image: editedUrl });
+      handleUpdateStandaloneColour(standaloneColIdx, { image: resolvedUrl });
     } else if (subIdx !== null && subIdx !== undefined) {
-      handleUpdateSubset(vgIdx, valIdx, subIdx, { image: editedUrl });
+      handleUpdateSubset(vgIdx, valIdx, subIdx, { image: resolvedUrl });
     } else {
-      handleUpdateValue(vgIdx, valIdx, { image: editedUrl });
+      handleUpdateValue(vgIdx, valIdx, { image: resolvedUrl });
     }
     setEditingVariantTarget(null);
     showToast('Variant image updated');
@@ -389,14 +391,18 @@ export default function ProductForm({ productId = null }) {
     });
   };
 
-  const handleSaveEditedImage = (editedUrl) => {
+  const handleSaveEditedImage = (editedResult) => {
     if (editingImageIdx === null) return;
+    const resolvedUrl = typeof editedResult === 'string' ? editedResult : editedResult?.url;
+    if (!resolvedUrl) return;
     setFormData((prev) => {
       const updated = [...(prev.images || [])];
       if (updated[editingImageIdx]) {
         updated[editingImageIdx] = {
           ...updated[editingImageIdx],
-          url: editedUrl
+          url: resolvedUrl,
+          ...(typeof editedResult === 'object' && editedResult?.sizeKB !== undefined ? { sizeKB: editedResult.sizeKB } : {}),
+          format: 'webp'
         };
       }
       return { ...prev, images: updated };

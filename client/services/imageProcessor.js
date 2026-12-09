@@ -185,10 +185,10 @@ export function removeBackgroundOnCanvas(ctx, width, height, tolerance = 30) {
 }
 
 /**
- * Applies full transform: rotation, flips, background removal to an image source
+ * Applies full transform: rotation, flips, background removal, and optional normalized crop ({ x, y, w, h } in 0..1)
  */
 export async function transformImage(imageSrc, options = {}) {
-  const { rotation = 0, flipH = false, flipV = false, removeBg = false, tolerance = 35 } = options;
+  const { rotation = 0, flipH = false, flipV = false, removeBg = false, tolerance = 35, crop = null } = options;
   const img = await loadImage(imageSrc);
 
   const angle = ((rotation % 360) + 360) % 360;
@@ -217,13 +217,45 @@ export async function transformImage(imageSrc, options = {}) {
     removeBackgroundOnCanvas(ctx, width, height, tolerance);
   }
 
-  const webpData = canvas.toDataURL('image/webp', 0.9);
-  const sizeKB = Math.round((webpData.length * 3) / 4 / 1024);
+  let outputCanvas = canvas;
+  let outWidth = width;
+  let outHeight = height;
+
+  if (crop && typeof crop.w === 'number' && typeof crop.h === 'number' && crop.w > 0.01 && crop.h > 0.01) {
+    const cx = Math.max(0, Math.min(1, crop.x || 0));
+    const cy = Math.max(0, Math.min(1, crop.y || 0));
+    const cw = Math.max(0.01, Math.min(1 - cx, crop.w));
+    const ch = Math.max(0.01, Math.min(1 - cy, crop.h));
+
+    const sx = Math.round(cx * width);
+    const sy = Math.round(cy * height);
+    const sw = Math.max(1, Math.round(cw * width));
+    const sh = Math.max(1, Math.round(ch * height));
+
+    const croppedCanvas = document.createElement('canvas');
+    croppedCanvas.width = sw;
+    croppedCanvas.height = sh;
+    const cCtx = croppedCanvas.getContext('2d');
+    cCtx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+    outputCanvas = croppedCanvas;
+    outWidth = sw;
+    outHeight = sh;
+  }
+
+  let quality = 0.9;
+  let webpData = outputCanvas.toDataURL('image/webp', quality);
+  let sizeKB = Math.round((webpData.length * 3) / 4 / 1024);
+  while (sizeKB > 200 && quality > 0.35) {
+    quality -= 0.1;
+    webpData = outputCanvas.toDataURL('image/webp', quality);
+    sizeKB = Math.round((webpData.length * 3) / 4 / 1024);
+  }
 
   return {
     url: webpData,
-    width,
-    height,
+    width: outWidth,
+    height: outHeight,
     sizeKB
   };
 }
