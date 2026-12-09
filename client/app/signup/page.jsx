@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api } from '../../services/apiClient';
 import EyeIcon from '../../components/EyeIcon';
+import UiIcon from '../../components/UiIcon';
 
 function SignupContent() {
   const router = useRouter();
@@ -200,7 +201,7 @@ function SignupContent() {
               margin: '0 auto 20px',
               boxShadow: '0 4px 16px rgba(0,0,0,0.15)'
             }}>
-              ✉️
+              <UiIcon name="mail" size={28} />
             </div>
             <h2 style={{ fontSize: 24, fontWeight: 700, margin: '0 0 10px', color: '#111' }}>
               Verify Your Email

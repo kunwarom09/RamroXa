@@ -3,18 +3,18 @@ import path from 'path';
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://hipshade.com').replace(/\/$/, '');
 export const SITE_NAME = 'Hipshade';
-export const DEFAULT_TITLE = 'Hipshade — Outdoor Gear, Hiking Shoes & Backpacks Nepal';
+export const DEFAULT_TITLE = 'Hipshade — Sunglasses, Caps & Everyday Eyewear Nepal';
 export const DEFAULT_DESCRIPTION =
-  'Shop authentic outdoor hiking shoes, waterproof travelling backpacks, trekking footwear and everyday essentials in Nepal. Quality craftsmanship, durable gear, fast delivery in Kathmandu and nationwide.';
+  'Shop polarized sunglasses, caps, eyewear and everyday style essentials in Nepal. Quality craftsmanship, UV400 protection, and fast delivery in Kathmandu and nationwide.';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/hipshade-logo.png`;
 export const LOCALE = 'en_NP';
 
 export const BUSINESS_INFO = {
   name: 'Hipshade',
-  legalName: 'Hipshade Outdoor & Apparel Pvt. Ltd.',
+  legalName: 'Hipshade Pvt. Ltd.',
   url: SITE_URL,
   logo: `${SITE_URL}/hipshade-logo.png`,
-  email: 'support@hipshade.com', // TODO: Update with real business email
+  email: 'hipshade.team@gmail.com',
   phone: '+977-9848931009',
   address: {
     streetAddress: 'New Road',
@@ -61,11 +61,11 @@ export function constructMetadata({
   noIndex = false,
   type = 'website',
   keywords = [
-    'hiking shoes Nepal',
-    'outdoor backpack Nepal',
-    'trekking gear Kathmandu',
-    'Humtto shoes Nepal',
-    'waterproof bag Kathmandu',
+    'sunglasses Nepal',
+    'polarized sunglasses Kathmandu',
+    'caps Nepal',
+    'eyewear Nepal',
+    'UV400 sunglasses',
     'Hipshade'
   ]
 } = {}) {

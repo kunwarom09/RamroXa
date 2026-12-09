@@ -3,6 +3,7 @@ import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { api } from '../../services/apiClient';
+import UiIcon from '../../components/UiIcon';
 
 function ForgotPasswordContent() {
   const searchParams = useSearchParams();
@@ -138,7 +139,7 @@ function ForgotPasswordContent() {
               margin: '0 auto 16px',
               boxShadow: '0 4px 14px rgba(0,0,0,0.15)'
             }}>
-              ✉
+              <UiIcon name="mail" size={24} />
             </div>
             <h2 style={{ fontSize: 20, fontWeight: 600, margin: '0 0 8px' }}>Check Your Email</h2>
             <p style={{ color: '#555', fontSize: 13.5, lineHeight: 1.5, margin: '0 0 20px' }}>

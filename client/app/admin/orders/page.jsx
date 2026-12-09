@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { money } from '../../../services/formatters';
 import { api } from '../../../services/apiClient';
 import Icon from '../../../components/admin/Icons';
+import UiIcon from '../../../components/UiIcon';
 import HipshadeReceiptModal from '../../../components/admin/HipshadeReceiptModal';
 import { printThermalReceipt, downloadReceiptPdf } from '../../../services/hipshadeReceiptService';
 
@@ -143,7 +144,7 @@ export default function AdminOrdersPage() {
           gap: 10,
           animation: 'fadeIn 0.2s ease-out'
         }}>
-          <span>{toast.isError ? '⚠️' : '✓'}</span>
+          <UiIcon name={toast.isError ? 'alert' : 'check'} size={15} />
           <span>{toast.msg}</span>
         </div>
       )}
@@ -220,7 +221,7 @@ export default function AdminOrdersPage() {
                     <div style={{ fontWeight: 500, color: 'inherit', whiteSpace: 'nowrap' }}>{o.date}</div>
                     {o.time && (
                       <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}>
-                        <span style={{ fontSize: '10px' }}>🕒</span>
+                        <UiIcon name="clock" size={11} />
                         <span>{o.time}</span>
                       </div>
                     )}

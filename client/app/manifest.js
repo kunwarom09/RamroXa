@@ -2,7 +2,7 @@ import { SITE_NAME, DEFAULT_DESCRIPTION } from '../config/seoConfig.js';
 
 export default function manifest() {
   return {
-    name: `${SITE_NAME} — Outdoor Gear & Footwear Nepal`,
+    name: `${SITE_NAME} — Sunglasses & Caps Nepal`,
     short_name: SITE_NAME,
     description: DEFAULT_DESCRIPTION,
     start_url: '/',

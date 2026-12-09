@@ -9,19 +9,24 @@ import { loadHomepageConfig } from '../services/homepageCms';
 import HipshadeReceiptModal from './admin/HipshadeReceiptModal';
 import { downloadReceiptPdf } from '../services/hipshadeReceiptService';
 import { BAG_CAPACITY_CONFIG, BAG_SIZE_KEYS, formatBagCapacity } from '../config/bagCapacityConfig';
+import UiIcon from './UiIcon';
 
 const DEFAULT_CATALOG = [];
 
 const slugForProduct = (p, i) => (p?.slug || (p?.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || String(i));
 
-function matchesCategory(p, filterCat) {
+function matchesCategory(p, filterCat, catObj = null) {
   if (!filterCat || filterCat === 'all') return true;
   const pCatId = String(p.categoryId || '').toLowerCase();
   const pCat = String(p.category || '').toLowerCase();
   const fCat = String(filterCat).toLowerCase();
+  const catSlug = String(catObj?.slug || '').toLowerCase();
+  const catName = String(catObj?.name || '').toLowerCase();
 
-  // Direct ID or name/slug match
+  // Direct ID, slug, or name match
   if (pCatId === fCat || pCat === fCat) return true;
+  if (catSlug && (pCatId === catSlug || pCat === catSlug)) return true;
+  if (catName && (pCatId === catName || pCat === catName)) return true;
   if ((fCat === 'c_footwear' || fCat === 'footwear' || fCat === 'shoes') &&
       (pCatId === 'c_footwear' || pCatId.includes('foot') || pCatId.includes('shoe') || pCat.includes('foot') || pCat.includes('shoe'))) {
     return true;
@@ -49,6 +54,54 @@ function matchesCategory(p, filterCat) {
   }
 
   return false;
+}
+
+const DEFAULT_STORE_CATEGORIES = [
+  { id: 'c_tops', name: 'Tops & Tees', slug: 'tops', sub: 'T-shirts, hoodies, knit shirts, sweaters' },
+  { id: 'c_bottoms', name: 'Bottoms & Denim', slug: 'bottoms', sub: 'Trousers, cargos, selvedge denim, shorts' },
+  { id: 'c_out', name: 'Outerwear & Jackets', slug: 'outerwear', sub: 'Windbreakers, trench coats, bombers' },
+  { id: 'c_footwear', name: 'Footwear', slug: 'footwear', sub: 'Sneakers, runners, loafers & boots' },
+  { id: 'c_bags', name: 'Bags & Slings', slug: 'bags', sub: 'Tactical crossbody, heavy canvas totes' },
+  { id: 'c_acc', name: 'Accessories & Headwear', slug: 'accessories', sub: 'Caps, hats, sunglasses & everyday essentials' }
+];
+
+const IGNORED_CONTAINER_IDS = new Set(['c_men', 'c_women', 'c_kids', 'c_unisex', 'c_app']);
+
+function getStoreCategories(apiCategories = [], catalog = []) {
+  if (!Array.isArray(apiCategories) || apiCategories.length === 0) {
+    return DEFAULT_STORE_CATEGORIES;
+  }
+
+  const activeCats = apiCategories.filter(
+    (cat) => cat && cat.id && (!cat.status || cat.status === 'active') && cat.visible !== false
+  );
+
+  // Follow the exact Admin tree depth-first + sortOrder structure
+  const childrenOf = (pid) =>
+    activeCats
+      .filter((c) => (c.parentId || null) === (pid || null))
+      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || (a.name || '').localeCompare(b.name || ''));
+
+  const ordered = [];
+  const walk = (pid) => {
+    childrenOf(pid).forEach((cat) => {
+      const directCount = catalog.filter((p) => String(p.categoryId || '') === String(cat.id)).length;
+      if (!(IGNORED_CONTAINER_IDS.has(cat.id) && directCount === 0)) {
+        const fallback = DEFAULT_STORE_CATEGORIES.find((d) => d.id === cat.id);
+        ordered.push({
+          id: cat.id,
+          name: cat.name || cat.slug || cat.id,
+          slug: cat.slug || fallback?.slug || '',
+          sub: cat.description || fallback?.sub || `Explore ${cat.name || 'collection'}`,
+          sortOrder: typeof cat.sortOrder === 'number' ? cat.sortOrder : 0
+        });
+      }
+      walk(cat.id);
+    });
+  };
+  walk(null);
+
+  return ordered;
 }
 
 function getDeterministicRating(p) {
@@ -218,12 +271,15 @@ function getProductCardVariants(p, selectedSize = null) {
   // Extract from variants / allVariants
   const allVars = Array.isArray(p.allVariants) && p.allVariants.length ? p.allVariants : (Array.isArray(p.variants) ? p.variants : []);
   allVars.forEach(v => {
-    const optSize = v.options?.Size || v.options?.size;
+    const optSize = v.options?.Size || v.options?.size || v.options?.['UK Size'];
     if (optSize) {
       sizeSet.add(clean(optSize));
     } else if (v.name && !v.parentVariantId) {
-      const cleanName = v.name.replace(/^(Size|Variant)\s*:\s*/i, '').trim();
-      if (cleanName && !cleanName.includes('/')) sizeSet.add(cleanName);
+      const hasOnlyColour = !!(v.options?.Colour || v.options?.colour || v.options?.Color || v.options?.color) || /^(Colour|Color)\s*:/i.test(v.name);
+      if (!hasOnlyColour) {
+        const cleanName = v.name.replace(/^(Size|Variant)\s*:\s*/i, '').trim();
+        if (cleanName && !cleanName.includes('/') && cleanName.toLowerCase() !== 'default') sizeSet.add(cleanName);
+      }
     }
   });
 
@@ -296,7 +352,9 @@ function getProductCardVariants(p, selectedSize = null) {
 
     // Check topVars
     topVars.forEach(tv => {
-      const tSize = cleanKey(tv.options?.Size || tv.options?.size || (tv.name && !tv.name.includes('/') ? tv.name.replace(/^(Size|Variant)\s*:\s*/i, '') : ''));
+      const hasSize = !!(tv.options?.Size || tv.options?.size || tv.options?.['UK Size']);
+      const isColourOnly = !hasSize && (!!(tv.options?.Colour || tv.options?.colour || tv.options?.Color || tv.options?.color) || /^(Colour|Color)\s*:/i.test(tv.name || ''));
+      const tSize = isColourOnly ? '' : cleanKey(tv.options?.Size || tv.options?.size || (tv.name && !tv.name.includes('/') ? tv.name.replace(/^(Size|Variant)\s*:\s*/i, '') : ''));
       const matchesSelectedSize = !normTargetSize || !tSize || tSize === normTargetSize || tSize.includes(normTargetSize) || normTargetSize.includes(tSize);
 
       if (matchesSelectedSize) {
@@ -304,9 +362,11 @@ function getProductCardVariants(p, selectedSize = null) {
         let colName = optCol ? clean(optCol) : '';
         if (!colName && tv.name && tv.name.includes('/')) {
           colName = clean(tv.name.split('/').pop());
+        } else if (!colName && /^(Colour|Color)\s*:/i.test(tv.name || '')) {
+          colName = clean(tv.name.replace(/^(Colour|Color)\s*:\s*/i, ''));
         }
         if (colName && !colourMap.has(colName.toLowerCase())) {
-          const hex = tv.colorHex || COLOR_HEX_MAP[colName.toLowerCase()] || (colName.startsWith('#') ? colName : '#333333');
+          const hex = tv.options?.colorHex || tv.colorHex || COLOR_HEX_MAP[colName.toLowerCase()] || (colName.startsWith('#') ? colName : '#333333');
           const isAvail = tv.status !== 'archived' && tv.status !== 'hidden' && tv.available !== false;
           colourMap.set(colName.toLowerCase(), { name: colName, hex, available: isAvail, image: tv.image || '' });
           if (tSize) hasSizeSpecificColours = true;
@@ -348,8 +408,16 @@ function getVariantStock(p, selectedSize, selectedColor) {
     const topVars = variants.filter(v => !v.parentVariantId);
     const subVars = allVariants.filter(v => !!v.parentVariantId).concat(variants.flatMap(v => Array.isArray(v.subVariants) ? v.subVariants : []));
 
-    const getVarSize = (v) => clean(v.options?.Size || v.options?.size || (v.name && !v.parentVariantId ? v.name.replace(/^(Size|Variant)\s*:\s*/i, '') : ''));
-    const getVarColor = (v) => clean(v.options?.Colour || v.options?.colour || v.options?.Color || v.options?.color || (v.name && v.name.includes('/') ? v.name.split('/').pop() : ''));
+    const getVarSize = (v) => clean(v.options?.Size || v.options?.size || (v.name && !v.parentVariantId && !/^(Colour|Color)\s*:/i.test(v.name) ? v.name.replace(/^(Size|Variant)\s*:\s*/i, '') : ''));
+    const getVarColor = (v) => clean(
+      v.options?.Colour ||
+      v.options?.colour ||
+      v.options?.Color ||
+      v.options?.color ||
+      (v.name && v.name.includes('/')
+        ? v.name.split('/').pop()
+        : (/^(Colour|Color)\s*:/i.test(v.name || '') ? v.name.replace(/^(Colour|Color)\s*:\s*/i, '') : ''))
+    );
     const getVarAvail = (v) => Number(v.availableStock ?? v.stock ?? 0);
 
     // Case 1: Both Size and Colour are selected
@@ -429,6 +497,16 @@ function getVariantStock(p, selectedSize, selectedColor) {
       if (matchedSubs.length > 0) {
         const stock = matchedSubs.reduce((sum, sv) => sum + getVarAvail(sv), 0);
         return { stock: Math.max(0, stock), variant: matchedSubs[0], isOutOfStock: stock <= 0 };
+      }
+
+      const matchedTopCols = topVars.filter(tv => {
+        const tCol = getVarColor(tv);
+        return tCol && (tCol === targetColor || tCol.includes(targetColor) || targetColor.includes(tCol));
+      });
+
+      if (matchedTopCols.length > 0) {
+        const stock = matchedTopCols.reduce((sum, tv) => sum + getVarAvail(tv), 0);
+        return { stock: Math.max(0, stock), variant: matchedTopCols[0], isOutOfStock: stock <= 0 };
       }
     }
 
@@ -533,7 +611,7 @@ export default class StoreApp extends React.Component {
         initialSel = foundIdx;
         const initialProd = initialCatalog[foundIdx];
         const { sizes: initSizes, colours: initColours } = getProductCardVariants(initialProd);
-        initialSize = (initSizes && initSizes[0]) || 'M';
+        initialSize = (initSizes && initSizes[0]) || '';
         initialColor = (initColours && initColours[0]?.name) || '';
       }
     } else if (props.initialProduct != null) {
@@ -541,7 +619,7 @@ export default class StoreApp extends React.Component {
       const initialProd = initialCatalog[initialSel];
       if (initialProd) {
         const { sizes: initSizes, colours: initColours } = getProductCardVariants(initialProd);
-        initialSize = (initSizes && initSizes[0]) || 'M';
+        initialSize = (initSizes && initSizes[0]) || '';
         initialColor = (initColours && initColours[0]?.name) || '';
       }
     }
@@ -791,7 +869,7 @@ export default class StoreApp extends React.Component {
     const cat = this.getCatalog();
     const p = cat[i];
     const { sizes = [], colours = [] } = p ? getProductCardVariants(p) : {};
-    const defaultSize = (sizes && sizes[0]) || 'M';
+    const defaultSize = (sizes && sizes[0]) || '';
     const defaultColour = (colours && colours[0]?.name) || '';
     const { stock, isOutOfStock } = getVariantStock(p, defaultSize, defaultColour);
     this.goToView('detail', {
@@ -819,7 +897,7 @@ export default class StoreApp extends React.Component {
     const loadDynamicCatalog = async () => {
       try {
         const [apiProds, apiCats] = await Promise.all([
-          fetchProducts({ limit: 100 }).catch(() => []),
+          fetchProducts({ limit: 500 }).catch(() => []),
           fetchCategories().catch(() => [])
         ]);
 
@@ -1344,7 +1422,7 @@ export default class StoreApp extends React.Component {
     });
 
     const variantLabel = [chosenSize, chosenColor].filter(Boolean).join(' • ');
-    this.showToast(`Saved "${p.name || 'item'}" ${variantLabel ? `(${variantLabel}) ` : ''}to your wishlist ❤️`);
+    this.showToast(`Saved "${p.name || 'item'}" ${variantLabel ? `(${variantLabel}) ` : ''}to your wishlist`);
 
     if (currentUser && typeof window !== 'undefined') {
       const targetId = p.id || p.slug || p._id;
@@ -1574,7 +1652,7 @@ export default class StoreApp extends React.Component {
     const serverOrderNo = createdOrder?.orderNo || ('HS-' + Math.floor(100000 + Math.random() * 900000));
 
     // Refresh dynamic catalog in background to reflect deducted stock
-    fetchProducts({ limit: 100 }).then(apiProds => {
+    fetchProducts({ limit: 500 }).then(apiProds => {
       if (Array.isArray(apiProds) && apiProds.length > 0) {
         const apiCatalog = apiProds.map((prod, idx) => formatProductItem(prod, idx));
         this.setState({ catalog: apiCatalog });
@@ -1761,72 +1839,19 @@ export default class StoreApp extends React.Component {
                                 </div>
                               </button>
                             </li>
-                            <li>
-                              <button
-                                onClick={() => this.goToView('collections', { filterCategory: 'c_tops', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="hipshade-cat-item-btn"
-                              >
-                                <div>
-                                  <span className="hipshade-cat-name">Tops &amp; Tees</span>
-                                  <span className="hipshade-cat-sub">T-shirts, hoodies, knit shirts, sweaters</span>
-                                </div>
-                              </button>
-                            </li>
-                            <li>
-                              <button
-                                onClick={() => this.goToView('collections', { filterCategory: 'c_bottoms', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="hipshade-cat-item-btn"
-                              >
-                                <div>
-                                  <span className="hipshade-cat-name">Bottoms &amp; Denim</span>
-                                  <span className="hipshade-cat-sub">Trousers, cargos, selvedge denim, shorts</span>
-                                </div>
-                              </button>
-                            </li>
-                            <li>
-                              <button
-                                onClick={() => this.goToView('collections', { filterCategory: 'c_out', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="hipshade-cat-item-btn"
-                              >
-                                <div>
-                                  <span className="hipshade-cat-name">Outerwear &amp; Jackets</span>
-                                  <span className="hipshade-cat-sub">Windbreakers, trench coats, bombers</span>
-                                </div>
-                              </button>
-                            </li>
-                            <li>
-                              <button
-                                onClick={() => this.goToView('collections', { filterCategory: 'c_footwear', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="hipshade-cat-item-btn"
-                              >
-                                <div>
-                                  <span className="hipshade-cat-name">Footwear &amp; Shoes</span>
-                                  <span className="hipshade-cat-sub">Sneakers, runners, loafers &amp; boots</span>
-                                </div>
-                              </button>
-                            </li>
-                            <li>
-                              <button
-                                onClick={() => this.goToView('collections', { filterCategory: 'c_bags', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="hipshade-cat-item-btn"
-                              >
-                                <div>
-                                  <span className="hipshade-cat-name">Bags &amp; Slings</span>
-                                  <span className="hipshade-cat-sub">Tactical crossbody, heavy canvas totes</span>
-                                </div>
-                              </button>
-                            </li>
-                            <li>
-                              <button
-                                onClick={() => this.goToView('collections', { filterCategory: 'c_acc', colFilter: 'all', collectionsDropdownOpen: false })}
-                                className="hipshade-cat-item-btn"
-                              >
-                                <div>
-                                  <span className="hipshade-cat-name">Accessories &amp; Headwear</span>
-                                  <span className="hipshade-cat-sub">Merino beanies, taslan caps, hats</span>
-                                </div>
-                              </button>
-                            </li>
+                            {getStoreCategories(this.state.apiCategories, this.getCatalog()).map((cat) => (
+                              <li key={cat.id}>
+                                <button
+                                  onClick={() => this.goToView('collections', { filterCategory: cat.id, colFilter: 'all', collectionsDropdownOpen: false })}
+                                  className="hipshade-cat-item-btn"
+                                >
+                                  <div>
+                                    <span className="hipshade-cat-name">{cat.name}</span>
+                                    <span className="hipshade-cat-sub">{cat.sub}</span>
+                                  </div>
+                                </button>
+                              </li>
+                            ))}
                           </ul>
                         </div>
 
@@ -2196,23 +2221,23 @@ export default class StoreApp extends React.Component {
                 <button
                   className="mobile-nav-sub-link"
                   onClick={() => this.goToView('account', { accountTab: 'profile', mobileMenuOpen: false })}
-                  style={{ textAlign: 'left', width: '100%', fontSize: 13 }}
+                  style={{ textAlign: 'left', width: '100%', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}
                 >
-                  👤 Account Profile
+                  <UiIcon name="user" size={14} /> Account Profile
                 </button>
                 <button
                   className="mobile-nav-sub-link"
                   onClick={() => this.goToView('account', { accountTab: 'orders', mobileMenuOpen: false })}
-                  style={{ textAlign: 'left', width: '100%', fontSize: 13 }}
+                  style={{ textAlign: 'left', width: '100%', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}
                 >
-                  📦 Orders &amp; Purchases
+                  <UiIcon name="box" size={14} /> Orders &amp; Purchases
                 </button>
                 <button
                   className="mobile-nav-sub-link"
                   onClick={() => this.goToView('account', { accountTab: 'addresses', mobileMenuOpen: false })}
-                  style={{ textAlign: 'left', width: '100%', fontSize: 13 }}
+                  style={{ textAlign: 'left', width: '100%', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}
                 >
-                  📍 Saved Addresses
+                  <UiIcon name="pin" size={14} /> Saved Addresses
                 </button>
                 <button
                   className="mobile-nav-sub-link"
@@ -2455,53 +2480,43 @@ export default class StoreApp extends React.Component {
       return acc;
     }, {});
 
-    // 3. Dynamic Gender Counts
-    const genderCounts = {
-      all: catList.length,
-      men: catList.filter(p => {
-        const g = (p.gender || '').toLowerCase();
-        const c = (p.category || p.categoryId || '').toLowerCase();
-        return g === 'men' || g === 'unisex' || c.includes('men');
-      }).length,
-      women: catList.filter(p => {
-        const g = (p.gender || '').toLowerCase();
-        const c = (p.category || p.categoryId || '').toLowerCase();
-        return g === 'women' || g === 'unisex' || c.includes('women');
-      }).length,
-      kids: catList.filter(p => {
-        const g = (p.gender || '').toLowerCase();
-        const c = (p.category || p.categoryId || '').toLowerCase();
-        return g === 'kids' || c.includes('kids');
-      }).length,
-      unisex: catList.filter(p => (p.gender || '').toLowerCase() === 'unisex').length
+    // 3. Dynamic Gender Counts (exact per-product gender so counts sum to All Products)
+    const getNormalizedGender = (p) => {
+      const g = (p.gender || '').toLowerCase().trim();
+      if (g === 'men' || g === 'women' || g === 'kids' || g === 'unisex') return g;
+      const c = (p.category || p.categoryId || '').toLowerCase();
+      if (/\bwomen\b/.test(c)) return 'women';
+      if (/\bkids\b/.test(c)) return 'kids';
+      if (/\bmen\b/.test(c)) return 'men';
+      return 'unisex';
     };
 
-    // 3b. Dynamic Category Counts
-    const categoryCounts = {
+    const genderCounts = {
       all: catList.length,
-      c_tops: catList.filter(p => matchesCategory(p, 'c_tops')).length,
-      c_bottoms: catList.filter(p => matchesCategory(p, 'c_bottoms')).length,
-      c_out: catList.filter(p => matchesCategory(p, 'c_out')).length,
-      c_footwear: catList.filter(p => matchesCategory(p, 'c_footwear')).length,
-      c_bags: catList.filter(p => matchesCategory(p, 'c_bags')).length,
-      c_acc: catList.filter(p => matchesCategory(p, 'c_acc')).length,
+      men: catList.filter(p => getNormalizedGender(p) === 'men').length,
+      women: catList.filter(p => getNormalizedGender(p) === 'women').length,
+      kids: catList.filter(p => getNormalizedGender(p) === 'kids').length,
+      unisex: catList.filter(p => getNormalizedGender(p) === 'unisex').length
     };
+
+    // 3b. Dynamic Category List & Counts (includes all admin-created categories)
+    const dynamicCategories = getStoreCategories(this.state.apiCategories, catList);
+    const categoryCounts = { all: catList.length };
+    dynamicCategories.forEach((cat) => {
+      categoryCounts[cat.id] = catList.filter(p => matchesCategory(p, cat.id, cat)).length;
+    });
 
     // 4. Filter Items
     let items = catList.filter(p => {
       // Category Filter
       if (filterCategory && filterCategory !== 'all') {
-        if (!matchesCategory(p, filterCategory)) return false;
+        const matchedCatObj = dynamicCategories.find(c => c.id === filterCategory);
+        if (!matchesCategory(p, filterCategory, matchedCatObj)) return false;
       }
 
       // Gender Filter
       if (colFilter && colFilter !== 'all') {
-        const g = (p.gender || '').toLowerCase();
-        const c = (p.category || p.categoryId || '').toLowerCase();
-        if (colFilter === 'men' && !(g === 'men' || g === 'unisex' || c.includes('men'))) return false;
-        if (colFilter === 'women' && !(g === 'women' || g === 'unisex' || c.includes('women'))) return false;
-        if (colFilter === 'kids' && !(g === 'kids' || c.includes('kids'))) return false;
-        if (colFilter === 'unisex' && g !== 'unisex') return false;
+        if (getNormalizedGender(p) !== colFilter) return false;
       }
 
       // Price Bucket Filter
@@ -2528,8 +2543,10 @@ export default class StoreApp extends React.Component {
 
       // Customer Reviews Rating Filter
       const r = p.ratingAvg || 0;
-      if (filterRating === '4' && r < 4.0) return false;
-      if (filterRating === '3' && r < 3.0) return false;
+      if (filterRating && filterRating !== 'all') {
+        const minRating = Number(filterRating);
+        if (!isNaN(minRating) && r < minRating) return false;
+      }
 
       // Brand Filter
       if (filterBrands && filterBrands.length > 0 && !filterBrands.includes(p.brand)) return false;
@@ -2614,12 +2631,11 @@ export default class StoreApp extends React.Component {
             {(() => {
               const catOptions = [
                 { id: 'all', label: 'All Categories', count: categoryCounts.all },
-                { id: 'c_tops', label: 'Tops & Tees', count: categoryCounts.c_tops },
-                { id: 'c_bottoms', label: 'Bottoms & Denim', count: categoryCounts.c_bottoms },
-                { id: 'c_out', label: 'Outerwear & Jackets', count: categoryCounts.c_out },
-                { id: 'c_footwear', label: 'Footwear', count: categoryCounts.c_footwear },
-                { id: 'c_bags', label: 'Bags & Slings', count: categoryCounts.c_bags },
-                { id: 'c_acc', label: 'Accessories & Headwear', count: categoryCounts.c_acc }
+                ...dynamicCategories.map((cat) => ({
+                  id: cat.id,
+                  label: cat.name,
+                  count: categoryCounts[cat.id] || 0
+                }))
               ];
               const visibleCats = showMoreCategories
                 ? catOptions
@@ -2696,28 +2712,41 @@ export default class StoreApp extends React.Component {
               <span className="hipshade-filter-option-name" style={{ fontWeight: filterRating === 'all' ? 600 : 400 }}>All</span>
             </label>
 
-            <label className={`hipshade-filter-option-row ${filterRating === '4' ? 'selected' : ''}`}>
-              <input
-                type="radio"
-                name="sidebarRatingFilter"
-                checked={filterRating === '4'}
-                onChange={() => this.setState({ filterRating: '4', currentPage: 1 })}
-                className="hipshade-filter-custom-radio"
-              />
-              <span className="hipshade-filter-option-name" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <span className="hipshade-stars-row" style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
-                  {[1, 2, 3, 4].map(k => (
-                    <svg key={k} width="16" height="16" viewBox="0 0 24 24" fill="#ff7a00" stroke="#ff7a00" strokeWidth="1.5">
-                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                    </svg>
-                  ))}
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" strokeWidth="1.75">
-                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                  </svg>
-                </span>
-                <span style={{ fontSize: '13px', color: '#333333' }}>and up</span>
-              </span>
-            </label>
+            {['5', '4', '3', '2', '1'].map((starStr) => {
+              const starNum = Number(starStr);
+              const isSelected = filterRating === starStr;
+              return (
+                <label key={starStr} className={`hipshade-filter-option-row ${isSelected ? 'selected' : ''}`}>
+                  <input
+                    type="radio"
+                    name="sidebarRatingFilter"
+                    checked={isSelected}
+                    onChange={() => this.setState({ filterRating: starStr, currentPage: 1 })}
+                    className="hipshade-filter-custom-radio"
+                  />
+                  <span className="hipshade-filter-option-name" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <span className="hipshade-stars-row" style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                      {[1, 2, 3, 4, 5].map(k => (
+                        <svg
+                          key={k}
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill={k <= starNum ? '#ff7a00' : 'none'}
+                          stroke={k <= starNum ? '#ff7a00' : '#cbd5e1'}
+                          strokeWidth="1.6"
+                        >
+                          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg>
+                      ))}
+                    </span>
+                    <span style={{ fontSize: '13px', color: '#333333', fontWeight: isSelected ? 600 : 400 }}>
+                      {starNum === 5 ? '5 stars' : 'and up'}
+                    </span>
+                  </span>
+                </label>
+              );
+            })}
           </div>
         </div>
 
@@ -3509,8 +3538,8 @@ export default class StoreApp extends React.Component {
     }
     const { selImg, selSize, selQty } = this.state;
     const { sizes: pSizes } = getProductCardVariants(p);
-    const availableSizes = pSizes && pSizes.length ? pSizes : ['S', 'M', 'L', 'XL'];
-    const currentSize = (selSize && availableSizes.includes(selSize)) ? selSize : (availableSizes[0] || 'M');
+    const availableSizes = Array.isArray(pSizes) ? pSizes : [];
+    const currentSize = (selSize && availableSizes.includes(selSize)) ? selSize : (availableSizes[0] || '');
 
     // Filter colors strictly for the currently active size
     const { colours: sizeColours } = getProductCardVariants(p, currentSize);
@@ -3523,11 +3552,20 @@ export default class StoreApp extends React.Component {
     const currentVarStock = getVariantStock(p, currentSize, currentColor);
     const activeVarImage = currentVarStock.variant?.image || availableColours.find(c => (c.name || '').toLowerCase() === (currentColor || '').toLowerCase())?.image;
 
+    const allVariantImages = [
+      ...availableColours.map(c => c?.image),
+      ...(p.allVariants || p.variants || []).flatMap(v => [
+        v?.image,
+        ...(Array.isArray(v?.subVariants) ? v.subVariants.map(sv => sv?.image) : [])
+      ])
+    ];
+
     const rawThumbs = [
       activeVarImage,
       p.img1,
       p.img2,
-      ...(p.images || []).map(im => typeof im === 'string' ? im : im?.url)
+      ...(p.images || []).map(im => typeof im === 'string' ? im : im?.url),
+      ...allVariantImages
     ].filter(Boolean);
     const thumbs = Array.from(new Set(rawThumbs));
     const activeImg = thumbs[selImg] || activeVarImage || p.img1;
@@ -3709,6 +3747,7 @@ export default class StoreApp extends React.Component {
 
               return (
                 <>
+                  {availableSizes.length > 0 && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div style={{ fontSize: 12, letterSpacing: 2, color: '#888' }}>
                       {isFootwearProd ? 'UK SIZE' : 'SIZE'}
@@ -3805,7 +3844,7 @@ export default class StoreApp extends React.Component {
                             gap: 5
                           }}
                         >
-                          <span>🎒 Bag Size & Capacity Guide</span>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><UiIcon name="bag" size={14} /> Bag Size &amp; Capacity Guide</span>
                           <span style={{ fontSize: 10 }}>{this.state.showBagSizeGuide ? '▲' : '▼'}</span>
                         </button>
                         {this.state.showBagSizeGuide && (
@@ -3852,6 +3891,7 @@ export default class StoreApp extends React.Component {
                       </div>
                     )}
                   </div>
+                  )}
 
                   {availableColours.length > 0 && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -4299,13 +4339,13 @@ export default class StoreApp extends React.Component {
             border: '1px dashed var(--line, #e5e5e5)',
             borderRadius: 14
           }}>
-            <div style={{ fontSize: 32, marginBottom: 8 }}>💬</div>
+            <div style={{ marginBottom: 8, color: '#888' }}><UiIcon name="chat" size={30} /></div>
             <h4 style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 500, color: 'var(--ink, #111)' }}>No Reviews Yet</h4>
             <p style={{ margin: '0 0 16px', fontSize: 13.5, color: 'var(--mute, #737373)', maxWidth: 440, marginInline: 'auto', lineHeight: 1.5 }}>
               Be the first to share your experience once your order arrives! Reviews can be submitted directly from your Order History after package delivery.
             </p>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--mute, #737373)', background: 'var(--paper, #fff)', border: '1px solid var(--line, #e5e5e5)', padding: '6px 14px', borderRadius: 999 }}>
-              <span>🛡️</span>
+              <UiIcon name="shield" size={14} />
               <span>Reviews are verified and submitted from Order History upon delivery.</span>
             </div>
           </div>
@@ -5448,23 +5488,8 @@ export default class StoreApp extends React.Component {
             )}
           </div>
 
-          {/* Right Column: Studio, Direct Channels & Support Details */}
+          {/* Right Column: Direct Channels & Support Details */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            {/* Showroom Card */}
-            <div style={{ background: '#000', color: '#fff', borderRadius: 16, padding: '28px 24px' }}>
-              <div style={{ fontSize: 11, letterSpacing: 2, color: '#aaa', marginBottom: 8 }}>FLAGSHIP STUDIO</div>
-              <div style={{ fontSize: 20, fontWeight: 500, marginBottom: 12, letterSpacing: 1 }}>HIPSHADE SHOWROOM</div>
-              <div style={{ fontSize: 13, color: '#bbb', lineHeight: 1.6, marginBottom: 16 }}>
-                Thamel Marg, Ward 29<br />
-                Kathmandu 44600, Nepal<br />
-                <span style={{ color: '#888', fontSize: 12 }}>(Near Garden of Dreams)</span>
-              </div>
-              <div style={{ borderTop: '1px solid #262626', paddingTop: 14, fontSize: 12, color: '#aaa', lineHeight: 1.6 }}>
-                <div><strong>Sunday – Friday:</strong> 10:00 AM – 8:00 PM</div>
-                <div><strong>Saturday:</strong> 11:00 AM – 6:00 PM</div>
-              </div>
-            </div>
-
             {/* Quick Contact Lines */}
             <div style={{ border: '1px solid #e5e5e5', borderRadius: 16, padding: '24px', background: '#fff' }}>
               <div style={{ fontSize: 12, letterSpacing: 1.5, fontWeight: 700, marginBottom: 16 }}>DIRECT CHANNELS</div>
@@ -5941,7 +5966,7 @@ export default class StoreApp extends React.Component {
                               <span style={{ fontWeight: 500 }}>{orderDate}</span>
                               {orderTime && (
                                 <span style={{ fontSize: 11.5, color: '#6b7280', display: 'inline-flex', alignItems: 'center', gap: 3, background: '#f3f4f6', padding: '1px 6px', borderRadius: 4 }}>
-                                  <span style={{ fontSize: 10 }}>🕒</span>
+                                  <UiIcon name="clock" size={11} />
                                   <span>{orderTime}</span>
                                 </span>
                               )}
@@ -5979,7 +6004,7 @@ export default class StoreApp extends React.Component {
                               onMouseLeave={(e) => { e.currentTarget.style.background = '#ffffff'; }}
                               title="View Attached Official Tax Invoice"
                             >
-                              <span>🧾</span>
+                              <UiIcon name="receipt" size={14} />
                               <span>Invoice</span>
                             </button>
                           )}
@@ -6061,7 +6086,7 @@ export default class StoreApp extends React.Component {
                               onMouseEnter={(e) => { e.currentTarget.style.background = '#f1f5f9'; }}
                               onMouseLeave={(e) => { e.currentTarget.style.background = '#ffffff'; }}
                             >
-                              <span>🧾</span>
+                              <UiIcon name="receipt" size={14} />
                               <span>View Tax Invoice</span>
                             </button>
 
@@ -6293,7 +6318,7 @@ export default class StoreApp extends React.Component {
                                   gap: 6
                                 }}
                               >
-                                <span>🧾</span>
+                                <UiIcon name="receipt" size={14} />
                                 <span>INVOICE</span>
                               </button>
                             )}
@@ -6633,13 +6658,14 @@ export default class StoreApp extends React.Component {
 
           <div style={{ padding: '20px 24px' }}>
             {/* Size Selection */}
+            {sizes && sizes.length > 0 && (
             <div style={{ marginBottom: 18 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: '#111', letterSpacing: 0.5 }}>SELECT SIZE</span>
                 <span style={{ fontSize: 12, color: '#666', fontWeight: 600 }}>Selected: {currentSize}</span>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {(sizes && sizes.length > 0 ? sizes : ['S', 'M', 'L', 'XL']).map(sz => {
+                {sizes.map(sz => {
                   const isSel = sz === currentSize;
                   return (
                     <button
@@ -6672,6 +6698,7 @@ export default class StoreApp extends React.Component {
                 })}
               </div>
             </div>
+            )}
 
             {/* Color Selection (Size-first dynamic filtering) */}
             <div style={{ marginBottom: 20 }}>

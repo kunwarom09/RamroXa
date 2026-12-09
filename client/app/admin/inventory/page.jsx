@@ -256,10 +256,15 @@ export default function AdminInventoryPage() {
     if (v?.parentVariant?.name) {
       return cleanPrefix(v.parentVariant.name);
     }
-    if (parent?.name) {
+    if (parent?.name && !/^(Colour|Color)\s*:/i.test(parent.name)) {
       return cleanPrefix(parent.name);
     }
-    return cleanPrefix(v?.name) || 'Standard';
+    if (v?.name && /^(Colour|Color)\s*:/i.test(v.name)) {
+      return 'No Size';
+    }
+    const rawName = cleanPrefix(v?.name);
+    if (!rawName || rawName.toLowerCase() === 'default') return 'No Size';
+    return rawName;
   };
 
   const getVariantColor = (v, parent) => {
@@ -436,6 +441,11 @@ export default function AdminInventoryPage() {
         ? colorBreakdown.map(c => `${c.color} (${c.quantity})`).join(', ')
         : (Array.from(colorSet).join(', ') || 'Standard');
 
+      const realSizes = Array.from(sizeSet).filter(
+        (s) => s && !['standard', 'default', 'no size', '—'].includes(s.toLowerCase())
+      );
+      const hasSizes = realSizes.length > 0;
+
       return {
         product: prod,
         id: pId,
@@ -446,9 +456,10 @@ export default function AdminInventoryPage() {
         totalStock: totalProdStock,
         totalReserved: totalProdReserved,
         isOutOfStock,
-        sizesCount: sizeSet.size,
+        hasSizes,
+        sizesCount: realSizes.length,
         coloursCount: colorSet.size,
-        sizesListSummary: Array.from(sizeSet).join(', ') || 'Standard',
+        sizesListSummary: hasSizes ? realSizes.join(', ') : '—',
         coloursListSummary,
         colorBreakdown,
         sizeGroups: sizesList,
@@ -1051,7 +1062,9 @@ export default function AdminInventoryPage() {
                           onClick={(e) => { e.stopPropagation(); toggleExpand(p.id); }}
                           style={{ fontSize: '11.5px', padding: '2px 8px' }}
                         >
-                          {isExpanded ? 'Hide Sizes' : 'View Sizes'}
+                          {isExpanded
+                            ? (p.hasSizes ? 'Hide Sizes' : 'Hide Colors')
+                            : (p.hasSizes ? 'View Sizes' : 'View Colors')}
                         </button>
                       </td>
                     </tr>
@@ -1074,7 +1087,7 @@ export default function AdminInventoryPage() {
                               border: '1px solid var(--border)'
                             }}>
                               <div style={{ fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--muted-foreground)' }}>
-                                Variant Breakdown for {p.name} (Size &rarr; Colour &rarr; Quantity)
+                                Variant Breakdown for {p.name} ({p.hasSizes ? 'Size → Colour → Quantity' : 'Colour → Quantity'})
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                                 <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted-foreground)', textTransform: 'uppercase' }}>

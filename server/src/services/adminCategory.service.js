@@ -101,7 +101,21 @@ export async function updateCategory(catId, updates) {
     }
   }
 
-  const allowed = ['name', 'slug', 'parentId', 'displayOrder', 'status', 'isVisible', 'description', 'image'];
+  const allowed = [
+    'name',
+    'slug',
+    'parentId',
+    'sortOrder',
+    'featured',
+    'visible',
+    'status',
+    'description',
+    'image',
+    'banner',
+    'icon',
+    'metaTitle',
+    'metaDesc'
+  ];
   for (const field of allowed) {
     if (updates[field] !== undefined) {
       category[field] = updates[field];

@@ -6,6 +6,7 @@ import {
   downloadReceiptPdf
 } from '../../services/hipshadeReceiptService';
 import Icon from './Icons';
+import UiIcon from '../UiIcon';
 
 export default function HipshadeReceiptModal({ order, isOpen, onClose }) {
   const [downloading, setDownloading] = useState(false);
@@ -79,7 +80,7 @@ export default function HipshadeReceiptModal({ order, isOpen, onClose }) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 16 }}>🧾</span>
+            <UiIcon name="receipt" size={16} />
             <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: 0.5, color: '#111827' }}>
               RECEIPT / TAX INVOICE
             </span>

@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../../../services/apiClient';
 import Icon from '../../../components/admin/Icons';
+import UiIcon from '../../../components/UiIcon';
 
 const APP_VERSION = '2.4.0';
 const DB_VERSION = 7;
@@ -215,7 +216,7 @@ export default function AdminSettingsPage() {
     setVerifying(true);
     const logs = [];
     try {
-      logs.push(`🔍 Initiating database integrity scan on MongoDB schema v${DB_VERSION}...`);
+      logs.push(`[SCAN] Initiating database integrity scan on MongoDB schema v${DB_VERSION}...`);
       const prodRes = await api.get('/api/admin/products');
       const prods = prodRes.data?.products || prodRes.data || [];
       logs.push(`✓ Products collection accessible: ${prods.length} records verified.`);
@@ -234,7 +235,7 @@ export default function AdminSettingsPage() {
       setIntegrityLogs(logs);
       showToast('✓ Integrity check passed: All records OK');
     } catch (err) {
-      logs.push(`⚠️ Verification notice: ${err.message}`);
+      logs.push(`[WARN] Verification notice: ${err.message}`);
       setIntegrityLogs(logs);
     } finally {
       setVerifying(false);
@@ -939,46 +940,52 @@ export default function AdminSettingsPage() {
                 className="btn btn-sm"
                 type="button"
                 disabled={verifying}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
                 onClick={handleVerifyIntegrity}
               >
-                {verifying ? 'Scanning...' : '🔍 Verify Integrity'}
+                <UiIcon name="search" size={13} /> {verifying ? 'Scanning...' : 'Verify Integrity'}
               </button>
               <button
                 className="btn btn-sm"
                 type="button"
                 disabled={migrating}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
                 onClick={handleRerunMigration}
               >
-                {migrating ? 'Checking...' : '⚡ Check Migration Status'}
+                <UiIcon name="zap" size={13} /> {migrating ? 'Checking...' : 'Check Migration Status'}
               </button>
               <button
                 className="btn btn-sm"
                 type="button"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
                 onClick={() => setMigrationReportModal(true)}
               >
-                📋 Migration Report
+                <UiIcon name="clipboard" size={13} /> Migration Report
               </button>
               <button
                 className="btn btn-sm"
                 type="button"
                 disabled={exporting}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
                 onClick={handleBackupJson}
               >
-                {exporting ? 'Exporting...' : '💾 Backup / Export JSON'}
+                <UiIcon name="save" size={13} /> {exporting ? 'Exporting...' : 'Backup / Export JSON'}
               </button>
               <button
                 className="btn btn-sm"
                 type="button"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
                 onClick={() => fileInputRef.current?.click()}
               >
-                📥 Restore / Verify JSON
+                <UiIcon name="download" size={13} /> Restore / Verify JSON
               </button>
               <button
                 className="btn btn-sm"
                 type="button"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
                 onClick={handleExportCsvBundle}
               >
-                📊 Export CSV Catalog
+                <UiIcon name="chart" size={13} /> Export CSV Catalog
               </button>
               <button
                 className="btn btn-sm btn-danger"
@@ -1011,7 +1018,7 @@ export default function AdminSettingsPage() {
                   Integrity Scan Report:
                 </div>
                 {integrityLogs.map((l, i) => (
-                  <div key={i} style={{ color: l.startsWith('⚠️') ? 'var(--warning)' : 'var(--success)', marginBottom: '4px' }}>
+                  <div key={i} style={{ color: l.startsWith('[WARN]') ? 'var(--warning)' : 'var(--success)', marginBottom: '4px' }}>
                     {l}
                   </div>
                 ))}

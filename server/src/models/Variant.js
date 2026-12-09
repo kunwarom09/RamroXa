@@ -12,6 +12,7 @@ const variantSchema = new mongoose.Schema(
     price: { type: Number, default: null, min: 0 }, // If null, falls back to parent variant or Product.basePrice
     compareAtPrice: { type: Number, default: null, min: 0 },
     cost: { type: Number, default: null, min: 0 },
+    image: { type: String, default: '' },
     barcode: { type: String, default: null, trim: true },
     capacity: { type: String, default: null, trim: true },
     status: {

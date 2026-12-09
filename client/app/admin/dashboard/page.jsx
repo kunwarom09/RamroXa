@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { money } from '../../../services/formatters';
 import { api } from '../../../services/apiClient';
 import Icon from '../../../components/admin/Icons';
+import UiIcon from '../../../components/UiIcon';
 
 export default function AdminDashboardPage() {
   const [rangePreset, setRangePreset] = useState('30d');
@@ -674,7 +675,10 @@ export default function AdminDashboardPage() {
             {insights.map((ins, i) => (
               <div key={i} className="dash-insight-card">
                 <span className="dash-insight-icon">
-                  {ins.icon === 'trendingUp' ? '📈' : ins.icon === 'star' ? '⭐' : ins.icon === 'alertTriangle' ? '⚠️' : '💡'}
+                  <UiIcon
+                    name={ins.icon === 'trendingUp' ? 'trendingUp' : ins.icon === 'star' ? 'star' : ins.icon === 'alertTriangle' ? 'alert' : 'lightbulb'}
+                    size={16}
+                  />
                 </span>
                 <span>{ins.text}</span>
               </div>

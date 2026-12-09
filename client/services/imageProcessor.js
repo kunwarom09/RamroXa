@@ -17,17 +17,59 @@ export function loadImage(src) {
   });
 }
 
+function isHeicInput(input) {
+  if (typeof input === 'string') {
+    return /^data:image\/hei[cf]/i.test(input);
+  }
+  if (input && typeof input === 'object') {
+    const mime = (input.type || '').toLowerCase();
+    const name = input.name || '';
+    return (
+      mime === 'image/heic' ||
+      mime === 'image/heif' ||
+      mime === 'image/heic-sequence' ||
+      mime === 'image/heif-sequence' ||
+      /\.(heic|heif)$/i.test(name)
+    );
+  }
+  return false;
+}
+
+async function decodeHeicToBlob(input) {
+  let blob = input;
+  if (typeof input === 'string') {
+    const res = await fetch(input);
+    blob = await res.blob();
+  }
+  const { heicTo, isHeic } = await import('heic-to/next');
+  const actuallyHeic = await isHeic(blob).catch(() => true);
+  if (!actuallyHeic) {
+    return blob;
+  }
+  return await heicTo({
+    blob,
+    type: 'image/jpeg',
+    quality: 0.92
+  });
+}
+
 /**
- * Converts any Image or File to WebP format with size under maxSizeKB (default 200KB)
+ * Converts any Image or File (including iPhone HEIC/HEIF) to WebP format with size under maxSizeKB (default 200KB)
  */
 export async function convertToWebP(fileOrDataUrl, maxSizeKB = 200) {
-  let src = fileOrDataUrl;
-  if (typeof fileOrDataUrl !== 'string' && fileOrDataUrl instanceof Blob) {
+  let workingInput = fileOrDataUrl;
+
+  if (isHeicInput(workingInput)) {
+    workingInput = await decodeHeicToBlob(workingInput);
+  }
+
+  let src = workingInput;
+  if (typeof workingInput !== 'string' && workingInput instanceof Blob) {
     src = await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (e) => resolve(e.target.result);
       reader.onerror = reject;
-      reader.readAsDataURL(fileOrDataUrl);
+      reader.readAsDataURL(workingInput);
     });
   }
 
@@ -76,6 +118,9 @@ export async function convertToWebP(fileOrDataUrl, maxSizeKB = 200) {
       format: 'webp'
     };
   } catch (err) {
+    if (typeof src === 'string' && /^data:image\/hei[cf]/i.test(src)) {
+      throw new Error('Could not decode HEIC/HEIF image.');
+    }
     return {
       url: typeof src === 'string' ? src : '',
       sizeKB: typeof src === 'string' ? Math.round((src.length * 3) / 4 / 1024) : 0,

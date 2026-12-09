@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { money, today } from '../../../services/formatters';
 import { api } from '../../../services/apiClient';
 import Icon from '../../../components/admin/Icons';
+import UiIcon from '../../../components/UiIcon';
 import { printCreditNote } from '../../../services/hipshadeReceiptService';
 
 const VAT_RATE = 13;
@@ -507,15 +508,15 @@ export default function AdminReturnsPage() {
                     <label>Step 2 — Return type</label>
                     <div style={{ display:'grid', gridTemplateColumns:'repeat(2,1fr)', gap:'8px', marginTop:'8px' }}>
                       {[
-                        { value:'full', icon:'📄', desc:'Return entire order + restore all inventory' },
-                        { value:'payment', icon:'💸', desc:'Refund full remaining balance (no inventory change)' },
-                        { value:'item', icon:'📦', desc:'Select specific items/quantities to return' },
-                        { value:'custom', icon:'✏️', desc:'Enter a specific refund amount' }
+                        { value:'full', icon:'file', desc:'Return entire order + restore all inventory' },
+                        { value:'payment', icon:'creditCard', desc:'Refund full remaining balance (no inventory change)' },
+                        { value:'item', icon:'box', desc:'Select specific items/quantities to return' },
+                        { value:'custom', icon:'edit', desc:'Enter a specific refund amount' }
                       ].map(opt => (
                         <button key={opt.value} type="button" onClick={() => setReturnType(opt.value)}
                           style={{ border:`2px solid ${returnType===opt.value?'var(--accent)':'var(--border)'}`, borderRadius:'8px', padding:'10px 12px', textAlign:'left',
                             background: returnType===opt.value ? 'color-mix(in srgb,var(--accent) 10%,transparent)' : 'var(--canvas)', cursor:'pointer' }}>
-                          <div style={{ fontSize:'14px', fontWeight:600, marginBottom:'2px' }}>{opt.icon} {RETURN_TYPE_LABELS[opt.value]}</div>
+                          <div style={{ fontSize:'14px', fontWeight:600, marginBottom:'2px', display:'flex', alignItems:'center', gap:'6px' }}><UiIcon name={opt.icon} size={15} /> {RETURN_TYPE_LABELS[opt.value]}</div>
                           <div style={{ fontSize:'11px', color:'var(--muted-foreground)' }}>{opt.desc}</div>
                         </button>
                       ))}
@@ -690,8 +691,8 @@ export default function AdminReturnsPage() {
                   )}
 
                   {submitError && (
-                    <div style={{ background:'color-mix(in srgb,var(--danger) 10%,transparent)', border:'1px solid var(--danger)', borderRadius:'8px', padding:'10px 14px', marginBottom:'12px', fontSize:'13px', color:'var(--danger)' }}>
-                      ⚠ {submitError}
+                    <div style={{ background:'color-mix(in srgb,var(--danger) 10%,transparent)', border:'1px solid var(--danger)', borderRadius:'8px', padding:'10px 14px', marginBottom:'12px', fontSize:'13px', color:'var(--danger)', display:'flex', alignItems:'center', gap:'8px' }}>
+                      <UiIcon name="alert" size={15} /> {submitError}
                     </div>
                   )}
                 </div>

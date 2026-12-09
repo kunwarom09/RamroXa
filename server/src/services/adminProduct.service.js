@@ -471,6 +471,7 @@ export async function createAdminProduct(data, user) {
         sku: vSku,
         options: v.options || {},
         price: vPrice,
+        image: v.image || '',
         hidden: isValHidden,
         published: isValPublished,
         status: isValHidden ? 'hidden' : (isValPublished ? 'active' : 'draft'),
@@ -535,6 +536,7 @@ export async function createAdminProduct(data, user) {
           sku: svSku,
           options: svOpts,
           price: svPrice,
+          image: sv.image || '',
           hidden: isHidden,
           published: isSubPublished,
           status: isHidden ? 'hidden' : (isSubPublished ? 'active' : 'draft'),
@@ -699,6 +701,7 @@ export async function updateAdminProduct(productId, updates, user) {
             parentVariantId: null,
             options: v.options || {},
             price: vPrice,
+            image: v.image || '',
             hidden: isValHidden,
             published: isValPublished,
             status: isValHidden ? 'hidden' : (isValPublished ? 'active' : 'draft'),
@@ -745,6 +748,7 @@ export async function updateAdminProduct(productId, updates, user) {
           sku: vSku,
           options: v.options || {},
           price: vPrice,
+          image: v.image || '',
           hidden: isValHidden,
           published: isValPublished,
           status: isValHidden ? 'hidden' : (isValPublished ? 'active' : 'draft'),
@@ -801,6 +805,7 @@ export async function updateAdminProduct(productId, updates, user) {
               parentVariantId: vId,
               options: svOpts,
               price: svPrice,
+              image: sv.image || '',
               hidden: isHidden,
               published: isSubPublished,
               status: isHidden ? 'hidden' : (isSubPublished ? 'active' : 'draft'),
@@ -843,6 +848,7 @@ export async function updateAdminProduct(productId, updates, user) {
             sku: svSku,
             options: svOpts,
             price: svPrice,
+            image: sv.image || '',
             hidden: isHidden,
             published: isSubPublished,
             status: isHidden ? 'hidden' : (isSubPublished ? 'active' : 'draft'),
@@ -860,6 +866,68 @@ export async function updateAdminProduct(productId, updates, user) {
     }
 
     // Delete variants no longer present in updates
+    if (updates.variants.length === 0) {
+      const existingDefault = existingVariants.find(
+        (v) =>
+          !v.parentVariantId &&
+          String(v.name || '').trim().toLowerCase() === 'default' &&
+          (!v.options || (v.options instanceof Map ? v.options.size === 0 : Object.keys(v.options).length === 0))
+      );
+      const fallbackStock = Math.max(0, Number(updates.initialStock ?? updates.stock ?? 0));
+      const isPub = product.status === 'published';
+
+      if (existingDefault) {
+        processedIds.add(existingDefault.id);
+        await Variant.updateOne(
+          { id: existingDefault.id },
+          {
+            price: finalPrice,
+            hidden: false,
+            published: isPub,
+            status: isPub ? 'active' : 'draft'
+          }
+        );
+        if (updates.initialStock !== undefined || updates.stock !== undefined) {
+          const inv = await Inventory.findOne({ variantId: existingDefault.id, warehouseId: 'w1' });
+          if (inv) {
+            inv.available = fallbackStock;
+            await inv.save();
+          } else {
+            await Inventory.create({
+              id: `inv_${existingDefault.id}_w1`,
+              variantId: existingDefault.id,
+              warehouseId: 'w1',
+              available: fallbackStock,
+              reserved: 0
+            });
+          }
+        }
+      } else {
+        const vId = 'v_' + crypto.randomBytes(6).toString('hex');
+        const defaultSku = await ensureUniqueVariantSku(`${product.sku}-DEF`, null, usedSkusInBatch);
+        await Variant.create({
+          id: vId,
+          name: 'Default',
+          productId: pId,
+          parentVariantId: null,
+          sku: defaultSku,
+          options: {},
+          price: finalPrice,
+          hidden: false,
+          published: isPub,
+          status: isPub ? 'active' : 'draft'
+        });
+        await Inventory.create({
+          id: `inv_${vId}_w1`,
+          variantId: vId,
+          warehouseId: 'w1',
+          available: fallbackStock,
+          reserved: 0
+        });
+        processedIds.add(vId);
+      }
+    }
+
     const toDelete = existingVariants.filter((v) => !processedIds.has(v.id)).map((v) => v.id);
     if (toDelete.length > 0) {
       await Variant.deleteMany({ id: { $in: toDelete } });

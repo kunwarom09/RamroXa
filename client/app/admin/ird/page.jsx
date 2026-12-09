@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { money, today } from '../../../services/formatters';
 import { api } from '../../../services/apiClient';
+import UiIcon from '../../../components/UiIcon';
 
 export default function AdminIrdPage() {
   const [monthStr, setMonthStr] = useState(today().slice(0, 7));
@@ -201,8 +202,9 @@ export default function AdminIrdPage() {
           />
         </div>
 
-        <button className="btn btn-sm" onClick={() => loadIrdData(monthStr)} disabled={loading}>
-          {loading ? 'Refreshing...' : '🔄 Refresh Data'}
+        <button className="btn btn-sm" onClick={() => loadIrdData(monthStr)} disabled={loading} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <UiIcon name="refresh" size={14} />
+          <span>{loading ? 'Refreshing...' : 'Refresh Data'}</span>
         </button>
 
         <div style={{ display: 'flex', gap: '6px' }}>
@@ -223,11 +225,11 @@ export default function AdminIrdPage() {
           </button>
         </div>
 
-        <button className="btn btn-sm btn-outline" onClick={exportCsv}>
-          📥 Export IRD CSV
+        <button className="btn btn-sm btn-outline" onClick={exportCsv} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <UiIcon name="download" size={14} /> Export IRD CSV
         </button>
-        <button className="btn btn-sm btn-primary" onClick={() => window.print()}>
-          🖨️ Print / PDF
+        <button className="btn btn-sm btn-primary" onClick={() => window.print()} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <UiIcon name="printer" size={14} /> Print / PDF
         </button>
       </div>
 

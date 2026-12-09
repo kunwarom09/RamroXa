@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "heic-to": "^1.6.7",
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",
     "next": "^14.2.5",

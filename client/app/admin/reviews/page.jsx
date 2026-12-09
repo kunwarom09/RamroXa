@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { api } from '../../../services/apiClient';
 import Icon from '../../../components/admin/Icons';
+import UiIcon from '../../../components/UiIcon';
 
 export default function AdminReviewsPage() {
   const [reviews, setReviews] = useState([]);
@@ -259,7 +260,7 @@ export default function AdminReviewsPage() {
           </div>
         ) : reviews.length === 0 ? (
           <div style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--muted-foreground)' }}>
-            <div style={{ fontSize: '32px', marginBottom: '8px' }}>💬</div>
+            <div style={{ marginBottom: '8px', color: 'var(--muted-foreground)' }}><UiIcon name="chat" size={30} /></div>
             <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--primary)' }}>No reviews found</div>
             <p style={{ fontSize: '13px', marginTop: '4px', color: 'var(--muted-foreground)' }}>Customer submitted reviews will appear here for moderation.</p>
           </div>

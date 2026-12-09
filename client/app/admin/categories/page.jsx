@@ -11,6 +11,11 @@ export default function AdminCategoriesPage() {
   const [products, setProducts] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCat, setEditingCat] = useState(null);
+  const [draggedCatId, setDraggedCatId] = useState(null);
+  const [dragOverInfo, setDragOverInfo] = useState(null); // { id, pos: 'before' | 'after' }
+  const [savingOrder, setSavingOrder] = useState(false);
+  const [hasUnsavedOrder, setHasUnsavedOrder] = useState(false);
+  const [orderSavedMsg, setOrderSavedMsg] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     slug: '',
@@ -132,24 +137,131 @@ export default function AdminCategoriesPage() {
     }));
   };
 
+  const persistCategoryOrder = async (updatedList, changedIds) => {
+    setSavingOrder(true);
+    setOrderSavedMsg('');
+    try {
+      const toSave = updatedList.filter((c) => changedIds.includes(c.id));
+      await Promise.all(
+        toSave.map((c) =>
+          api.put(`/api/admin/categories/${c.id}`, {
+            sortOrder: c.sortOrder,
+            parentId: c.parentId || null
+          })
+        )
+      );
+      setHasUnsavedOrder(false);
+      setOrderSavedMsg('Order saved');
+      setTimeout(() => setOrderSavedMsg(''), 2500);
+    } catch (err) {
+      console.error('Failed to persist category order:', err);
+    } finally {
+      setSavingOrder(false);
+    }
+  };
+
+  const handleSaveOrder = async () => {
+    // Normalize sortOrder (0, 1, 2...) across every sibling group in the tree and persist all
+    const parentIds = Array.from(new Set(categories.map((c) => c.parentId || null)));
+    const orderMap = new Map();
+    parentIds.forEach((pid) => {
+      getCatChildren(pid).forEach((c, idx) => {
+        orderMap.set(c.id, { sortOrder: idx, parentId: c.parentId || null });
+      });
+    });
+    const updated = categories.map((c) =>
+      orderMap.has(c.id) ? { ...c, ...orderMap.get(c.id) } : c
+    );
+    setCategories(updated);
+    await persistCategoryOrder(updated, updated.map((c) => c.id));
+  };
+
   const handleMove = (id, dir) => {
     const cat = categories.find(c => c.id === id);
     if (!cat) return;
-    const sibs = getCatChildren(cat.parentId);
+    const sibs = [...getCatChildren(cat.parentId)];
     const idx = sibs.findIndex(s => s.id === id);
     const targetIdx = idx + dir;
     if (targetIdx < 0 || targetIdx >= sibs.length) return;
-    const a = sibs[idx];
-    const b = sibs[targetIdx];
-    const tmp = a.sortOrder || 0;
-    a.sortOrder = b.sortOrder || 0;
-    b.sortOrder = tmp;
-    
-    setCategories(prev => prev.map(c => {
-      if (c.id === a.id) return { ...c, sortOrder: a.sortOrder };
-      if (c.id === b.id) return { ...c, sortOrder: b.sortOrder };
-      return c;
-    }));
+
+    const [moved] = sibs.splice(idx, 1);
+    sibs.splice(targetIdx, 0, moved);
+
+    const newOrderMap = new Map(sibs.map((s, i) => [s.id, i]));
+    const updated = categories.map((c) =>
+      newOrderMap.has(c.id) ? { ...c, sortOrder: newOrderMap.get(c.id) } : c
+    );
+    setCategories(updated);
+    setHasUnsavedOrder(true);
+    persistCategoryOrder(updated, sibs.map((s) => s.id));
+  };
+
+  const handleDragStart = (e, cat) => {
+    setDraggedCatId(cat.id);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', cat.id);
+  };
+
+  const handleDragOver = (e, targetCat) => {
+    e.preventDefault();
+    if (!draggedCatId || draggedCatId === targetCat.id) return;
+    const descendants = getCatDescendants(draggedCatId);
+    if (descendants.includes(targetCat.id)) return;
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const pos = e.clientY - rect.top < rect.height / 2 ? 'before' : 'after';
+    if (!dragOverInfo || dragOverInfo.id !== targetCat.id || dragOverInfo.pos !== pos) {
+      setDragOverInfo({ id: targetCat.id, pos });
+    }
+  };
+
+  const handleDrop = (e, targetCat) => {
+    e.preventDefault();
+    const sourceId = draggedCatId || e.dataTransfer.getData('text/plain');
+    const pos = dragOverInfo?.pos || 'before';
+    setDraggedCatId(null);
+    setDragOverInfo(null);
+
+    if (!sourceId || sourceId === targetCat.id) return;
+    const descendants = getCatDescendants(sourceId);
+    if (descendants.includes(targetCat.id)) return;
+
+    const sourceCat = categories.find((c) => c.id === sourceId);
+    if (!sourceCat) return;
+
+    const targetParentId = targetCat.parentId || null;
+    const oldParentId = sourceCat.parentId || null;
+
+    // Build target sibling list without sourceCat, then insert before/after targetCat
+    const targetSibs = getCatChildren(targetParentId).filter((c) => c.id !== sourceId);
+    const targetIdx = targetSibs.findIndex((c) => c.id === targetCat.id);
+    const insertIdx = pos === 'after' ? targetIdx + 1 : targetIdx;
+    const movedCat = { ...sourceCat, parentId: targetParentId };
+    targetSibs.splice(Math.max(0, insertIdx), 0, movedCat);
+
+    const newOrderMap = new Map(targetSibs.map((c, i) => [c.id, { sortOrder: i, parentId: targetParentId }]));
+    const changedIds = targetSibs.map((c) => c.id);
+
+    // Also re-index old siblings if moved across parents
+    if (oldParentId !== targetParentId) {
+      const oldSibs = getCatChildren(oldParentId).filter((c) => c.id !== sourceId);
+      oldSibs.forEach((c, i) => {
+        newOrderMap.set(c.id, { sortOrder: i, parentId: oldParentId });
+        changedIds.push(c.id);
+      });
+    }
+
+    const updated = categories.map((c) =>
+      newOrderMap.has(c.id) ? { ...c, ...newOrderMap.get(c.id) } : c
+    );
+    setCategories(updated);
+    setHasUnsavedOrder(true);
+    persistCategoryOrder(updated, Array.from(new Set(changedIds)));
+  };
+
+  const handleDragEnd = () => {
+    setDraggedCatId(null);
+    setDragOverInfo(null);
   };
 
   const handleSave = async (e) => {
@@ -225,11 +337,24 @@ export default function AdminCategoriesPage() {
     <div>
       <div className="page-head">
         <h2>Categories</h2>
-        <p>Unlimited-depth tree. Drag order with the arrows; the storefront nav follows this structure.</p>
+        <p>Unlimited-depth tree. Drag and drop rows (or use arrows) to reorder; the storefront nav follows this structure.{savingOrder ? ' Saving order...' : ''}</p>
       </div>
 
       <div className="toolbar">
+        {orderSavedMsg && (
+          <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#16a34a' }}>
+            ✓ {orderSavedMsg}
+          </span>
+        )}
         <div className="spacer" />
+        <button
+          type="button"
+          className={`btn ${hasUnsavedOrder ? 'btn-primary' : ''}`}
+          onClick={handleSaveOrder}
+          disabled={savingOrder}
+        >
+          {savingOrder ? 'Saving...' : 'Save Order'}
+        </button>
         <button className="btn" onClick={exportCsv}>Export CSV</button>
         <button className="btn btn-primary" onClick={openNewCategoryModal}>
           + New category
@@ -257,10 +382,51 @@ export default function AdminCategoriesPage() {
                 const own = productCountInCat(c.id, false);
                 const deep = productCountInCat(c.id, true);
 
+                const isDragging = draggedCatId === c.id;
+                const isDropBefore = dragOverInfo?.id === c.id && dragOverInfo?.pos === 'before';
+                const isDropAfter = dragOverInfo?.id === c.id && dragOverInfo?.pos === 'after';
+
                 return (
-                  <tr key={c.id}>
+                  <tr
+                    key={c.id}
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, c)}
+                    onDragOver={(e) => handleDragOver(e, c)}
+                    onDrop={(e) => handleDrop(e, c)}
+                    onDragEnd={handleDragEnd}
+                    style={{
+                      opacity: isDragging ? 0.45 : 1,
+                      cursor: 'grab',
+                      boxShadow: isDropBefore
+                        ? 'inset 0 2px 0 0 #2563eb'
+                        : isDropAfter
+                          ? 'inset 0 -2px 0 0 #2563eb'
+                          : 'none',
+                      transition: 'opacity 0.15s ease'
+                    }}
+                  >
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', paddingLeft: `${indent}px` }}>
+                        <span
+                          title="Drag to reorder"
+                          style={{
+                            color: 'var(--muted-foreground)',
+                            marginRight: '8px',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            cursor: 'grab',
+                            opacity: 0.65
+                          }}
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <circle cx="9" cy="5" r="1.7" />
+                            <circle cx="15" cy="5" r="1.7" />
+                            <circle cx="9" cy="12" r="1.7" />
+                            <circle cx="15" cy="12" r="1.7" />
+                            <circle cx="9" cy="19" r="1.7" />
+                            <circle cx="15" cy="19" r="1.7" />
+                          </svg>
+                        </span>
                         {n.depth > 0 && (
                           <span style={{ color: 'var(--muted-foreground)', marginRight: '8px', fontSize: '13px', fontFamily: 'monospace' }}>
                             └

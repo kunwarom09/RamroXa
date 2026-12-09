@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { today } from '../../../services/formatters';
 import Icon from '../../../components/admin/Icons';
+import UiIcon from '../../../components/UiIcon';
 import {
   SECTION_WIDGET_TYPES,
   DEFAULT_HOMEPAGE_CONFIG,
@@ -264,7 +265,7 @@ export default function AdminCmsPage() {
       showToast(`✓ Uploaded ${uploadedItems.length} community photos successfully!`);
     } catch (err) {
       console.error('Community photos upload error:', err);
-      showToast('⚠️ Some photos failed to upload. Please try again.');
+      showToast('Some photos failed to upload. Please try again.');
     } finally {
       setUploadingCommunity(false);
       e.target.value = '';
@@ -447,8 +448,9 @@ export default function AdminCmsPage() {
                 saveHomepageConfig({ sections });
                 setPreviewModalOpen(true);
               }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
             >
-              👁️ Live Preview
+              <UiIcon name="eye" size={14} /> Live Preview
             </button>
             <button
               type="button"
@@ -465,8 +467,8 @@ export default function AdminCmsPage() {
             <button type="button" className="btn btn-sm btn-danger" onClick={handleResetHomepage}>
               Reset to Defaults
             </button>
-            <button type="button" className="btn btn-sm btn-primary" onClick={handleSaveHomepage}>
-              💾 Save Homepage Layout
+            <button type="button" className="btn btn-sm btn-primary" onClick={handleSaveHomepage} style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+              <UiIcon name="save" size={14} /> Save Homepage Layout
             </button>
           </div>
         </div>
@@ -1114,8 +1116,9 @@ export default function AdminCmsPage() {
                                 type="button"
                                 className="btn btn-sm"
                                 onClick={() => setCommunityPickerSecId(sec.id)}
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                               >
-                                🖼 Pick from Library
+                                <UiIcon name="image" size={13} /> Pick from Library
                               </button>
                             </div>
                           </div>
@@ -1231,8 +1234,8 @@ export default function AdminCmsPage() {
           <button type="button" className="btn" onClick={handleResetHomepage}>
             Reset to Defaults
           </button>
-          <button type="button" className="btn btn-primary" onClick={handleSaveHomepage}>
-            💾 Save Homepage Layout
+          <button type="button" className="btn btn-primary" onClick={handleSaveHomepage} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <UiIcon name="save" size={14} /> Save Homepage Layout
           </button>
         </div>
       </div>
@@ -1403,8 +1406,8 @@ export default function AdminCmsPage() {
               flexShrink: 0
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <span style={{ fontWeight: 700, fontSize: '15px', color: 'var(--primary)' }}>
-                  👁️ Storefront Live Preview
+                <span style={{ fontWeight: 700, fontSize: '15px', color: 'var(--primary)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <UiIcon name="eye" size={15} /> Storefront Live Preview
                 </span>
                 <span style={{
                   fontSize: '11px',
@@ -1425,25 +1428,25 @@ export default function AdminCmsPage() {
                   type="button"
                   className={`btn btn-sm ${previewDevice === 'desktop' ? 'btn-primary' : ''}`}
                   onClick={() => setPreviewDevice('desktop')}
-                  style={{ fontSize: '12px', padding: '4px 10px', height: '28px' }}
+                  style={{ fontSize: '12px', padding: '4px 10px', height: '28px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                 >
-                  🖥️ Desktop (100%)
+                  <UiIcon name="monitor" size={13} /> Desktop (100%)
                 </button>
                 <button
                   type="button"
                   className={`btn btn-sm ${previewDevice === 'tablet' ? 'btn-primary' : ''}`}
                   onClick={() => setPreviewDevice('tablet')}
-                  style={{ fontSize: '12px', padding: '4px 10px', height: '28px' }}
+                  style={{ fontSize: '12px', padding: '4px 10px', height: '28px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                 >
-                  📱 Tablet (768px)
+                  <UiIcon name="tablet" size={13} /> Tablet (768px)
                 </button>
                 <button
                   type="button"
                   className={`btn btn-sm ${previewDevice === 'mobile' ? 'btn-primary' : ''}`}
                   onClick={() => setPreviewDevice('mobile')}
-                  style={{ fontSize: '12px', padding: '4px 10px', height: '28px' }}
+                  style={{ fontSize: '12px', padding: '4px 10px', height: '28px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                 >
-                  📲 Mobile (375px)
+                  <UiIcon name="mobile" size={13} /> Mobile (375px)
                 </button>
               </div>
 
@@ -1463,13 +1466,14 @@ export default function AdminCmsPage() {
                 <button
                   type="button"
                   className="btn btn-sm btn-primary"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                   onClick={() => {
                     saveHomepageConfig({ sections });
                     showToast('Homepage layout published successfully.');
                     setPreviewModalOpen(false);
                   }}
                 >
-                  💾 Publish & Close
+                  <UiIcon name="save" size={13} /> Publish &amp; Close
                 </button>
                 <button
                   type="button"

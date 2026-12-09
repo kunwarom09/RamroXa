@@ -6,6 +6,7 @@ import {
   fetchHomepageConfig
 } from '../services/homepageCms';
 import { parseVideoSource } from './admin/MediaPickerModal';
+import UiIcon from './UiIcon';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 const rs = (n) => 'रू ' + (n || 0).toLocaleString('en-US');
@@ -945,7 +946,11 @@ function VideoSection({ section, onNav }) {
                   {playing ? '⏸ Pause' : '▶ Play'}
                 </button>
                 <button className="hps-btn-outline" onClick={toggleMute} style={{ minWidth: '100px' }}>
-                  {muted ? '🔇 Unmute' : '🔊 Mute'}
+                  {muted ? (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><UiIcon name="mute" size={14} /> Unmute</span>
+                  ) : (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><UiIcon name="volume" size={14} /> Mute</span>
+                  )}
                 </button>
               </>
             )}

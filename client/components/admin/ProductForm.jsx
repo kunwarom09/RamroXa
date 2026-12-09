@@ -21,6 +21,7 @@ const defaultFormData = {
   price: '',
   mrp: '',
   cost: '',
+  stock: 0,
   description: '',
   featured: false,
   trending: false,
@@ -29,25 +30,7 @@ const defaultFormData = {
   images: []
 };
 
-const defaultVariantGroups = [
-  {
-    id: 'vg_1',
-    name: 'Size',
-    sizeType: 'UK Shoe Size',
-    values: [
-      {
-        id: 'val_1',
-        name: '',
-        amount: '',
-        image: '',
-        stock: 0,
-        sku: '',
-        status: 'Draft',
-        subsets: []
-      }
-    ]
-  }
-];
+const defaultVariantGroups = [];
 
 const shortCode = (s) => String(s || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase();
 const UK_SHOE_SIZES = ['UK 3', 'UK 4', 'UK 5', 'UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11', 'UK 12', 'UK 13'];
@@ -92,6 +75,8 @@ export default function ProductForm({ productId = null }) {
 
   const [formData, setFormData] = useState(defaultFormData);
   const [variantGroups, setVariantGroups] = useState(defaultVariantGroups);
+  const [standaloneColours, setStandaloneColours] = useState([]);
+  const [customColourInput, setCustomColourInput] = useState('');
 
   // Image Studio state
   const [editingImageIdx, setEditingImageIdx] = useState(null);
@@ -111,8 +96,10 @@ export default function ProductForm({ productId = null }) {
 
   const handleSaveEditedVariantImage = (editedUrl) => {
     if (!editingVariantTarget) return;
-    const { vgIdx, valIdx, subIdx } = editingVariantTarget;
-    if (subIdx !== null && subIdx !== undefined) {
+    const { vgIdx, valIdx, subIdx, standaloneColIdx } = editingVariantTarget;
+    if (standaloneColIdx !== null && standaloneColIdx !== undefined) {
+      handleUpdateStandaloneColour(standaloneColIdx, { image: editedUrl });
+    } else if (subIdx !== null && subIdx !== undefined) {
       handleUpdateSubset(vgIdx, valIdx, subIdx, { image: editedUrl });
     } else {
       handleUpdateValue(vgIdx, valIdx, { image: editedUrl });
@@ -137,6 +124,7 @@ export default function ProductForm({ productId = null }) {
       setEditingProd(null);
       setFormData(defaultFormData);
       setVariantGroups(defaultVariantGroups);
+      setStandaloneColours([]);
 
       try {
         const catRes = await api.get('/api/categories');
@@ -171,27 +159,6 @@ export default function ProductForm({ productId = null }) {
             }
           }
 
-          setFormData({
-            name: target.name || '',
-            slug: target.slug || '',
-            sku: target.sku || '',
-            brand: target.brand || 'Hipshade',
-            categoryId: resolvedCategoryId,
-            status: target.status || 'draft',
-            gender: target.gender || '',
-            season: target.season || '',
-            tags: Array.isArray(target.tags) ? target.tags.join(', ') : (target.tags || ''),
-            price: target.basePrice ? Math.round(target.basePrice / 100) : (target.price != null ? target.price : ''),
-            mrp: target.mrp ? Math.round(target.mrp / 100) : '',
-            cost: target.cost ? Math.round(target.cost / 100) : '',
-            description: target.description || '',
-            featured: !!labels.featured,
-            trending: !!labels.trending,
-            newArrival: !!labels.newArrival,
-            bestSelling: !!labels.bestSelling,
-            images: Array.isArray(target.images) ? target.images : []
-          });
-
           // Populate variant groups from existing variants directly from by-ID endpoint
           let allTargetVars = [];
           if (target.allVariants && target.allVariants.length) {
@@ -205,8 +172,50 @@ export default function ProductForm({ productId = null }) {
             });
           }
 
+          const isInternalDefaultVariant = (v) =>
+            !v.parentVariantId &&
+            String(v.name || '').trim().toLowerCase() === 'default' &&
+            (!v.options || Object.keys(v.options).length === 0);
+
+          const isStandaloneColourVariant = (v) => {
+            if (v.parentVariantId) return false;
+            const hasSize = !!(v.options?.Size || v.options?.size || v.options?.['UK Size']);
+            const hasColour = !!(v.options?.Colour || v.options?.colour || v.options?.Color || v.options?.color || /^(Colour|Color)\s*:/i.test(v.name || ''));
+            return !hasSize && hasColour;
+          };
+
+          const defaultOnlyStock =
+            allTargetVars.length === 1 && isInternalDefaultVariant(allTargetVars[0])
+              ? (allTargetVars[0].availableStock !== undefined
+                  ? allTargetVars[0].availableStock
+                  : (allTargetVars[0].stock !== undefined ? allTargetVars[0].stock : 0))
+              : (target.totalStock ?? target.availableStock ?? 0);
+
+          setFormData({
+            name: target.name || '',
+            slug: target.slug || '',
+            sku: target.sku || '',
+            brand: target.brand || 'Hipshade',
+            categoryId: resolvedCategoryId,
+            status: target.status || 'draft',
+            gender: target.gender || '',
+            season: target.season || '',
+            tags: Array.isArray(target.tags) ? target.tags.join(', ') : (target.tags || ''),
+            price: target.basePrice ? Math.round(target.basePrice / 100) : (target.price != null ? target.price : ''),
+            mrp: target.mrp ? Math.round(target.mrp / 100) : '',
+            cost: target.cost ? Math.round(target.cost / 100) : '',
+            stock: defaultOnlyStock,
+            description: target.description || '',
+            featured: !!labels.featured,
+            trending: !!labels.trending,
+            newArrival: !!labels.newArrival,
+            bestSelling: !!labels.bestSelling,
+            images: Array.isArray(target.images) ? target.images : []
+          });
+
           if (allTargetVars.length > 0) {
-            const topVars = allTargetVars.filter((v) => !v.parentVariantId);
+            const topVars = allTargetVars.filter((v) => !v.parentVariantId && !isInternalDefaultVariant(v) && !isStandaloneColourVariant(v));
+            const colourOnlyVars = allTargetVars.filter((v) => isStandaloneColourVariant(v));
             const subVars = allTargetVars.filter((v) => !!v.parentVariantId);
             const subsByParent = {};
             subVars.forEach((sv) => {
@@ -256,7 +265,34 @@ export default function ProductForm({ productId = null }) {
                   })
                 }
               ]);
+            } else {
+              setVariantGroups([]);
             }
+            if (colourOnlyVars.length > 0 && topVars.length === 0) {
+              setStandaloneColours(
+                colourOnlyVars.map((cv) => {
+                  const cleanCol = String(cv.options?.Colour || cv.options?.colour || cv.options?.Color || cv.options?.color || cv.name || '')
+                    .replace(/^(Colour|Color)\s*:\s*/i, '')
+                    .trim();
+                  const matchedCol = COMMON_COLOURS.find((c) => c.name.toLowerCase() === cleanCol.toLowerCase());
+                  return {
+                    id: cv.id || String(cv._id),
+                    name: cleanCol,
+                    colorHex: cv.options?.colorHex || matchedCol?.hex || '#333333',
+                    amount: cv.price != null ? Math.round(cv.price / 100) : '',
+                    image: cv.image || '',
+                    stock: cv.availableStock !== undefined ? cv.availableStock : (cv.stock !== undefined ? cv.stock : 0),
+                    sku: cv.sku || '',
+                    status: cv.hidden ? 'Hidden' : (cv.published ? 'Published' : (cv.status === 'active' ? 'Published' : 'Draft'))
+                  };
+                })
+              );
+            } else {
+              setStandaloneColours([]);
+            }
+          } else {
+            setVariantGroups([]);
+            setStandaloneColours([]);
           }
         } else {
           // Creating a new product
@@ -559,7 +595,6 @@ export default function ProductForm({ productId = null }) {
       return next;
     });
   };
-
   const handleDeleteSubset = (vgIdx, valIdx, subIdx) => {
     setVariantGroups(prev => {
       const next = [...prev];
@@ -573,7 +608,6 @@ export default function ProductForm({ productId = null }) {
       return next;
     });
   };
-
   const handleUpdateSubset = (vgIdx, valIdx, subIdx, patch) => {
     setVariantGroups(prev => {
       const next = [...prev];
@@ -589,7 +623,6 @@ export default function ProductForm({ productId = null }) {
       return next;
     });
   };
-
   const handleToggleColourSubset = (vgIdx, valIdx, colObj) => {
     setVariantGroups(prev => {
       const next = [...prev];
@@ -624,6 +657,67 @@ export default function ProductForm({ productId = null }) {
       next[vgIdx] = vg;
       return next;
     });
+  };
+
+  const handleToggleStandaloneColour = (colObj) => {
+    setStandaloneColours((prev) => {
+      const existsIndex = prev.findIndex((c) => (c.name || '').trim().toLowerCase() === colObj.name.toLowerCase());
+      if (existsIndex >= 0) {
+        return prev.filter((_, i) => i !== existsIndex);
+      }
+      const masterSku = formData.sku || 'SKU';
+      const masterPrice = formData.price !== '' ? Number(formData.price) : '';
+      const shortCol = shortCode(colObj.name) || `C${prev.length + 1}`;
+      return [
+        ...prev,
+        {
+          id: 'col_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          name: colObj.name,
+          colorHex: colObj.hex || '#333333',
+          amount: masterPrice,
+          image: '',
+          stock: 0,
+          sku: `${masterSku}-${shortCol}`,
+          status: 'Published'
+        }
+      ];
+    });
+  };
+
+  const handleAddCustomStandaloneColour = () => {
+    const trimmed = customColourInput.trim();
+    if (!trimmed) return;
+    const matched = COMMON_COLOURS.find((c) => c.name.toLowerCase() === trimmed.toLowerCase());
+    setStandaloneColours((prev) => {
+      if (prev.some((c) => (c.name || '').trim().toLowerCase() === trimmed.toLowerCase())) {
+        return prev;
+      }
+      const masterSku = formData.sku || 'SKU';
+      const masterPrice = formData.price !== '' ? Number(formData.price) : '';
+      const shortCol = shortCode(trimmed) || `C${prev.length + 1}`;
+      return [
+        ...prev,
+        {
+          id: 'col_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          name: trimmed,
+          colorHex: matched?.hex || '#333333',
+          amount: masterPrice,
+          image: '',
+          stock: 0,
+          sku: `${masterSku}-${shortCol}`,
+          status: 'Published'
+        }
+      ];
+    });
+    setCustomColourInput('');
+  };
+
+  const handleUpdateStandaloneColour = (idx, patch) => {
+    setStandaloneColours((prev) => prev.map((c, i) => (i === idx ? { ...c, ...patch } : c)));
+  };
+
+  const handleDeleteStandaloneColour = (idx) => {
+    setStandaloneColours((prev) => prev.filter((_, i) => i !== idx));
   };
 
   // Category-based configuration helpers
@@ -674,15 +768,17 @@ export default function ProductForm({ productId = null }) {
   };
 
   // Total sellable combinations calculation
-  const totalCombinations = variantGroups.reduce((acc, vg) => {
-    return acc + (vg.values || []).reduce((vAcc, val) => {
-      if ((val.subsets || []).length > 0) {
-        const activeSubs = val.subsets.filter((s) => s.status !== 'Hidden').length;
-        return vAcc + activeSubs;
-      }
-      return vAcc + (val.status !== 'Hidden' ? 1 : 0);
-    }, 0);
-  }, 0);
+  const totalCombinations = variantGroups.length > 0
+    ? variantGroups.reduce((acc, vg) => {
+        return acc + (vg.values || []).reduce((vAcc, val) => {
+          if ((val.subsets || []).length > 0) {
+            const activeSubs = val.subsets.filter((s) => s.status !== 'Hidden').length;
+            return vAcc + activeSubs;
+          }
+          return vAcc + (val.status !== 'Hidden' ? 1 : 0);
+        }, 0);
+      }, 0)
+    : standaloneColours.filter((c) => c.status !== 'Hidden').length;
 
   const validateProductForm = () => {
     const errs = {};
@@ -751,6 +847,14 @@ export default function ProductForm({ productId = null }) {
       });
     });
 
+    if (variantGroups.length === 0 && standaloneColours.length > 0) {
+      standaloneColours.forEach((c) => {
+        if (c.name && c.name.trim()) {
+          allColoursSet.add(c.name.trim());
+        }
+      });
+    }
+
     if (allColoursSet.size > 0) {
       optionsMap['Colour'] = Array.from(allColoursSet);
     }
@@ -773,6 +877,8 @@ export default function ProductForm({ productId = null }) {
       basePrice: basePricePaisa,
       mrp: formData.mrp !== '' ? Math.round(Number(formData.mrp) * 100) : 0,
       cost: formData.cost !== '' ? Math.round(Number(formData.cost) * 100) : 0,
+      initialStock: Math.max(0, Number(formData.stock) || 0),
+      stock: Math.max(0, Number(formData.stock) || 0),
       description: formData.description.trim(),
       labels: {
         featured: !!formData.featured,
@@ -802,6 +908,10 @@ export default function ProductForm({ productId = null }) {
 
     variantGroups.forEach((vg, vgIndex) => {
       (vg.values || []).forEach((val, valIndex) => {
+        const cleanValName = String(val.name || '').replace(/^((Size|UK Size|Variant):\s*)+/gi, '').trim();
+        if (!cleanValName && (!val.subsets || val.subsets.length === 0)) {
+          return;
+        }
         const topAmount = val.amount !== '' && val.amount != null ? Number(val.amount) : masterPrice;
         const topPricePaisa = Math.round(topAmount * 100);
 
@@ -815,7 +925,6 @@ export default function ProductForm({ productId = null }) {
         usedLocalSkus.add(candidateValSku);
         valSku = candidateValSku;
 
-        const cleanValName = String(val.name || '').replace(/^((Size|UK Size|Variant):\s*)+/gi, '').trim();
         const valCap = val.capacity ? formatBagCapacity(val.capacity) : null;
 
         const subList = (val.subsets || []).map((sub, subIndex) => {
@@ -877,6 +986,44 @@ export default function ProductForm({ productId = null }) {
         });
       });
     });
+
+    if (newVariants.length === 0 && standaloneColours.length > 0) {
+      standaloneColours.forEach((col, colIndex) => {
+        const cleanColName = String(col.name || '').replace(/^(Colour|Color)\s*:\s*/i, '').trim();
+        if (!cleanColName) return;
+        const colAmount = col.amount !== '' && col.amount != null ? Number(col.amount) : masterPrice;
+        const colPricePaisa = Math.round(colAmount * 100);
+        const isHidden = col.status === 'Hidden';
+
+        let colSku = (col.sku && col.sku.trim()) || `${cleanMasterSku}-${shortCode(cleanColName) || `C${colIndex + 1}`}`;
+        let candidateColSku = colSku.toUpperCase();
+        let colCounter = 1;
+        while (usedLocalSkus.has(candidateColSku)) {
+          colCounter++;
+          candidateColSku = `${colSku}-${colCounter}`.toUpperCase();
+        }
+        usedLocalSkus.add(candidateColSku);
+        colSku = candidateColSku;
+
+        newVariants.push({
+          id: col.id,
+          name: `Colour: ${cleanColName}`,
+          sku: colSku,
+          options: {
+            Colour: cleanColName,
+            colorHex: col.colorHex || '#333333'
+          },
+          price: colPricePaisa,
+          amount: colPricePaisa,
+          stock: Number(col.stock) || 0,
+          image: col.image || '',
+          status: isHidden ? 'hidden' : (shouldPublish ? (col.status === 'Published' ? 'active' : 'draft') : 'draft'),
+          published: shouldPublish ? !isHidden && col.status === 'Published' : false,
+          hidden: isHidden,
+          subVariants: []
+        });
+      });
+    }
 
     try {
       const apiPayload = {
@@ -1285,7 +1432,7 @@ export default function ProductForm({ productId = null }) {
             type="file"
             ref={fileInputRef}
             multiple
-            accept="image/*"
+            accept="image/*,.heic,.heif"
             style={{ display: 'none' }}
             onChange={handleBatchImageUpload}
           />
@@ -1433,6 +1580,19 @@ export default function ProductForm({ productId = null }) {
               />
             </div>
           </div>
+
+          {variantGroups.length === 0 && standaloneColours.length === 0 && (
+            <div className="field" style={{ marginTop: '14px', maxWidth: '240px' }}>
+              <label>Stock Quantity</label>
+              <input
+                type="number"
+                min="0"
+                value={formData.stock ?? 0}
+                onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
+                placeholder="0"
+              />
+            </div>
+          )}
           
           {calcParts.length > 0 && (
             <div className="calc-line">
@@ -1838,6 +1998,239 @@ export default function ProductForm({ productId = null }) {
               </button>
             </div>
           ))}
+
+          {variantGroups.length === 0 && (
+            <div
+              style={{
+                border: '1px solid var(--border)',
+                borderRadius: '10px',
+                padding: '16px',
+                background: 'var(--muted, #fafafa)',
+                marginBottom: '12px'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
+                <div>
+                  <div style={{ fontSize: '13.5px', fontWeight: 600 }}>
+                    Product Colours <span style={{ fontWeight: 400, color: 'var(--muted-foreground)', fontSize: '12px' }}>(No size variants selected)</span>
+                  </div>
+                  <div style={{ fontSize: '12px', color: 'var(--muted-foreground)', marginTop: '2px' }}>
+                    Click colours below to toggle them for this product (ideal for sunglasses, caps, and accessories).
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+                {COMMON_COLOURS.map((col) => {
+                  const isSelected = standaloneColours.some((c) => (c.name || '').trim().toLowerCase() === col.name.toLowerCase());
+                  return (
+                    <button
+                      key={col.name}
+                      type="button"
+                      className={`btn btn-sm ${isSelected ? 'btn-primary' : ''}`}
+                      onClick={() => handleToggleStandaloneColour(col)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '4px 10px',
+                        fontSize: '12px',
+                        fontWeight: isSelected ? 600 : 400,
+                        borderRadius: '6px'
+                      }}
+                      title={col.name}
+                    >
+                      <span
+                        style={{
+                          width: '12px',
+                          height: '12px',
+                          borderRadius: '50%',
+                          backgroundColor: col.hex,
+                          border: isSelected
+                            ? '1.5px solid rgba(255,255,255,0.75)'
+                            : (col.border || col.hex.toLowerCase() === '#ffffff' ? '1px solid #888' : '1px solid rgba(0,0,0,0.25)'),
+                          flexShrink: 0,
+                          display: 'inline-block'
+                        }}
+                      />
+                      <span>{col.name}</span>
+                      {isSelected && <span style={{ fontSize: '10px', opacity: 0.85 }}>✓</span>}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', maxWidth: '340px', marginBottom: standaloneColours.length > 0 ? '14px' : '0' }}>
+                <input
+                  type="text"
+                  value={customColourInput}
+                  onChange={(e) => setCustomColourInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddCustomStandaloneColour();
+                    }
+                  }}
+                  placeholder="Custom colour (e.g. Tortoise, Gold)"
+                  style={{ flex: 1, height: '32px', fontSize: '12.5px', padding: '0 10px', borderRadius: '6px', border: '1px solid var(--border)' }}
+                />
+                <button type="button" className="btn btn-sm" onClick={handleAddCustomStandaloneColour}>
+                  + Add
+                </button>
+              </div>
+
+              {standaloneColours.length > 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '8px' }}>
+                  {standaloneColours.map((col, colIdx) => {
+                    const matchedCol = COMMON_COLOURS.find((c) => c.name.toLowerCase() === (col.name || '').trim().toLowerCase());
+                    const swatchHex = col.colorHex || matchedCol?.hex || '#333333';
+                    return (
+                      <div
+                        key={col.id || colIdx}
+                        style={{
+                          padding: '12px 14px',
+                          borderRadius: '8px',
+                          border: '1px solid var(--border, #e5e7eb)',
+                          background: '#fff',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '10px'
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 180px', minWidth: '150px' }}>
+                            <span
+                              style={{
+                                width: '16px',
+                                height: '16px',
+                                borderRadius: '50%',
+                                backgroundColor: swatchHex,
+                                border: swatchHex.toLowerCase() === '#ffffff' ? '1px solid #999' : '1px solid rgba(0,0,0,0.2)',
+                                flexShrink: 0
+                              }}
+                            />
+                            <input
+                              type="text"
+                              placeholder="Colour name"
+                              value={col.name || ''}
+                              onChange={(e) => {
+                                const newName = e.target.value;
+                                const found = COMMON_COLOURS.find((c) => c.name.toLowerCase() === newName.trim().toLowerCase());
+                                handleUpdateStandaloneColour(colIdx, {
+                                  name: newName,
+                                  ...(found ? { colorHex: found.hex } : {})
+                                });
+                              }}
+                              style={{
+                                width: '100%',
+                                height: '34px',
+                                padding: '0 10px',
+                                borderRadius: '6px',
+                                border: '1px solid var(--border, #d1d5db)',
+                                fontSize: '13px',
+                                fontWeight: 500
+                              }}
+                            />
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flex: '0 1 150px' }}>
+                            <span style={{ fontSize: '11.5px', color: 'var(--muted-foreground)', whiteSpace: 'nowrap' }}>Price:</span>
+                            <input
+                              type="number"
+                              placeholder={`NPR (${formData.price || 'Master'})`}
+                              value={col.amount !== undefined && col.amount !== null ? col.amount : ''}
+                              onChange={(e) => handleUpdateStandaloneColour(colIdx, { amount: e.target.value })}
+                              style={{
+                                width: '100px',
+                                height: '34px',
+                                padding: '0 8px',
+                                borderRadius: '6px',
+                                border: '1px solid var(--border, #d1d5db)',
+                                fontSize: '13px'
+                              }}
+                            />
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flex: '0 1 120px' }}>
+                            <span style={{ fontSize: '11.5px', color: 'var(--muted-foreground)', whiteSpace: 'nowrap' }}>Stock:</span>
+                            <input
+                              type="number"
+                              min="0"
+                              placeholder="0"
+                              value={col.stock !== undefined ? col.stock : 0}
+                              onChange={(e) => handleUpdateStandaloneColour(colIdx, { stock: e.target.value })}
+                              style={{
+                                width: '74px',
+                                height: '34px',
+                                padding: '0 8px',
+                                borderRadius: '6px',
+                                border: '1px solid var(--border, #d1d5db)',
+                                fontSize: '13px'
+                              }}
+                            />
+                          </div>
+
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            onClick={() => handleDeleteStandaloneColour(colIdx)}
+                            title="Remove Colour"
+                            style={{ marginLeft: 'auto', flexShrink: 0 }}
+                          >
+                            <Icon name="close" size={14} />
+                          </button>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                          <div style={{ flex: '1 1 200px' }}>
+                            <VariantImageUploader
+                              value={col.image || ''}
+                              onChange={(imgUrl) => handleUpdateStandaloneColour(colIdx, { image: imgUrl })}
+                              onOpenStudio={col.image ? () => setEditingVariantTarget({ standaloneColIdx: colIdx, image: { url: col.image } }) : null}
+                              onPickFromProduct={formData.images && formData.images.length > 0 ? (url) => handleUpdateStandaloneColour(colIdx, { image: url }) : null}
+                              productImages={formData.images}
+                            />
+                          </div>
+
+                          <input
+                            type="text"
+                            placeholder="SKU"
+                            value={col.sku || ''}
+                            onChange={(e) => handleUpdateStandaloneColour(colIdx, { sku: e.target.value })}
+                            style={{
+                              flex: '1 1 160px',
+                              height: '34px',
+                              padding: '0 10px',
+                              borderRadius: '6px',
+                              border: '1px solid var(--border, #d1d5db)',
+                              fontSize: '12.5px'
+                            }}
+                          />
+
+                          <select
+                            value={col.status || 'Published'}
+                            onChange={(e) => handleUpdateStandaloneColour(colIdx, { status: e.target.value })}
+                            style={{
+                              height: '34px',
+                              padding: '0 10px',
+                              borderRadius: '6px',
+                              border: '1px solid var(--border, #d1d5db)',
+                              fontSize: '12.5px',
+                              background: '#fff'
+                            }}
+                          >
+                            <option value="Draft">Draft</option>
+                            <option value="Published">Published</option>
+                            <option value="Hidden">Hidden</option>
+                          </select>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
           <button
             type="button"

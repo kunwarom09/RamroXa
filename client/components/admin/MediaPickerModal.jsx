@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import Icon from './Icons';
+import UiIcon from '../UiIcon';
 import {
   getMediaLibrary,
   uploadMediaFile,
@@ -264,7 +265,7 @@ export function MediaPickerModal({ isOpen, onClose, onSelect, title = 'Choose Im
                               borderRadius: '3px',
                               letterSpacing: '0.02em'
                             }}>
-                              🎬 VIDEO
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><UiIcon name="video" size={11} /> VIDEO</span>
                             </span>
                           )}
                         </div>
@@ -455,7 +456,7 @@ export function ImagePickerField({ label, value, onChange, placeholder = 'No ima
               style={{ fontSize: '11px', height: '24px', padding: '0 8px' }}
               onClick={() => setModalOpen(true)}
             >
-              🖼 Choose from Library / Upload
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><UiIcon name="image" size={12} /> Choose from Library / Upload</span>
             </button>
             {value && (
               <button
@@ -498,22 +499,22 @@ export function VideoPickerField({
 
   const presets = [
     {
-      name: '🎬 Local Brand Video',
+      name: 'Local Brand Video',
       url: '/videos/hipshade-brand-video.mp4',
       poster: '/assets/59a3737ee018272f.q.jpg'
     },
     {
-      name: '🏃 Everyday Motion MP4',
+      name: 'Everyday Motion MP4',
       url: '/videos/sample-video.mp4',
       poster: '/assets/98eab38550301ca9.q.jpg'
     },
     {
-      name: '👟 Fashion & Sneakers (YouTube)',
+      name: 'Fashion & Sneakers (YouTube)',
       url: 'https://www.youtube.com/watch?v=nwtw4FwH7d0',
       poster: '/assets/98eab38550301ca9.q.jpg'
     },
     {
-      name: '✨ Modern Apparel Showcase (YouTube)',
+      name: 'Modern Apparel Showcase (YouTube)',
       url: 'https://www.youtube.com/watch?v=Fj-y57K4zjg',
       poster: '/assets/44312e50fe56c782.q.jpg'
     }
@@ -594,7 +595,7 @@ export function VideoPickerField({
             style={{ whiteSpace: 'nowrap' }}
             onClick={() => setModalOpen(true)}
           >
-            🎬 Media Library
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><UiIcon name="video" size={13} /> Media Library</span>
           </button>
           {value && (
             <button
@@ -620,7 +621,7 @@ export function VideoPickerField({
 
         {/* Video Presets Row */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '11px', color: 'var(--muted-foreground)', fontWeight: 600 }}>⚡ Presets:</span>
+          <span style={{ fontSize: '11px', color: 'var(--muted-foreground)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}><UiIcon name="zap" size={12} /> Presets:</span>
           {presets.map((pr, idx) => (
             <button
               key={idx}
@@ -692,11 +693,11 @@ export function VideoPickerField({
                 fontSize: '11px',
                 color: 'var(--muted-foreground)'
               }}>
-                <span>🎬 Preview Source: <code style={{ color: '#fff' }}>{value.length > 50 ? value.slice(0, 47) + '...' : value}</code></span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><UiIcon name="video" size={12} /> Preview Source: <code style={{ color: '#fff' }}>{value.length > 50 ? value.slice(0, 47) + '...' : value}</code></span>
                 {isEmbed ? (
                   <span style={{ color: '#10b981', fontWeight: 600 }}>✓ {videoSource.type === 'youtube' ? 'YouTube' : 'Vimeo'} Embed Connected</span>
                 ) : loadError ? (
-                  <span style={{ color: '#ef4444', fontWeight: 600 }}>⚠️ {loadError}</span>
+                  <span style={{ color: '#ef4444', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}><UiIcon name="alert" size={12} /> {loadError}</span>
                 ) : (
                   <span style={{ color: '#10b981', fontWeight: 600 }}>✓ Video Preview Ready</span>
                 )}
@@ -733,7 +734,7 @@ export function VideoPickerField({
                       if (onPosterChange) onPosterChange('/assets/59a3737ee018272f.q.jpg');
                     }}
                   >
-                    ✨ Use Official Brand Video (/videos/hipshade-brand-video.mp4)
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><UiIcon name="sparkles" size={12} /> Use Official Brand Video (/videos/hipshade-brand-video.mp4)</span>
                   </button>
                 </div>
               )}
@@ -748,7 +749,7 @@ export function VideoPickerField({
             background: 'var(--canvas)',
             color: 'var(--muted-foreground)'
           }}>
-            <div style={{ fontSize: '22px', marginBottom: '4px' }}>🎬</div>
+            <div style={{ marginBottom: '6px' }}><UiIcon name="video" size={22} /></div>
             <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--primary)' }}>No Video Uploaded</div>
             <div style={{ fontSize: '12px', marginTop: '2px' }}>
               Upload a .mp4 file, select from Media Library, or click a Preset above to preview here.

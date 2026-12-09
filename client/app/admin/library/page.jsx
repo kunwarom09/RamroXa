@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import Icon from '../../../components/admin/Icons';
+import UiIcon from '../../../components/UiIcon';
 import {
   getMediaLibrary,
   uploadMediaFile,
@@ -149,9 +150,9 @@ export default function MediaLibraryPage() {
               type="button"
               className={`btn btn-sm ${filterCategory === cat ? 'btn-primary' : ''}`}
               onClick={() => setFilterCategory(cat)}
-              style={{ textTransform: 'capitalize' }}
+              style={{ textTransform: 'capitalize', display: 'inline-flex', alignItems: 'center', gap: 5 }}
             >
-              {cat === 'Videos' ? '🎬 Videos' : cat}
+              {cat === 'Videos' ? <><UiIcon name="video" size={13} /> Videos</> : cat}
             </button>
           ))}
         </div>
@@ -282,7 +283,7 @@ export default function MediaLibraryPage() {
                       padding: '2px 6px',
                       borderRadius: '4px'
                     }}>
-                      {isVid ? '🎬 Video' : (item.category || 'Media')}
+                      {isVid ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><UiIcon name="video" size={11} /> Video</span> : (item.category || 'Media')}
                     </span>
                   </div>
 
