@@ -63,13 +63,29 @@ export function formatDateTime(dateInput) {
   return timeStr ? `${dateStr} ${timeStr}` : dateStr;
 }
 
+export function resolveMediaUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (
+    trimmed.startsWith('https://drive.google.com/') ||
+    trimmed.startsWith('https://lh3.googleusercontent.com/')
+  ) {
+    return `/api/media-proxy?url=${encodeURIComponent(trimmed)}`;
+  }
+  return trimmed;
+}
+
 export function getProductThumbnail(p) {
   if (!p) return '/assets/98eab38550301ca9.q.jpg';
   if (p.images && p.images.length) {
     const featured = p.images.find(img => img.isFeatured) || p.images[0];
-    if (featured && (featured.url || featured.src)) return featured.url || featured.src;
+    if (featured && (featured.url || featured.src)) return resolveMediaUrl(featured.url || featured.src);
   }
-  if (p.img1) return p.img1.startsWith('http') || p.img1.startsWith('/') ? p.img1 : `/assets/${p.img1}.q.jpg`;
+  if (p.img1) {
+    const raw = p.img1.startsWith('http') || p.img1.startsWith('/') ? p.img1 : `/assets/${p.img1}.q.jpg`;
+    return resolveMediaUrl(raw);
+  }
   return '/assets/98eab38550301ca9.q.jpg';
 }
 

@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import { transformImage } from '../../services/imageProcessor';
+import { resolveMediaUrl } from '../../services/formatters';
 
 const CROP_RATIOS = [
   { id: 'free', label: 'Free', ratio: null },
@@ -35,7 +36,7 @@ export default function ImageEditorModal({ image, onSave, onClose }) {
     if (!image?.url) return;
     setProcessing(true);
     try {
-      const res = await transformImage(image.url, {
+      const res = await transformImage(resolveMediaUrl(image.url), {
         rotation: rot,
         flipH: fH,
         flipV: fV,
@@ -222,7 +223,7 @@ export default function ImageEditorModal({ image, onSave, onClose }) {
     if (cropMode && image?.url) {
       setProcessing(true);
       try {
-        const res = await transformImage(image.url, {
+        const res = await transformImage(resolveMediaUrl(image.url), {
           rotation,
           flipH,
           flipV,

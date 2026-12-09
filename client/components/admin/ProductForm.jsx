@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
-import { money, slugify } from '../../services/formatters';
+import { money, slugify, resolveMediaUrl } from '../../services/formatters';
 import { api } from '../../services/apiClient';
 import { convertToWebP } from '../../services/imageProcessor';
 import Icon from './Icons';
@@ -1470,7 +1470,7 @@ export default function ProductForm({ productId = null }) {
                     }}
                   >
                     <img
-                      src={img.url}
+                      src={resolveMediaUrl(img.url)}
                       alt={img.alt || 'Product thumbnail'}
                       style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
                     />
@@ -2302,7 +2302,7 @@ function VariantImageUploader({ value, onChange, onOpenStudio }) {
         <span style={{ fontSize: '11px', color: 'var(--muted-foreground)' }}>Processing WebP...</span>
       ) : value ? (
         <>
-          <img src={value} alt="Variant" className="variant-img-thumb" />
+          <img src={resolveMediaUrl(value)} alt="Variant" className="variant-img-thumb" />
           <div className="variant-img-actions">
             {onOpenStudio && (
               <button

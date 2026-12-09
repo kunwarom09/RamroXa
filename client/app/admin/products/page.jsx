@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { money, slugify, getProductThumbnail } from '../../../services/formatters';
 import { api } from '../../../services/apiClient';
 import Icon from '../../../components/admin/Icons';
+import BulkProductImportModal from '../../../components/admin/BulkProductImportModal';
 
 function getPageNumbers(currentPage, totalPages) {
   if (!totalPages || totalPages <= 0) return [1];
@@ -74,6 +75,7 @@ function AdminProductsListContent() {
   const [showTagModal, setShowTagModal] = useState(false);
   const [selectedTagsForBulk, setSelectedTagsForBulk] = useState([]);
   const [newTagInput, setNewTagInput] = useState('');
+  const [showBulkImportModal, setShowBulkImportModal] = useState(false);
 
   const isFirstSearchRef = useRef(true);
 
@@ -528,6 +530,9 @@ function AdminProductsListContent() {
           <option value="archived">Archived</option>
         </select>
         <div className="spacer" />
+        <button className="btn" onClick={() => setShowBulkImportModal(true)} title="Bulk import products from CSV or JSON">
+          + Bulk Import (CSV / JSON)
+        </button>
         <button className="btn" onClick={exportCsv} title="Export all filtered products to CSV">
           <Icon name="download" size={15} /> Export CSV
         </button>
@@ -901,6 +906,16 @@ function AdminProductsListContent() {
           </button>
         </div>
       </div>
+
+      <BulkProductImportModal
+        isOpen={showBulkImportModal}
+        onClose={() => setShowBulkImportModal(false)}
+        categories={categories}
+        onSuccess={(data) => {
+          showToast(`Imported ${data.createdCount} product(s) successfully`);
+          loadData(1, limit, search, categoryFilter, statusFilter);
+        }}
+      />
     </div>
   );
 }

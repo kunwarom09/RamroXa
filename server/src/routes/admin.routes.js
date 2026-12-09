@@ -9,6 +9,7 @@ import {
   listProductTags,
   getProduct,
   createProduct,
+  bulkImportProducts,
   updateProduct,
   deleteProduct,
   purgeProducts,
@@ -97,6 +98,7 @@ router.post('/products/populate', populateProducts);
 router.get('/products/tags', listProductTags);
 router.get('/products', listProducts);
 router.post('/products', createProduct);
+router.post('/products/bulk-import', bulkImportProducts);
 router.get('/products/:id', getProduct);
 router.put('/products/:id', updateProduct);
 router.patch('/products/:id', updateProduct);

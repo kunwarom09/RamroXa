@@ -9,6 +9,7 @@ import { loadHomepageConfig } from '../services/homepageCms';
 import HipshadeReceiptModal from './admin/HipshadeReceiptModal';
 import { downloadReceiptPdf } from '../services/hipshadeReceiptService';
 import { BAG_CAPACITY_CONFIG, BAG_SIZE_KEYS, formatBagCapacity } from '../config/bagCapacityConfig';
+import { resolveMediaUrl } from '../services/formatters';
 import UiIcon from './UiIcon';
 
 const DEFAULT_CATALOG = [];
@@ -533,11 +534,11 @@ const formatBannerUrl = (url) => {
   return `/assets/${s}.q.jpg`;
 };
 const img = (h) => {
-  if (!h) return "url('/assets/98eab38550301ca9.q.jpg') 50% 20% / cover no-repeat";
+  if (!h) return "url('/assets/98eab38550301ca9.q.jpg') center / cover no-repeat";
   if (String(h).startsWith('http') || String(h).startsWith('/') || String(h).startsWith('data:')) {
-    return `url('${h}') 50% 20% / cover no-repeat`;
+    return `url('${resolveMediaUrl(h)}') center / cover no-repeat`;
   }
-  return `url('/assets/${h}.q.jpg') 50% 20% / cover no-repeat`;
+  return `url('/assets/${h}.q.jpg') center / cover no-repeat`;
 };
 const font = { fontFamily: "'Geist', -apple-system, BlinkMacSystemFont, sans-serif" };
 const pillBtn = (dark) => ({ ...font, fontSize: 14, letterSpacing: 1, background: dark ? '#000' : '#fff', color: dark ? '#fff' : '#000', border: '1px solid #000', borderRadius: 999, padding: '14px 28px', cursor: 'pointer' });
@@ -2574,8 +2575,8 @@ export default class StoreApp extends React.Component {
       items.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
     }
 
-    // 6. Pagination (30 items per page)
-    const PAGE_SIZE = 30;
+    // 6. Pagination (32 items per page)
+    const PAGE_SIZE = 32;
     const totalItems = items.length;
     const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
     const currentPage = Math.min(Math.max(1, statePage), totalPages);
@@ -3298,7 +3299,7 @@ export default class StoreApp extends React.Component {
                       const { sizes: pSizes, colours: pColours } = getProductCardVariants(p);
                       return (
                         <div key={p.idx} onClick={() => this.openProduct(p.idx)} className="hipshade-product-card">
-                          <div className="hipshade-product-img-wrap" style={{ background: img(p.img1), backgroundColor: '#eee', position: 'relative' }}>
+                          <div className="hipshade-product-img-wrap" style={{ background: img(p.img1), backgroundColor: '#f6f6f6', position: 'relative' }}>
                             <span className={`hipshade-product-tag-badge ${best ? 'best-seller' : 'new'}`}>
                               {best ? '★ Best seller' : (p.tag || '✦ New')}
                             </span>
@@ -3566,7 +3567,7 @@ export default class StoreApp extends React.Component {
       p.img2,
       ...(p.images || []).map(im => typeof im === 'string' ? im : im?.url),
       ...allVariantImages
-    ].filter(Boolean);
+    ].filter(Boolean).map(u => resolveMediaUrl(u));
     const thumbs = Array.from(new Set(rawThumbs));
     const activeImg = thumbs[selImg] || activeVarImage || p.img1;
     const discountPct = p.compare > p.price ? Math.round((1 - p.price / p.compare) * 100) : 0;
@@ -3632,25 +3633,26 @@ export default class StoreApp extends React.Component {
 
         <div className="hipshade-detail-grid">
           {/* Left Column: Images */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
             <div
               role="img"
               aria-label={`${p.name} in ${currentColor || 'Default'} - Primary View`}
               style={{
-                aspectRatio: '368/420',
+                aspectRatio: '1/1',
                 width: '100%',
-                maxHeight: 520,
+                maxHeight: 580,
                 borderRadius: 12,
                 background: img(activeImg),
-                backgroundColor: '#eee',
+                backgroundColor: '#f6f6f6',
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
+                backgroundRepeat: 'no-repeat',
                 position: 'relative',
                 overflow: 'hidden'
               }}
             >
               <img
-                src={activeImg}
+                src={resolveMediaUrl(activeImg)}
                 alt={`${p.name} - ${currentColor || 'Default'} View`}
                 style={{ position: 'absolute', width: 1, height: 1, opacity: 0, pointerEvents: 'none' }}
               />
@@ -3675,14 +3677,15 @@ export default class StoreApp extends React.Component {
                     role="img"
                     aria-label={`${p.name} thumbnail ${i + 1}`}
                     style={{
-                      width: 68,
-                      height: 78,
+                      width: 72,
+                      height: 72,
                       borderRadius: 8,
                       border: i === selImg ? '2px solid #000' : '1px solid #ddd',
                       background: img(t),
-                      backgroundColor: '#eee',
+                      backgroundColor: '#f6f6f6',
                       backgroundSize: 'cover',
                       backgroundPosition: 'center',
+                      backgroundRepeat: 'no-repeat',
                       cursor: 'pointer',
                       flexShrink: 0
                     }}
@@ -3693,7 +3696,7 @@ export default class StoreApp extends React.Component {
           </div>
 
           {/* Right Column: Details & Actions */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div style={{ fontSize: 11, letterSpacing: 3, color: '#888', textTransform: 'uppercase' }}>
                 {p.tag || 'BEST SELLER'}
@@ -4293,7 +4296,7 @@ export default class StoreApp extends React.Component {
             </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--mute, #737373)', background: 'var(--smoke, #f5f5f5)', padding: '6px 14px', borderRadius: 999, border: '1px solid var(--line, #e5e5e5)' }}>
-            <span style={{ color: '#16a34a', fontWeight: 700 }}>✓</span>
+            <img src="/assets/check-green.png" alt="" style={{ width: 15, height: 15, objectFit: 'contain', flexShrink: 0 }} />
             <span>Verified Buyer Reviews</span>
           </div>
         </div>
@@ -4356,8 +4359,9 @@ export default class StoreApp extends React.Component {
                 <div className="hps-review-card-header">
                   <div style={{ display: 'flex', gap: 2 }}>{renderStars(rev.rating || 5, 14)}</div>
                   {rev.verifiedPurchase && (
-                    <span className="hps-review-verified-badge">
-                      ✓ Verified
+                    <span className="hps-review-verified-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      <img src="/assets/check-green.png" alt="" style={{ width: 13, height: 13, objectFit: 'contain' }} />
+                      Verified
                     </span>
                   )}
                 </div>
@@ -4464,12 +4468,13 @@ export default class StoreApp extends React.Component {
           }}>
             {reviewTarget.image && (
               <img
-                src={reviewTarget.image}
+                src={resolveMediaUrl(reviewTarget.image)}
                 alt={reviewTarget.name}
                 style={{
                   width: 50,
                   height: 62,
-                  objectFit: 'cover',
+                  objectFit: 'contain',
+                  backgroundColor: '#f6f6f6',
                   borderRadius: 6,
                   border: '1px solid #e5e7eb',
                   flexShrink: 0
@@ -4705,7 +4710,7 @@ export default class StoreApp extends React.Component {
                 <div key={item.id || item.slug || idx} className="hipshade-product-card" style={{ display: 'flex', flexDirection: 'column' }}>
                   <div
                     className="hipshade-product-img-wrap"
-                    style={{ background: img(imgSrc), backgroundColor: '#eee', cursor: 'pointer', position: 'relative' }}
+                    style={{ background: img(imgSrc), backgroundColor: '#f6f6f6', cursor: 'pointer', position: 'relative' }}
                     onClick={() => {
                       const catIdx = cat.findIndex(p => p.slug === item.slug || p.id === item.id || p.name === item.name);
                       if (catIdx >= 0) this.openProduct(catIdx);
@@ -4950,9 +4955,9 @@ export default class StoreApp extends React.Component {
               PROCEED TO CHECKOUT &rarr;
             </button>
             <div style={{ marginTop: 20, borderTop: '1px solid #e5e5e5', paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12, color: '#777' }}>
-              <span>✓ Pay via Cash on Delivery, eSewa, or Fonepay</span>
-              <span>✓ 100% genuine guaranteed garments</span>
-              <span>✓ Delivery in 2–4 business days</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><img src="/assets/check-green.png" alt="" style={{ width: 13, height: 13, objectFit: 'contain' }} /> Pay via Cash on Delivery, eSewa, or Fonepay</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><img src="/assets/check-green.png" alt="" style={{ width: 13, height: 13, objectFit: 'contain' }} /> 100% genuine guaranteed items</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><img src="/assets/check-green.png" alt="" style={{ width: 13, height: 13, objectFit: 'contain' }} /> Delivery in 2–4 business days</span>
             </div>
           </div>
         </div>
@@ -5146,8 +5151,8 @@ export default class StoreApp extends React.Component {
                 const itemImg = it.img || it.image || p.img1 || p.img || (p.images && (p.images.find(img => img.isFeatured)?.url || p.images[0]?.url || (typeof p.images[0] === 'string' ? p.images[0] : null))) || '/assets/ea97fe30fd8d1dfc.q.jpg';
                 return (
                   <div key={idx} style={{ display: 'flex', gap: 12, alignItems: 'center', fontSize: 13 }}>
-                    <div style={{ width: 44, height: 54, borderRadius: 6, overflow: 'hidden', background: '#eee', flexShrink: 0 }}>
-                      <img src={itemImg} alt={p.name || 'Garment'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <div style={{ width: 44, height: 54, borderRadius: 6, overflow: 'hidden', background: '#f6f6f6', flexShrink: 0 }}>
+                      <img src={resolveMediaUrl(itemImg)} alt={p.name || 'Garment'} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                     </div>
                     <div style={{ flex: 1 }}>
                       <div style={{ fontWeight: 600, color: '#111' }}>{p.name || 'Garment'}</div>
@@ -6196,7 +6201,7 @@ export default class StoreApp extends React.Component {
                                   background: '#f5f5f5',
                                   flexShrink: 0
                                 }}>
-                                  <img src={itemImg} alt={it.name || 'Item'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                  <img src={resolveMediaUrl(itemImg)} alt={it.name || 'Item'} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                                 </div>
                                 <div style={{ flex: 1, minWidth: 200 }}>
                                   <h4 style={{ margin: 0, fontSize: 14.5, fontWeight: 600, color: '#111' }}>{it.name || 'Hipshade Garment'}</h4>
@@ -6648,7 +6653,7 @@ export default class StoreApp extends React.Component {
 
           {/* Product preview */}
           <div style={{ padding: '16px 24px', display: 'flex', gap: 14, alignItems: 'center', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
-            <div style={{ width: 64, height: 64, borderRadius: 10, background: img(imgSrc), backgroundColor: '#eee', flexShrink: 0, border: '1px solid #e5e5e5' }} />
+            <div style={{ width: 64, height: 64, borderRadius: 10, background: img(imgSrc), backgroundColor: '#f6f6f6', flexShrink: 0, border: '1px solid #e5e5e5' }} />
             <div style={{ minWidth: 0, flex: 1 }}>
               <span style={{ fontSize: 10.5, fontWeight: 700, color: '#888', textTransform: 'uppercase' }}>{p.brand || 'Hipshade'}</span>
               <h4 style={{ margin: '2px 0 4px', fontSize: 14, fontWeight: 600, color: '#111', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</h4>

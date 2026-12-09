@@ -66,3 +66,6 @@ import-manifest-*.json
 import-report-*.json
 server/import-manifest-*.json
 server/import-report-*.json
+
+# Cached remote proxy images
+client/public/uploads/cache/

@@ -972,11 +972,250 @@ export async function getAllDistinctTags() {
   return tags.filter(Boolean).sort();
 }
 
+function parseBool(v) {
+  if (typeof v === 'boolean') return v;
+  const s = String(v || '').trim().toLowerCase();
+  return s === 'true' || s === '1' || s === 'yes';
+}
+
+function parseList(val) {
+  if (Array.isArray(val)) return val.map((v) => String(v || '').trim()).filter(Boolean);
+  if (typeof val === 'string') {
+    return val
+      .split(/[,|]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+export async function bulkImportAdminProducts(rawItems = [], user = null) {
+  if (!Array.isArray(rawItems) || rawItems.length === 0) {
+    throw ApiError.badRequest('No products provided for bulk import.');
+  }
+
+  const allCategories = await Category.find({}).lean();
+  const findOrCreateCatId = async (catInput) => {
+    const raw = String(catInput || '').trim();
+    if (!raw) return allCategories.find((c) => c.id === 'c_acc')?.id || allCategories[0]?.id || 'c_acc';
+    const lower = raw.toLowerCase();
+    const matched = allCategories.find(
+      (c) =>
+        String(c.id || '').toLowerCase() === lower ||
+        String(c.slug || '').toLowerCase() === lower ||
+        String(c.name || '').toLowerCase() === lower
+    );
+    if (matched) return matched.id;
+
+    // Auto-create missing category from bulk import (e.g. "Sunglasses")
+    const slug = lower.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `cat-${Date.now()}`;
+    const newId = `c_${slug.replace(/-/g, '_')}`;
+    const existingBySlug = await Category.findOne({ $or: [{ slug }, { id: newId }] }).lean();
+    if (existingBySlug) {
+      allCategories.push(existingBySlug);
+      return existingBySlug.id;
+    }
+    const createdCat = await Category.create({
+      id: newId,
+      name: raw,
+      slug,
+      parentId: null,
+      sortOrder: allCategories.length,
+      featured: false,
+      visible: true,
+      status: 'active',
+      description: ''
+    });
+    const plainCat = createdCat.toObject();
+    allCategories.push(plainCat);
+    return plainCat.id;
+  };
+
+  const created = [];
+  const errors = [];
+
+  for (let idx = 0; idx < rawItems.length; idx++) {
+    const item = rawItems[idx] || {};
+    const name = String(item.product_name || item.name || item.title || '').trim();
+    if (!name) {
+      errors.push({ index: idx + 1, name: '', sku: item.master_sku || item.sku || '', error: 'Missing required product name.' });
+      continue;
+    }
+
+    try {
+      const rawPriceNpr = item.price_npr ?? item.price;
+      const rawMrpNpr = item.compare_at_mrp ?? item.mrp;
+      const rawCostNpr = item.cost_price ?? item.cost;
+
+      // Support either NPR (price / price_npr: 800) or already-paisa (basePrice: 80000)
+      const basePricePaisa =
+        item.basePrice !== undefined && item.basePrice !== '' && item.basePrice !== null && !isNaN(Number(item.basePrice))
+          ? Math.max(0, Math.round(Number(item.basePrice)))
+          : Math.max(0, Math.round((Number(rawPriceNpr) || 0) * 100));
+
+      const mrpPaisa =
+        rawMrpNpr !== undefined && rawMrpNpr !== '' && rawMrpNpr !== null && !isNaN(Number(rawMrpNpr))
+          ? Math.max(0, Math.round(Number(rawMrpNpr) * 100))
+          : 0;
+
+      const costPaisa =
+        rawCostNpr !== undefined && rawCostNpr !== '' && rawCostNpr !== null && !isNaN(Number(rawCostNpr))
+          ? Math.max(0, Math.round(Number(rawCostNpr) * 100))
+          : 0;
+
+      const categoryId = await findOrCreateCatId(item.categoryId || item.category);
+      const stockNum = Math.max(0, Number(item.stock_quantity ?? item.stock ?? item.initialStock ?? 0) || 0);
+      const statusNorm = ['draft', 'published', 'archived'].includes(String(item.status || '').toLowerCase().trim())
+        ? String(item.status).toLowerCase().trim()
+        : 'published';
+
+      const tags = parseList(item.tags);
+      const mainImg = item.main_image ? String(item.main_image).trim() : '';
+      const rawImgList = Array.isArray(item.image_urls)
+        ? item.image_urls
+        : (Array.isArray(item.images) ? item.images : parseList(item.image_urls || item.images || item.image));
+
+      const combinedImgUrls = [];
+      const seenUrls = new Set();
+      [mainImg, ...rawImgList].forEach((im) => {
+        const u = typeof im === 'string' ? im.trim() : String(im?.url || '').trim();
+        if (u && !seenUrls.has(u)) {
+          seenUrls.add(u);
+          combinedImgUrls.push(im);
+        }
+      });
+
+      const images = combinedImgUrls.map((im, i) =>
+        typeof im === 'string'
+          ? { url: im.trim(), alt: name, isFeatured: i === 0, format: 'webp' }
+          : {
+              url: im.url.trim(),
+              alt: im.alt || name,
+              isFeatured: im.isFeatured !== undefined ? !!im.isFeatured : i === 0,
+              format: im.format || 'webp'
+            }
+      );
+      const primaryImgUrl = images[0]?.url || '';
+
+      // Build variants if explicit variants array OR sizes / colors columns are provided
+      let variants = Array.isArray(item.variants) ? item.variants : [];
+      const sizes = parseList(item.sizes || item.size);
+      const colors = parseList(item.colors || item.colours || item.color || item.colour);
+
+      if (variants.length === 0) {
+        if (sizes.length > 0 && colors.length > 0) {
+          variants = sizes.map((sz) => ({
+            name: `Size: ${sz}`,
+            options: { Size: sz },
+            price: basePricePaisa,
+            stock: stockNum,
+            image: primaryImgUrl,
+            status: statusNorm === 'published' ? 'active' : 'draft',
+            published: statusNorm === 'published',
+            subVariants: colors.map((col) => ({
+              name: `Size: ${sz} / ${col}`,
+              options: { Size: sz, Colour: col },
+              price: basePricePaisa,
+              stock: stockNum,
+              image: primaryImgUrl,
+              status: statusNorm === 'published' ? 'active' : 'draft',
+              published: statusNorm === 'published'
+            }))
+          }));
+        } else if (sizes.length > 0) {
+          variants = sizes.map((sz) => ({
+            name: `Size: ${sz}`,
+            options: { Size: sz },
+            price: basePricePaisa,
+            stock: stockNum,
+            image: primaryImgUrl,
+            status: statusNorm === 'published' ? 'active' : 'draft',
+            published: statusNorm === 'published',
+            subVariants: []
+          }));
+        } else if (colors.length > 0) {
+          // Standalone colour variants (e.g. sunglasses, caps, eyewear)
+          variants = colors.map((col) => ({
+            name: `Colour: ${col}`,
+            options: { Colour: col },
+            price: basePricePaisa,
+            stock: stockNum,
+            image: primaryImgUrl,
+            status: statusNorm === 'published' ? 'active' : 'draft',
+            published: statusNorm === 'published',
+            subVariants: []
+          }));
+        }
+      }
+
+      const options = { ...(item.options || {}) };
+      if (sizes.length > 0 && !options.Size) options.Size = sizes;
+      if (colors.length > 0 && !options.Colour) options.Colour = colors;
+
+      const labels = {
+        featured: parseBool(item.labels?.featured ?? item.featured),
+        trending: parseBool(item.labels?.trending ?? item.trending),
+        newArrival: parseBool(item.labels?.newArrival ?? item.new_arrival ?? item.newArrival),
+        bestSelling: parseBool(item.labels?.bestSelling ?? item.best_selling ?? item.bestSelling)
+      };
+
+      const rawSku = item.master_sku || item.sku;
+      const createdProduct = await createAdminProduct(
+        {
+          name,
+          slug: item.slug ? String(item.slug).trim() : undefined,
+          sku: rawSku ? String(rawSku).trim() : undefined,
+          categoryId,
+          productType: item.productType || 'Apparel',
+          brand: item.brand ? String(item.brand).trim() : 'Hipshade',
+          gender: item.gender ? String(item.gender).trim() : 'Unisex',
+          season: item.season ? String(item.season).trim() : 'SS26',
+          tags,
+          basePrice: basePricePaisa,
+          price: basePricePaisa,
+          mrp: mrpPaisa,
+          cost: costPaisa,
+          status: statusNorm,
+          labels,
+          description: item.description ? String(item.description).trim() : '',
+          options,
+          images,
+          variants,
+          initialStock: stockNum
+        },
+        user
+      );
+
+      created.push({
+        id: createdProduct.id,
+        name: createdProduct.name,
+        sku: createdProduct.sku,
+        slug: createdProduct.slug
+      });
+    } catch (err) {
+      errors.push({
+        index: idx + 1,
+        name,
+        sku: item.master_sku || item.sku || '',
+        error: err.message || 'Failed to create product'
+      });
+    }
+  }
+
+  return {
+    createdCount: created.length,
+    failedCount: errors.length,
+    created,
+    errors
+  };
+}
+
 export default {
   listAdminProducts,
   getAdminProductById,
   getAllDistinctTags,
   createAdminProduct,
+  bulkImportAdminProducts,
   updateAdminProduct,
   deleteAdminProduct,
   purgeAllProducts

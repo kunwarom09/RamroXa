@@ -1034,15 +1034,19 @@ tbody tr:hover {
 /* Detail Page Responsive Grid */
 .hipshade-detail-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 28px;
   margin-top: 20px;
   align-items: start;
 }
 
+.hipshade-detail-grid > * {
+  min-width: 0;
+}
+
 @media (min-width: 800px) {
   .hipshade-detail-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 48px;
   }
 }
@@ -1599,21 +1603,21 @@ tbody tr:hover {
 @media (min-width: 990px) {
   .hipshade-products-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px 20px;
+    gap: 26px 22px;
   }
 }
 
 @media (min-width: 1280px) {
   .hipshade-products-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 24px;
   }
 }
 
 @media (min-width: 1600px) {
   .hipshade-products-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 28px 24px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 30px 26px;
   }
 }
 
@@ -1633,10 +1637,12 @@ tbody tr:hover {
 
 .hipshade-product-img-wrap {
   position: relative;
-  aspect-ratio: 368 / 420;
+  aspect-ratio: 1 / 1;
   width: 100%;
   border-radius: 12px;
+  background-color: #f6f6f6;
   background-size: cover;
+  background-repeat: no-repeat;
   background-position: center;
   overflow: hidden;
 }
@@ -3141,8 +3147,8 @@ tbody tr:hover {
 
 .hps-products-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
 }
 
 .hps-product-card {
@@ -3160,9 +3166,10 @@ tbody tr:hover {
 
 .hps-product-img-wrap {
   width: 100%;
-  aspect-ratio: 3/4;
-  background-color: #f5f5f5;
+  aspect-ratio: 1 / 1;
+  background-color: #f6f6f6;
   background-size: cover;
+  background-repeat: no-repeat;
   background-position: center;
   position: relative;
   overflow: hidden;
@@ -4099,8 +4106,10 @@ tbody tr:hover {
 
 .hps-large-lead-img {
   width: 100%;
-  aspect-ratio: 1/1;
+  aspect-ratio: 1 / 1;
+  background-color: #f6f6f6;
   background-size: cover;
+  background-repeat: no-repeat;
   background-position: center;
 }
 
@@ -4114,12 +4123,12 @@ tbody tr:hover {
 /* Compact Product Grid */
 .hps-products-compact-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px;
 }
 
 .hps-compact-card .hps-product-img-wrap {
-  aspect-ratio: 1/1;
+  aspect-ratio: 1 / 1;
 }
 
 .hps-compact-card .hps-product-card-body {

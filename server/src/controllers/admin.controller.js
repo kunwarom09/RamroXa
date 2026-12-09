@@ -78,6 +78,15 @@ export const populateProducts = asyncHandler(async (req, res) => {
   res.status(200).json({ message: 'Catalog populated with 20 products, variants, inventory and sample orders.', data: result });
 });
 
+export const bulkImportProducts = asyncHandler(async (req, res) => {
+  const items = Array.isArray(req.body) ? req.body : (req.body?.products || req.body?.items || []);
+  const result = await adminProductService.bulkImportAdminProducts(items, req.user || null);
+  res.status(result.createdCount > 0 ? 201 : 400).json({
+    message: `Imported ${result.createdCount} product(s)${result.failedCount > 0 ? `, ${result.failedCount} failed` : ''}.`,
+    data: result
+  });
+});
+
 // --- Inventory ---
 export const listInventory = asyncHandler(async (req, res) => {
   const inventory = await adminInventoryService.listAdminInventory(req.query);

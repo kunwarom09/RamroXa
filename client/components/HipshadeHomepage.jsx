@@ -6,6 +6,7 @@ import {
   fetchHomepageConfig
 } from '../services/homepageCms';
 import { parseVideoSource } from './admin/MediaPickerModal';
+import { resolveMediaUrl } from '../services/formatters';
 import UiIcon from './UiIcon';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -97,7 +98,7 @@ function ProductCard({ product, onOpen, compact = false, onToggleWishlist, isWis
       tabIndex={0}
       onKeyDown={e => e.key === 'Enter' && onOpen(product)}
     >
-      <div className="hps-product-img-wrap" style={{ backgroundImage: imgSrc ? `url('${imgSrc}')` : undefined }}>
+      <div className="hps-product-img-wrap" style={{ backgroundImage: imgSrc ? `url('${resolveMediaUrl(imgSrc)}')` : undefined }}>
         <span className={`hps-product-badge ${best ? 'best-seller' : ''}`}>{badgeText}</span>
         {onToggleWishlist && (
           <button
@@ -469,7 +470,7 @@ function ProductsSection({ section, catalog, onOpenProduct, onNav, onToggleWishl
           </div>
           <div className="hps-large-featured-grid">
             <div className="hps-large-lead-card" onClick={() => onOpenProduct(lead)} style={{ position: 'relative' }}>
-              <div className="hps-large-lead-img" style={{ backgroundImage: `url('${(lead.images || [])[0]?.url || lead.img1}')`, position: 'relative' }}>
+              <div className="hps-large-lead-img" style={{ backgroundImage: `url('${resolveMediaUrl((lead.images || [])[0]?.url || lead.img1)}')`, position: 'relative' }}>
                 {onToggleWishlist && (
                   <button
                     type="button"
