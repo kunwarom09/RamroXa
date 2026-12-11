@@ -8,11 +8,12 @@ export const dynamic = 'force-dynamic';
 const ALLOWED_HOSTS = new Set(['drive.google.com', 'lh3.googleusercontent.com']);
 const CACHE_DIR = path.join(process.cwd(), 'public', 'uploads', 'cache');
 
-// Simple in-process queue (max 2 concurrent upstream fetches) + in-flight deduplication
+// Simple in-process queue (max 6 concurrent upstream fetches) + in-flight deduplication + memory index
 const inFlight = new Map();
+const cachedIndex = new Map();
 const queue = [];
 let activeCount = 0;
-const MAX_CONCURRENT = 2;
+const MAX_CONCURRENT = 6;
 
 function runQueued(task) {
   return new Promise((resolve, reject) => {
@@ -63,12 +64,18 @@ function getContentTypeFromExt(ext = '') {
   }
 }
 
-function findCachedFile(hash) {
-  if (!fs.existsSync(CACHE_DIR)) return null;
+async function findCachedFile(hash) {
+  const mem = cachedIndex.get(hash);
+  if (mem) return mem;
   for (const ext of ['.jpg', '.webp', '.png', '.gif', '.avif']) {
     const full = path.join(CACHE_DIR, `${hash}${ext}`);
-    if (fs.existsSync(full)) {
-      return { path: full, contentType: getContentTypeFromExt(ext) };
+    try {
+      await fs.promises.access(full);
+      const entry = { path: full, contentType: getContentTypeFromExt(ext) };
+      cachedIndex.set(hash, entry);
+      return entry;
+    } catch {
+      // not cached with this extension
     }
   }
   return null;
@@ -82,6 +89,7 @@ async function fetchWithRetry(targetUrl) {
     }
     const res = await fetch(targetUrl, {
       redirect: 'follow',
+      signal: AbortSignal.timeout(10000),
       headers: {
         'User-Agent': 'Mozilla/5.0 (compatible; HipshadeMediaCache/1.0)',
         Accept: 'image/*,*/*;q=0.8'
@@ -124,28 +132,31 @@ export async function GET(req) {
     }
 
     const hash = crypto.createHash('sha1').update(rawUrl).digest('hex');
-    const cached = findCachedFile(hash);
+    const cached = await findCachedFile(hash);
     if (cached) {
-      const data = fs.readFileSync(cached.path);
-      return new NextResponse(data, {
-        status: 200,
-        headers: {
-          'Content-Type': cached.contentType,
-          'Cache-Control': 'public, max-age=31536000, immutable'
-        }
-      });
+      try {
+        const data = await fs.promises.readFile(cached.path);
+        return new NextResponse(data, {
+          status: 200,
+          headers: {
+            'Content-Type': cached.contentType,
+            'Cache-Control': 'public, max-age=31536000, immutable'
+          }
+        });
+      } catch {
+        cachedIndex.delete(hash);
+      }
     }
 
     let pending = inFlight.get(hash);
     if (!pending) {
       pending = runQueued(async () => {
         const result = await fetchWithRetry(rawUrl);
-        if (!fs.existsSync(CACHE_DIR)) {
-          fs.mkdirSync(CACHE_DIR, { recursive: true });
-        }
+        await fs.promises.mkdir(CACHE_DIR, { recursive: true });
         const ext = getExtFromContentType(result.contentType);
         const outPath = path.join(CACHE_DIR, `${hash}${ext}`);
-        fs.writeFileSync(outPath, result.buffer);
+        await fs.promises.writeFile(outPath, result.buffer);
+        cachedIndex.set(hash, { path: outPath, contentType: result.contentType });
         return result;
       }).finally(() => {
         inFlight.delete(hash);

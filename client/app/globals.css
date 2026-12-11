@@ -2357,8 +2357,16 @@ tbody tr:hover {
   pointer-events: auto;
 }
 
-/* Show on hover or when open class active */
-.hipshade-nav-account-wrapper:hover .hipshade-account-flyout,
+/* Show on hover (desktop pointer only) or when open class active */
+@media (min-width: 769px) and (hover: hover) {
+  .hipshade-nav-account-wrapper:hover .hipshade-account-flyout {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
 .hipshade-account-flyout.open {
   opacity: 1;
   visibility: visible;
@@ -2626,10 +2634,10 @@ tbody tr:hover {
     border: none;
     border-left: 1px solid #222222;
     border-radius: 0;
-    box-shadow: -6px 0 30px rgba(0, 0, 0, 0.75);
+    box-shadow: none;
     z-index: 9999;
     transform: translateX(100%);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s;
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.18s;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -2638,8 +2646,15 @@ tbody tr:hover {
 
   .hipshade-account-flyout.open {
     transform: translateX(0);
+    box-shadow: -6px 0 30px rgba(0, 0, 0, 0.75);
     visibility: visible;
     pointer-events: auto;
+  }
+
+  .hipshade-nav-account-wrapper:hover .hipshade-account-flyout:not(.open) {
+    transform: translateX(100%);
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .hipshade-account-flyout-arrow,

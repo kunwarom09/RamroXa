@@ -58,6 +58,7 @@ function matchesCategory(p, filterCat, catObj = null) {
 }
 
 const DEFAULT_STORE_CATEGORIES = [
+  { id: 'c_eyewear', name: 'Eyewear', slug: 'eyewear', sub: 'Sunglasses, wayfarers, aviators & frames' },
   { id: 'c_tops', name: 'Tops & Tees', slug: 'tops', sub: 'T-shirts, hoodies, knit shirts, sweaters' },
   { id: 'c_bottoms', name: 'Bottoms & Denim', slug: 'bottoms', sub: 'Trousers, cargos, selvedge denim, shorts' },
   { id: 'c_out', name: 'Outerwear & Jackets', slug: 'outerwear', sub: 'Windbreakers, trench coats, bombers' },
@@ -893,17 +894,28 @@ export default class StoreApp extends React.Component {
           this.setState({ reviewedItems: storedReviewed });
         }
       } catch (e) {}
+      try {
+        const cachedCats = JSON.parse(sessionStorage.getItem('hipshade_cats_cache_v1') || 'null');
+        const cachedCatalog = JSON.parse(sessionStorage.getItem('hipshade_catalog_cache_v1') || 'null');
+        if (Array.isArray(cachedCats) && cachedCats.length > 0) {
+          this.setState({ apiCategories: cachedCats });
+        }
+        if (Array.isArray(cachedCatalog) && cachedCatalog.length > 0) {
+          this.setState({ catalog: cachedCatalog });
+        }
+      } catch (e) {}
     }
 
     const loadDynamicCatalog = async () => {
       try {
         const [apiProds, apiCats] = await Promise.all([
-          fetchProducts({ limit: 500 }).catch(() => []),
+          fetchProducts({ limit: 500, slim: 1 }).catch(() => []),
           fetchCategories().catch(() => [])
         ]);
 
         if (Array.isArray(apiCats) && apiCats.length > 0) {
           this.setState({ apiCategories: apiCats });
+          try { sessionStorage.setItem('hipshade_cats_cache_v1', JSON.stringify(apiCats)); } catch (e) {}
         }
 
         // Support initial category or gender query params from URL
@@ -925,6 +937,7 @@ export default class StoreApp extends React.Component {
 
         if (Array.isArray(apiProds) && apiProds.length > 0) {
           const apiCatalog = apiProds.map((p, idx) => formatProductItem(p, idx));
+          try { sessionStorage.setItem('hipshade_catalog_cache_v1', JSON.stringify(apiCatalog)); } catch (e) {}
 
           let selIdx = this.state.sel;
           let view = this.state.view;
@@ -1653,7 +1666,7 @@ export default class StoreApp extends React.Component {
     const serverOrderNo = createdOrder?.orderNo || ('HS-' + Math.floor(100000 + Math.random() * 900000));
 
     // Refresh dynamic catalog in background to reflect deducted stock
-    fetchProducts({ limit: 500 }).then(apiProds => {
+    fetchProducts({ limit: 500, slim: 1 }).then(apiProds => {
       if (Array.isArray(apiProds) && apiProds.length > 0) {
         const apiCatalog = apiProds.map((prod, idx) => formatProductItem(prod, idx));
         this.setState({ catalog: apiCatalog });
@@ -1746,11 +1759,13 @@ export default class StoreApp extends React.Component {
   };
 
   handleAccountEnter = () => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) return;
     if (this._accountTimeout) clearTimeout(this._accountTimeout);
     this.setState({ accountDropdownOpen: true });
   };
 
   handleAccountLeave = () => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) return;
     if (this._accountTimeout) clearTimeout(this._accountTimeout);
     this._accountTimeout = setTimeout(() => {
       this.setState({ accountDropdownOpen: false });
@@ -1991,7 +2006,10 @@ export default class StoreApp extends React.Component {
                       <button
                         type="button"
                         className="hipshade-flyout-close-btn"
-                        onClick={() => this.setState({ accountDropdownOpen: false })}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          this.setState({ accountDropdownOpen: false });
+                        }}
                         aria-label="Close"
                       >
                         &times;
@@ -2198,12 +2216,15 @@ export default class StoreApp extends React.Component {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <button className="mobile-nav-link" onClick={this.nav('collections', 'all')}>COLLECTIONS (ALL)</button>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingLeft: 14, borderLeft: '1px solid #333', marginLeft: 4, marginTop: 4 }}>
-                <button className="mobile-nav-sub-link" onClick={() => this.goToView('collections', { filterCategory: 'c_tops', colFilter: 'all', mobileMenuOpen: false })}>Tops &amp; Tees</button>
-                <button className="mobile-nav-sub-link" onClick={() => this.goToView('collections', { filterCategory: 'c_bottoms', colFilter: 'all', mobileMenuOpen: false })}>Bottoms &amp; Denim</button>
-                <button className="mobile-nav-sub-link" onClick={() => this.goToView('collections', { filterCategory: 'c_out', colFilter: 'all', mobileMenuOpen: false })}>Outerwear &amp; Jackets</button>
-                <button className="mobile-nav-sub-link" onClick={() => this.goToView('collections', { filterCategory: 'c_footwear', colFilter: 'all', mobileMenuOpen: false })}>Footwear &amp; Shoes</button>
-                <button className="mobile-nav-sub-link" onClick={() => this.goToView('collections', { filterCategory: 'c_bags', colFilter: 'all', mobileMenuOpen: false })}>Bags &amp; Slings</button>
-                <button className="mobile-nav-sub-link" onClick={() => this.goToView('collections', { filterCategory: 'c_acc', colFilter: 'all', mobileMenuOpen: false })}>Accessories &amp; Headwear</button>
+                {getStoreCategories(this.state.apiCategories, this.getCatalog()).map((cat) => (
+                  <button
+                    key={cat.id}
+                    className="mobile-nav-sub-link"
+                    onClick={() => this.goToView('collections', { filterCategory: cat.id, colFilter: 'all', mobileMenuOpen: false })}
+                  >
+                    {cat.name}
+                  </button>
+                ))}
               </div>
             </div>
 

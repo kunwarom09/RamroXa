@@ -6,6 +6,13 @@ import { ApiError } from '../utils/ApiError.js';
 
 import { escapeRegex } from '../utils/regex.js';
 
+const LIST_CACHE = new Map();
+const LIST_CACHE_TTL_MS = 10000;
+
+export function clearProductListCache() {
+  LIST_CACHE.clear();
+}
+
 export async function listProducts(params = {}) {
   const {
     category,
@@ -15,8 +22,18 @@ export async function listProducts(params = {}) {
     page = 1,
     limit = 50,
     minPrice,
-    maxPrice
+    maxPrice,
+    slim
   } = params;
+
+  const isSlim = slim === '1' || slim === 'true' || slim === true;
+  const cacheKey = process.env.NODE_ENV !== 'test' ? JSON.stringify(params) : null;
+  if (cacheKey) {
+    const cached = LIST_CACHE.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.value;
+    }
+  }
 
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const limitNum = Math.min(500, Math.max(1, parseInt(limit, 10) || 50));
@@ -105,10 +122,25 @@ export async function listProducts(params = {}) {
 
   // Enrich products with their active variants and stock count
   const productIds = products.map((p) => p.id || p._id.toString());
-  const [variants, inventories] = await Promise.all([
-    Variant.find({ productId: { $in: productIds }, status: { $ne: 'archived' }, hidden: { $ne: true } }).lean(),
-    Inventory.find({ archived: false }).lean()
-  ]);
+  const variants = await Variant.find({
+    productId: { $in: productIds },
+    status: { $ne: 'archived' },
+    hidden: { $ne: true }
+  }).lean();
+
+  const variantKeys = [];
+  for (const v of variants) {
+    if (v.id) variantKeys.push(v.id);
+    if (v._id) variantKeys.push(v._id.toString());
+    if (v.sku) variantKeys.push(v.sku);
+  }
+
+  const inventories = variantKeys.length
+    ? await Inventory.find({
+        archived: false,
+        $or: [{ variantId: { $in: variantKeys } }, { id: { $in: variantKeys } }]
+      }).lean()
+    : [];
 
   const invByVariantId = inventories.reduce((acc, inv) => {
     if (inv.variantId) acc[inv.variantId] = (acc[inv.variantId] || 0) + (Number(inv.available) || 0);
@@ -155,6 +187,32 @@ export async function listProducts(params = {}) {
     const effectiveStockVars = subVars.length > 0 ? subVars : allProdVars;
     const totalStock = effectiveStockVars.reduce((sum, v) => sum + (v.availableStock || 0), 0);
 
+    if (isSlim) {
+      let slimImages = p.images;
+      if (Array.isArray(p.images) && p.images.length > 1) {
+        const hasLargeDataUri = p.images.some(
+          (im) => typeof (im?.url || im) === 'string' && (im?.url || im).startsWith('data:image') && (im?.url || im).length > 8192
+        );
+        if (hasLargeDataUri) {
+          const featured = p.images.find((im) => im?.isFeatured) || p.images[0];
+          slimImages = [featured];
+        }
+      }
+      const slimVars = enrichedTopVars.map((v) => {
+        if (typeof v.image === 'string' && v.image.startsWith('data:image') && v.image.length > 8192) {
+          const { image: _omit, ...restV } = v;
+          return restV;
+        }
+        return v;
+      });
+      return {
+        ...p,
+        images: slimImages,
+        variants: slimVars,
+        totalStock
+      };
+    }
+
     return {
       ...p,
       variants: enrichedTopVars,
@@ -163,13 +221,20 @@ export async function listProducts(params = {}) {
     };
   });
 
-  return {
+  const result = {
     data: enriched,
     page: pageNum,
     limit: limitNum,
     total,
     totalPages: Math.ceil(total / limitNum)
   };
+
+  if (cacheKey) {
+    if (LIST_CACHE.size > 100) LIST_CACHE.clear();
+    LIST_CACHE.set(cacheKey, { value: result, expiresAt: Date.now() + LIST_CACHE_TTL_MS });
+  }
+
+  return result;
 }
 
 export async function getProductBySlug(slug) {
@@ -184,11 +249,24 @@ export async function getProductBySlug(slug) {
 
   const pId = product.id || product._id.toString();
 
-  const [category, variants, inventories] = await Promise.all([
+  const [category, variants] = await Promise.all([
     Category.findOne({ id: product.categoryId }).lean(),
-    Variant.find({ productId: pId, status: { $ne: 'archived' }, hidden: { $ne: true } }).lean(),
-    Inventory.find({ archived: false }).lean()
+    Variant.find({ productId: pId, status: { $ne: 'archived' }, hidden: { $ne: true } }).lean()
   ]);
+
+  const variantKeys = [];
+  for (const v of variants) {
+    if (v.id) variantKeys.push(v.id);
+    if (v._id) variantKeys.push(v._id.toString());
+    if (v.sku) variantKeys.push(v.sku);
+  }
+
+  const inventories = variantKeys.length
+    ? await Inventory.find({
+        archived: false,
+        $or: [{ variantId: { $in: variantKeys } }, { id: { $in: variantKeys } }]
+      }).lean()
+    : [];
 
   const invByVariantId = inventories.reduce((acc, inv) => {
     const keys = [inv.variantId, inv.id].filter(Boolean);

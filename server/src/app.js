@@ -2,6 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import zlib from 'zlib';
 import env from './config/env.js';
 import { requestLogger, httpLogger } from './middleware/requestLogger.js';
 import { metricsCollector } from './middleware/metrics.js';
@@ -57,6 +58,32 @@ export function createApp() {
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true, limit: '2mb' }));
   app.use(cookieParser());
+
+  // Built-in gzip compression for JSON / text payloads > 1KB
+  app.use((req, res, next) => {
+    const acceptEncoding = req.headers['accept-encoding'] || '';
+    if (!acceptEncoding.includes('gzip')) return next();
+
+    const originalJson = res.json.bind(res);
+    res.json = (body) => {
+      if (res.headersSent) return originalJson(body);
+      const raw = JSON.stringify(body);
+      if (!raw || raw.length < 1024) {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        return res.send(raw);
+      }
+      zlib.gzip(Buffer.from(raw, 'utf8'), (err, compressed) => {
+        if (err || res.headersSent) return originalJson(body);
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Content-Encoding', 'gzip');
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.setHeader('Content-Length', compressed.length);
+        res.end(compressed);
+      });
+      return res;
+    };
+    next();
+  });
 
   // Request tracing & logging
   app.use(requestLogger);
