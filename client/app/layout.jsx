@@ -93,9 +93,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
-        <link rel="preconnect" href="https://cdn.hugeicons.com" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://cdn.hugeicons.com" />
-        <link rel="stylesheet" href="https://cdn.hugeicons.com/fonts/css/rounded-stroke.css" />
+        <link rel="preload" as="image" href="/hero-slide-1.jpg" fetchPriority="high" />
         <script
           type="application/ld+json"
           id="organization-schema"

@@ -1,9 +1,7 @@
 'use client';
 import React, { Suspense } from 'react';
-import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
-
-const StoreApp = dynamic(() => import('../../components/StoreApp'), { ssr: false });
+import StoreApp from '../../components/StoreApp';
 
 function ShopContent() {
   const searchParams = useSearchParams();

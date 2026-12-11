@@ -63,14 +63,21 @@ export function formatDateTime(dateInput) {
   return timeStr ? `${dateStr} ${timeStr}` : dateStr;
 }
 
-export function resolveMediaUrl(url) {
+export function resolveMediaUrl(url, width = null) {
   if (!url || typeof url !== 'string') return '';
-  const trimmed = url.trim();
+  let trimmed = url.trim();
   if (!trimmed) return '';
   if (
     trimmed.startsWith('https://drive.google.com/') ||
     trimmed.startsWith('https://lh3.googleusercontent.com/')
   ) {
+    if (width && trimmed.includes('drive.google.com/thumbnail')) {
+      if (/[?&]sz=w\d+/i.test(trimmed)) {
+        trimmed = trimmed.replace(/([?&]sz=)w\d+/i, `$1w${width}`);
+      } else {
+        trimmed += `${trimmed.includes('?') ? '&' : '?'}sz=w${width}`;
+      }
+    }
     return `/api/media-proxy?url=${encodeURIComponent(trimmed)}`;
   }
   return trimmed;

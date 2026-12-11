@@ -1,16 +1,17 @@
 'use client';
 import React from 'react';
+import dynamic from 'next/dynamic';
 import Landing from './Landing';
 import HipshadeHomepage from './HipshadeHomepage';
 import { placeOrderApi, fetchUserOrdersApi } from '../services/orderService';
 import { fetchProducts, fetchCategories, fetchProductReviews, submitProductReview } from '../services/productService';
 import { api } from '../services/apiClient';
 import { loadHomepageConfig } from '../services/homepageCms';
-import HipshadeReceiptModal from './admin/HipshadeReceiptModal';
-import { downloadReceiptPdf } from '../services/hipshadeReceiptService';
 import { BAG_CAPACITY_CONFIG, BAG_SIZE_KEYS, formatBagCapacity } from '../config/bagCapacityConfig';
 import { resolveMediaUrl } from '../services/formatters';
 import UiIcon from './UiIcon';
+
+const HipshadeReceiptModal = dynamic(() => import('./admin/HipshadeReceiptModal'), { ssr: false });
 
 const DEFAULT_CATALOG = [];
 
@@ -534,12 +535,16 @@ const formatBannerUrl = (url) => {
   }
   return `/assets/${s}.q.jpg`;
 };
-const img = (h) => {
-  if (!h) return "url('/assets/98eab38550301ca9.q.jpg') center / cover no-repeat";
+const imgSrc = (h, width = null) => {
+  if (!h) return '/assets/98eab38550301ca9.q.jpg';
   if (String(h).startsWith('http') || String(h).startsWith('/') || String(h).startsWith('data:')) {
-    return `url('${resolveMediaUrl(h)}') center / cover no-repeat`;
+    return resolveMediaUrl(h, width);
   }
-  return `url('/assets/${h}.q.jpg') center / cover no-repeat`;
+  return `/assets/${h}.q.jpg`;
+};
+
+const img = (h) => {
+  return `url('${imgSrc(h)}') center / cover no-repeat`;
 };
 const font = { fontFamily: "'Geist', -apple-system, BlinkMacSystemFont, sans-serif" };
 const pillBtn = (dark) => ({ ...font, fontSize: 14, letterSpacing: 1, background: dark ? '#000' : '#fff', color: dark ? '#fff' : '#000', border: '1px solid #000', borderRadius: 999, padding: '14px 28px', cursor: 'pointer' });
@@ -637,38 +642,6 @@ export default class StoreApp extends React.Component {
     let initialPay = 'cod';
     let initialUser = null;
 
-    if (typeof window !== 'undefined') {
-      initialCart = loadStoredCart();
-      initialWishlist = loadStoredWishlist();
-      try {
-        initialName = localStorage.getItem('hipshade-c-name') || '';
-        initialPhone = localStorage.getItem('hipshade-c-phone') || '';
-        initialAddress = localStorage.getItem('hipshade-c-address') || '';
-        initialAddress2 = localStorage.getItem('hipshade-c-address2') || '';
-        initialReceiverPhone = localStorage.getItem('hipshade-c-receiver-phone') || '';
-        initialCity = localStorage.getItem('hipshade-c-city') || 'Kathmandu';
-        initialPay = localStorage.getItem('hipshade-c-pay') || 'cod';
-        const storedUser = localStorage.getItem('hipshade_user');
-        if (storedUser) {
-          const u = JSON.parse(storedUser);
-          if (u && (u._id || u.id || u.email)) {
-            initialUser = u;
-            if (!initialAddress && (u.permanentAddress || u.address)) {
-              initialAddress = u.permanentAddress || u.address;
-            }
-            if (!initialAddress2 && u.temporaryAddress) {
-              initialAddress2 = u.temporaryAddress;
-            }
-            if (!initialReceiverPhone && (u.receiverPhone || u.phone)) {
-              initialReceiverPhone = u.receiverPhone || u.phone;
-            }
-            if (!initialName && u.name) initialName = u.name;
-            if (!initialPhone && u.phone) initialPhone = u.phone;
-          }
-        }
-      } catch (e) { }
-    }
-
     this.state = {
       catalog: initialCatalog,
       view: props.initialView || 'shop',
@@ -730,7 +703,7 @@ export default class StoreApp extends React.Component {
       showProfileModal: false,
       heroPreset: 'Arctic',
       showGoToTop: false,
-      cmsConfig: typeof window !== 'undefined' ? loadHomepageConfig() : null,
+      cmsConfig: null,
       collectionsSlideIdx: 0,
       currentPage: 1,
       wishlistModalOpen: false,
@@ -889,10 +862,33 @@ export default class StoreApp extends React.Component {
   componentDidMount() {
     if (typeof window !== 'undefined') {
       try {
+        const storedCart = loadStoredCart();
+        const storedWishlist = loadStoredWishlist();
+        const storedCms = loadHomepageConfig();
         const storedReviewed = JSON.parse(localStorage.getItem('hipshade_reviewed_items') || '[]');
+        const mountUpdates = {
+          cart: storedCart,
+          wishlist: storedWishlist,
+          cmsConfig: storedCms
+        };
         if (Array.isArray(storedReviewed)) {
-          this.setState({ reviewedItems: storedReviewed });
+          mountUpdates.reviewedItems = storedReviewed;
         }
+        const storedName = localStorage.getItem('hipshade-c-name') || '';
+        const storedPhone = localStorage.getItem('hipshade-c-phone') || '';
+        const storedAddr = localStorage.getItem('hipshade-c-address') || '';
+        const storedAddr2 = localStorage.getItem('hipshade-c-address2') || '';
+        const storedRecv = localStorage.getItem('hipshade-c-receiver-phone') || '';
+        const storedCity = localStorage.getItem('hipshade-c-city') || 'Kathmandu';
+        const storedPay = localStorage.getItem('hipshade-c-pay') || 'cod';
+        if (storedName) mountUpdates.cName = storedName;
+        if (storedPhone) mountUpdates.cPhone = storedPhone;
+        if (storedAddr) mountUpdates.cAddress = storedAddr;
+        if (storedAddr2) mountUpdates.cAddress2 = storedAddr2;
+        if (storedRecv) mountUpdates.cReceiverPhone = storedRecv;
+        if (storedCity) mountUpdates.cCity = storedCity;
+        if (storedPay) mountUpdates.pay = storedPay;
+        this.setState(mountUpdates);
       } catch (e) {}
       try {
         const cachedCats = JSON.parse(sessionStorage.getItem('hipshade_cats_cache_v1') || 'null');
@@ -3037,15 +3033,27 @@ export default class StoreApp extends React.Component {
               <section
                 className="hipshade-collections-hero"
                 style={{
-                  backgroundImage: `url('${bannerImg}')`,
-                  backgroundPosition: 'center 30%',
-                  backgroundSize: 'cover',
-                  backgroundRepeat: 'no-repeat',
                   backgroundColor: '#111',
                   position: 'relative'
                 }}
               >
-                <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)' }} />
+                <img
+                  src={bannerImg}
+                  alt={bannerHeading || 'Hipshade Collection'}
+                  fetchPriority="high"
+                  loading="eager"
+                  decoding="async"
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    objectPosition: 'center 30%',
+                    zIndex: 0
+                  }}
+                />
+                <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 1 }} />
                 <div style={{ position: 'relative', textAlign: 'center', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, maxWidth: 580, margin: '0 auto', padding: '0 16px', zIndex: 2 }}>
                   {bannerEyebrow && (
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -3336,8 +3344,15 @@ export default class StoreApp extends React.Component {
                       const { sizes: pSizes, colours: pColours } = getProductCardVariants(p);
                       return (
                         <div key={p.idx} onClick={() => this.openProduct(p.idx)} className="hipshade-product-card">
-                          <div className="hipshade-product-img-wrap" style={{ background: img(p.img1), backgroundColor: '#f6f6f6', position: 'relative' }}>
-                            <span className={`hipshade-product-tag-badge ${best ? 'best-seller' : 'new'}`}>
+                          <div className="hipshade-product-img-wrap" style={{ backgroundColor: '#f6f6f6', position: 'relative' }}>
+                            <img
+                              src={imgSrc(p.img1, 600)}
+                              alt={p.name || 'Hipshade Product'}
+                              loading="lazy"
+                              decoding="async"
+                              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                            />
+                            <span className={`hipshade-product-tag-badge ${best ? 'best-seller' : 'new'}`} style={{ position: 'relative', zIndex: 1 }}>
                               {best ? '★ Best seller' : (p.tag || '✦ New')}
                             </span>
                             <button
@@ -6134,7 +6149,10 @@ export default class StoreApp extends React.Component {
 
                             <button
                               type="button"
-                              onClick={() => downloadReceiptPdf(ord)}
+                              onClick={async () => {
+                                const { downloadReceiptPdf } = await import('../services/hipshadeReceiptService');
+                                downloadReceiptPdf(ord);
+                              }}
                               style={{
                                 display: 'inline-flex',
                                 alignItems: 'center',
