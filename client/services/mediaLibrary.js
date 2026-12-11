@@ -379,19 +379,33 @@ export async function uploadMediaFile(file, category = 'Uploads') {
   let posterUrl = null;
   let hasIndexedBlob = false;
 
-  // 1. Generate video thumbnail frame if it is a video
+  // 1. Generate video thumbnail frame if it is a video, or convert/optimize image (including HEIC) to WebP
+  let uploadTarget = file;
   if (isVideo) {
     try {
       posterUrl = await generateVideoThumbnail(file);
     } catch (e) {
       console.warn('Could not generate video poster:', e);
     }
+  } else {
+    try {
+      const processed = await convertToWebP(file, 300);
+      const dataUrl = processed?.url || (typeof processed === 'string' ? processed : '');
+      if (dataUrl && dataUrl.startsWith('data:')) {
+        const blobRes = await fetch(dataUrl);
+        const blob = await blobRes.blob();
+        const baseName = (file.name || 'image').replace(/\.[^.]+$/, '');
+        uploadTarget = new File([blob], `${baseName}.webp`, { type: 'image/webp' });
+      }
+    } catch (convErr) {
+      console.warn('Image WebP conversion skipped, uploading original:', convErr);
+    }
   }
 
   // 2. Try uploading via Server API (/api/upload) for a permanent static URL
   try {
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', uploadTarget);
     const headers = {};
     try {
       const token = localStorage.getItem('hipshade_access_token') || localStorage.getItem('hipshade_admin_token');

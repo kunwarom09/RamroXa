@@ -204,10 +204,11 @@ export default function MediaLibraryPage() {
           }}>
             {filteredItems.map(item => {
               const isVid = isVideoItem(item);
+              const resolvedUrl = item.url?.startsWith('/uploads/') ? `/api${item.url}` : item.url;
               const bgStyle = item.posterUrl
                 ? { background: `url('${item.posterUrl}') center / cover no-repeat` }
-                : !isVid && item.url
-                ? { background: `url('${item.url}') center / cover no-repeat` }
+                : !isVid && resolvedUrl
+                ? { background: `url('${resolvedUrl}') center / cover no-repeat` }
                 : { background: '#111' };
 
               return (

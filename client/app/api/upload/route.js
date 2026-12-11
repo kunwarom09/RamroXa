@@ -79,7 +79,7 @@ export async function POST(req) {
 
     fs.writeFileSync(filePath, buffer);
 
-    const publicUrl = `/uploads/${fileName}`;
+    const publicUrl = `/api/uploads/${fileName}`;
 
     return NextResponse.json({
       success: true,

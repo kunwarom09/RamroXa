@@ -98,8 +98,17 @@ function ProductCard({ product, onOpen, compact = false, onToggleWishlist, isWis
       tabIndex={0}
       onKeyDown={e => e.key === 'Enter' && onOpen(product)}
     >
-      <div className="hps-product-img-wrap" style={{ backgroundImage: imgSrc ? `url('${resolveMediaUrl(imgSrc)}')` : undefined }}>
-        <span className={`hps-product-badge ${best ? 'best-seller' : ''}`}>{badgeText}</span>
+      <div className="hps-product-img-wrap" style={{ position: 'relative' }}>
+        {imgSrc && (
+          <img
+            src={resolveMediaUrl(imgSrc, 600)}
+            alt={product.name || 'Hipshade Product'}
+            loading="lazy"
+            decoding="async"
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+          />
+        )}
+        <span className={`hps-product-badge ${best ? 'best-seller' : ''}`} style={{ position: 'relative', zIndex: 1 }}>{badgeText}</span>
         {onToggleWishlist && (
           <button
             type="button"
@@ -350,8 +359,16 @@ function HeroSection({ section, onNav }) {
           <div
             key={s.id || i}
             className={`hps-hero-slide ${i === current ? 'active' : ''}`}
-            style={{ backgroundImage: `url('${s.image}')` }}
-          />
+          >
+            <img
+              src={s.image}
+              alt={s.heading || 'Hipshade'}
+              fetchPriority={i === 0 ? 'high' : 'auto'}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', display: 'block' }}
+            />
+          </div>
         ))}
       </div>
       <div className="hps-hero-overlay" />

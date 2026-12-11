@@ -6,7 +6,7 @@ import HipshadeHomepage from './HipshadeHomepage';
 import { placeOrderApi, fetchUserOrdersApi } from '../services/orderService';
 import { fetchProducts, fetchCategories, fetchProductReviews, submitProductReview } from '../services/productService';
 import { api } from '../services/apiClient';
-import { loadHomepageConfig } from '../services/homepageCms';
+import { DEFAULT_HOMEPAGE_CONFIG, loadHomepageConfig } from '../services/homepageCms';
 import { BAG_CAPACITY_CONFIG, BAG_SIZE_KEYS, formatBagCapacity } from '../config/bagCapacityConfig';
 import { resolveMediaUrl } from '../services/formatters';
 import UiIcon from './UiIcon';
@@ -603,7 +603,9 @@ function saveStoredWishlist(wishlist) {
 export default class StoreApp extends React.Component {
   constructor(props) {
     super(props);
-    const initialCatalog = buildFullCatalog();
+    const initialCatalog = Array.isArray(props.initialProducts) && props.initialProducts.length > 0
+      ? props.initialProducts.map((p, idx) => formatProductItem(p, idx))
+      : buildFullCatalog();
     let initialSel = 0;
     let initialSize = 'M';
     let initialColor = '';
@@ -703,7 +705,8 @@ export default class StoreApp extends React.Component {
       showProfileModal: false,
       heroPreset: 'Arctic',
       showGoToTop: false,
-      cmsConfig: null,
+      cmsConfig: DEFAULT_HOMEPAGE_CONFIG,
+      apiCategories: Array.isArray(props.initialCategories) ? props.initialCategories : [],
       collectionsSlideIdx: 0,
       currentPage: 1,
       wishlistModalOpen: false,

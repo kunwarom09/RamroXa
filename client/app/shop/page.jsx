@@ -1,5 +1,6 @@
 import React from 'react';
 import ShopClient from './ShopClient';
+import { fetchServerInitialCatalog } from '../../services/serverCatalog';
 import {
   SITE_URL,
   SITE_NAME,
@@ -43,7 +44,8 @@ export async function generateMetadata({ searchParams }) {
   });
 }
 
-export default function ShopPage() {
+export default async function ShopPage() {
+  const { initialProducts, initialCategories } = await fetchServerInitialCatalog();
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: '/' },
     { name: 'Shop Collections', url: '/shop' }
@@ -56,7 +58,7 @@ export default function ShopPage() {
         id="shop-breadcrumb-schema"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <ShopClient />
+      <ShopClient initialProducts={initialProducts} initialCategories={initialCategories} />
     </>
   );
 }

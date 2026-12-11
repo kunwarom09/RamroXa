@@ -67,6 +67,9 @@ export function resolveMediaUrl(url, width = null) {
   if (!url || typeof url !== 'string') return '';
   let trimmed = url.trim();
   if (!trimmed) return '';
+  if (trimmed.startsWith('/uploads/')) {
+    return `/api${trimmed}`;
+  }
   if (
     trimmed.startsWith('https://drive.google.com/') ||
     trimmed.startsWith('https://lh3.googleusercontent.com/')

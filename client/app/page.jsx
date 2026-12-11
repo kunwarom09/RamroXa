@@ -1,5 +1,6 @@
 import React from 'react';
 import HomeClient from './HomeClient';
+import { fetchServerInitialCatalog } from '../services/serverCatalog';
 import {
   SITE_NAME,
   DEFAULT_TITLE,
@@ -24,7 +25,10 @@ export const metadata = constructMetadata({
   ]
 });
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [{ initialProducts, initialCategories }] = await Promise.all([
+    fetchServerInitialCatalog()
+  ]);
   const orgSchema = generateOrganizationSchema();
   const websiteSchema = generateWebSiteSchema();
   const localStoreSchema = generateLocalBusinessSchema();
@@ -46,7 +50,7 @@ export default function HomePage() {
         id="home-store-schema"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(localStoreSchema) }}
       />
-      <HomeClient />
+      <HomeClient initialProducts={initialProducts} initialCategories={initialCategories} />
     </>
   );
 }
