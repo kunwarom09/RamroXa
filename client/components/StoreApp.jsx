@@ -1047,31 +1047,47 @@ export default class StoreApp extends React.Component {
             cReceiverPhone: defReceiver || this.state.cReceiverPhone || user.phone || this.state.cPhone || ''
           });
         }
-        try {
-          const meData = await api.get('/api/auth/me');
-          if (meData?.data?.user) {
-            user = meData.data.user;
-            const defAddr = user.permanentAddress || user.address || '';
-            const defAddr2 = user.temporaryAddress || '';
-            const defReceiver = user.receiverPhone || user.phone || '';
-            this.setState({
-              currentUser: user,
-              profileName: user.name || '',
-              profilePhone: user.phone || '',
-              profileReceiverPhone: defReceiver || this.state.profileReceiverPhone || user.phone || this.state.cPhone || '',
-              profilePermanentAddress: user.permanentAddress || '',
-              profileTemporaryAddress: user.temporaryAddress || '',
-              cName: user.name || this.state.cName || '',
-              cPhone: user.phone || this.state.cPhone || '',
-              cAddress: defAddr || this.state.cAddress || '',
-              cAddress2: defAddr2 || this.state.cAddress2 || '',
-              cReceiverPhone: defReceiver || this.state.cReceiverPhone || user.phone || this.state.cPhone || ''
-            });
-            if (typeof window !== 'undefined') {
-              localStorage.setItem('hipshade_user', JSON.stringify(user));
+        const hasAuthHint =
+          Boolean(user) ||
+          (typeof window !== 'undefined' && (
+            Boolean(localStorage.getItem('hipshade_access_token')) ||
+            Boolean(localStorage.getItem('hipshade_admin_token')) ||
+            Boolean(localStorage.getItem('hipshade_refresh_token')) ||
+            document.cookie.includes('hipshade_access_token=') ||
+            document.cookie.includes('hipshade_refresh_token=')
+          ));
+
+        if (hasAuthHint) {
+          try {
+            const meData = await api.get('/api/auth/me');
+            if (meData?.data?.user) {
+              user = meData.data.user;
+              const defAddr = user.permanentAddress || user.address || '';
+              const defAddr2 = user.temporaryAddress || '';
+              const defReceiver = user.receiverPhone || user.phone || '';
+              this.setState({
+                currentUser: user,
+                profileName: user.name || '',
+                profilePhone: user.phone || '',
+                profileReceiverPhone: defReceiver || this.state.profileReceiverPhone || user.phone || this.state.cPhone || '',
+                profilePermanentAddress: user.permanentAddress || '',
+                profileTemporaryAddress: user.temporaryAddress || '',
+                cName: user.name || this.state.cName || '',
+                cPhone: user.phone || this.state.cPhone || '',
+                cAddress: defAddr || this.state.cAddress || '',
+                cAddress2: defAddr2 || this.state.cAddress2 || '',
+                cReceiverPhone: defReceiver || this.state.cReceiverPhone || user.phone || this.state.cPhone || ''
+              });
+              if (typeof window !== 'undefined') {
+                localStorage.setItem('hipshade_user', JSON.stringify(user));
+              }
+            }
+          } catch (meErr) {
+            if (meErr?.status === 401 && typeof window !== 'undefined') {
+              this.setState({ currentUser: null });
             }
           }
-        } catch (meErr) { }
+        }
 
         if (user && (this.state.view === 'account' || this.props.initialView === 'account')) {
           this.loadUserOrders();
