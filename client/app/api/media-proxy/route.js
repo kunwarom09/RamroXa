@@ -13,7 +13,7 @@ const inFlight = new Map();
 const cachedIndex = new Map();
 const queue = [];
 let activeCount = 0;
-const MAX_CONCURRENT = 6;
+const MAX_CONCURRENT = 10;
 
 function runQueued(task) {
   return new Promise((resolve, reject) => {

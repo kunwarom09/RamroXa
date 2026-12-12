@@ -86,15 +86,15 @@ export function resolveMediaUrl(url, width = null) {
   return trimmed;
 }
 
-export function getProductThumbnail(p) {
+export function getProductThumbnail(p, width = null) {
   if (!p) return '/assets/98eab38550301ca9.q.jpg';
   if (p.images && p.images.length) {
     const featured = p.images.find(img => img.isFeatured) || p.images[0];
-    if (featured && (featured.url || featured.src)) return resolveMediaUrl(featured.url || featured.src);
+    if (featured && (featured.url || featured.src)) return resolveMediaUrl(featured.url || featured.src, width);
   }
   if (p.img1) {
     const raw = p.img1.startsWith('http') || p.img1.startsWith('/') ? p.img1 : `/assets/${p.img1}.q.jpg`;
-    return resolveMediaUrl(raw);
+    return resolveMediaUrl(raw, width);
   }
   return '/assets/98eab38550301ca9.q.jpg';
 }

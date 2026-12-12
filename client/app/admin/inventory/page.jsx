@@ -82,7 +82,7 @@ export default function AdminInventoryPage() {
     setLoading(true);
     try {
       const [prodRes, invRes, moveRes] = await Promise.allSettled([
-        api.get('/api/admin/products?limit=500'),
+        api.get('/api/admin/products?limit=500&slim=1'),
         api.get('/api/admin/inventory'),
         api.get('/api/admin/inventory/moves?limit=500')
       ]);

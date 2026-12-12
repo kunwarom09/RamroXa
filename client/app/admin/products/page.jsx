@@ -119,6 +119,7 @@ function AdminProductsListContent() {
       const params = new URLSearchParams();
       params.set('page', String(targetPage));
       params.set('limit', String(targetLimit));
+      params.set('slim', '1');
       if (targetSearch && targetSearch.trim()) params.set('search', targetSearch.trim());
       if (targetCategory && targetCategory !== 'all') params.set('category', targetCategory);
       if (targetStatus && targetStatus !== 'all') params.set('status', targetStatus);
@@ -727,7 +728,7 @@ function AdminProductsListContent() {
                 const cat = categories.find((c) => c.id === p.categoryId);
                 const vCount = getVariantsOf(p).length;
                 const pubCount = getPublishedVariantCount(p);
-                const imgUrl = getProductThumbnail(p);
+                const imgUrl = getProductThumbnail(p, 200);
 
                 return (
                   <tr key={p.id}>
@@ -755,6 +756,8 @@ function AdminProductsListContent() {
                         <img
                           src={imgUrl || '/assets/ea97fe30fd8d1dfc.q.jpg'}
                           alt={p.name}
+                          loading="lazy"
+                          decoding="async"
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                           onError={(e) => {
                             e.currentTarget.onerror = null;

@@ -37,7 +37,7 @@ export default function AdminCategoriesPage() {
     try {
       const [catRes, prodRes] = await Promise.all([
         api.get('/api/categories'),
-        api.get('/api/admin/products')
+        api.get('/api/admin/products?limit=500&slim=1')
       ]);
       setCategories(catRes.data || []);
       setProducts(prodRes.data?.products || prodRes.data || []);

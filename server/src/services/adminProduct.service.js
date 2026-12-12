@@ -109,8 +109,10 @@ export async function listAdminProducts(query = {}) {
     status,
     page = 1,
     limit = 50,
-    all
+    all,
+    slim
   } = query;
+  const isSlim = slim === '1' || slim === 'true' || slim === true;
   const filter = { deletedAt: null };
 
   if (status && status !== 'all') {
@@ -148,36 +150,32 @@ export async function listAdminProducts(query = {}) {
     queryBuilder = queryBuilder.skip(skip).limit(take);
   }
 
-  const [products, total, variantAgg] = await Promise.all([
+  const hasExtraFilter = Object.keys(filter).length > 1;
+  const [products, total, variantsTotal] = await Promise.all([
     queryBuilder.lean(),
     Product.countDocuments(filter),
-    Product.aggregate([
-      { $match: filter },
-      {
-        $lookup: {
-          from: 'variants',
-          localField: 'id',
-          foreignField: 'productId',
-          as: 'matchedVariants'
-        }
-      },
-      {
-        $group: {
-          _id: null,
-          totalVariants: { $sum: { $size: '$matchedVariants' } }
-        }
-      }
-    ])
+    hasExtraFilter
+      ? Product.find(filter, { id: 1 }).lean().then((matched) =>
+          matched.length ? Variant.countDocuments({ productId: { $in: matched.map((m) => m.id).filter(Boolean) } }) : 0
+        )
+      : Variant.countDocuments({})
   ]);
-
-  const variantsTotal = variantAgg[0]?.totalVariants || 0;
   const totalPages = total === 0 ? 0 : (isAll ? 1 : Math.ceil(total / limitNum));
 
   const productIds = products.map((p) => p.id || p._id?.toString()).filter(Boolean);
-  const [variants, inventories] = await Promise.all([
-    Variant.find({ productId: { $in: productIds } }).lean(),
-    Inventory.find({ archived: false }).lean()
-  ]);
+  const variants = await Variant.find({ productId: { $in: productIds } }).lean();
+  const variantKeys = [];
+  for (const v of variants) {
+    if (v.id) variantKeys.push(v.id);
+    if (v._id) variantKeys.push(v._id.toString());
+    if (v.sku) variantKeys.push(v.sku);
+  }
+  const inventories = variantKeys.length
+    ? await Inventory.find({
+        archived: false,
+        $or: [{ variantId: { $in: variantKeys } }, { id: { $in: variantKeys } }]
+      }).lean()
+    : [];
 
   const invByVariantId = inventories.reduce((acc, inv) => {
     if (inv.variantId) acc[inv.variantId] = (acc[inv.variantId] || 0) + (Number(inv.available) || 0);
@@ -235,10 +233,30 @@ export async function listAdminProducts(query = {}) {
       ? prodSubVars.reduce((sum, sv) => sum + getVarStock(sv), 0)
       : prodTopVars.reduce((sum, tv) => sum + getVarStock(tv), 0);
 
+    const stripVarImg = (v) => {
+      if (isSlim && typeof v.image === 'string' && v.image.startsWith('data:image') && v.image.length > 8192) {
+        const { image: _omit, ...restV } = v;
+        return restV;
+      }
+      return v;
+    };
+
+    let outImages = p.images;
+    if (isSlim && Array.isArray(p.images) && p.images.length > 1) {
+      const hasLargeDataUri = p.images.some(
+        (im) => typeof (im?.url || im) === 'string' && (im?.url || im).startsWith('data:image') && (im?.url || im).length > 8192
+      );
+      if (hasLargeDataUri) {
+        const featured = p.images.find((im) => im?.isFeatured) || p.images[0];
+        outImages = [featured];
+      }
+    }
+
     return {
       ...p,
-      variants: structuredVariants,
-      allVariants: prodAllVars.map((v) => ({
+      images: outImages,
+      variants: isSlim ? structuredVariants.map(stripVarImg) : structuredVariants,
+      allVariants: prodAllVars.map((v) => stripVarImg({
         ...v,
         availableStock: getVarStock(v),
         stock: getVarStock(v)
