@@ -452,7 +452,7 @@ export async function uploadMediaFile(file, category = 'Uploads') {
   }
 
   // 4. For images, if not uploaded to server, optimize with WebP converter
-  if (!isVideo && !finalUrl.startsWith('/uploads/')) {
+  if (!isVideo && !finalUrl.startsWith('/uploads/') && !finalUrl.startsWith('/api/uploads/')) {
     try {
       const result = await convertToWebP(file, 200);
       if (result && (result.url || result)) {

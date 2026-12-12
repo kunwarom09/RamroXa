@@ -205,11 +205,7 @@ export default function MediaLibraryPage() {
             {filteredItems.map(item => {
               const isVid = isVideoItem(item);
               const resolvedUrl = item.url?.startsWith('/uploads/') ? `/api${item.url}` : item.url;
-              const bgStyle = item.posterUrl
-                ? { background: `url('${item.posterUrl}') center / cover no-repeat` }
-                : !isVid && resolvedUrl
-                ? { background: `url('${resolvedUrl}') center / cover no-repeat` }
-                : { background: '#111' };
+              const imgUrl = item.posterUrl || (!isVid ? resolvedUrl : '');
 
               return (
                 <div
@@ -229,14 +225,21 @@ export default function MediaLibraryPage() {
                   <div style={{
                     width: '100%',
                     aspectRatio: '4/3',
-                    ...bgStyle,
-                    backgroundColor: '#111',
+                    backgroundColor: isVid ? '#111' : '#f3f4f6',
                     position: 'relative',
                     overflow: 'hidden',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center'
                   }}>
+                    {imgUrl && (
+                      <img
+                        src={imgUrl}
+                        alt={item.name || 'Media asset'}
+                        loading="lazy"
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      />
+                    )}
                     {isVid && !item.posterUrl && (
                       <video
                         src={item.url}
