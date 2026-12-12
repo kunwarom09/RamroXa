@@ -351,6 +351,43 @@ function getCmsAuthHeaders(extra = {}) {
   return headers;
 }
 
+async function syncCmsToServer(method, bodyPayload = null) {
+  const send = () =>
+    fetch('/api/cms', {
+      method,
+      credentials: 'include',
+      headers: getCmsAuthHeaders(bodyPayload ? { 'Content-Type': 'application/json' } : {}),
+      body: bodyPayload || undefined
+    });
+
+  let res = await send();
+  if (res.status === 401) {
+    try {
+      const refreshToken = localStorage.getItem('hipshade_refresh_token');
+      const refRes = await fetch('/api/auth/refresh', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: refreshToken ? JSON.stringify({ refreshToken }) : undefined
+      });
+      if (refRes.ok) {
+        const refData = await refRes.json().catch(() => null);
+        const newTok = refData?.data?.accessToken || refData?.accessToken;
+        if (newTok) {
+          localStorage.setItem('hipshade_access_token', newTok);
+          localStorage.setItem('hipshade_admin_token', newTok);
+          document.cookie = `hipshade_access_token=${newTok}; path=/; max-age=86400; SameSite=Lax;`;
+        }
+        res = await send();
+      }
+    } catch {}
+  }
+  if (!res.ok) {
+    console.warn(`Server sync for homepage config returned HTTP ${res.status}`);
+  }
+  return res.ok;
+}
+
 export function saveHomepageConfig(config) {
   if (typeof window === 'undefined' || !config) return;
   try {
@@ -361,13 +398,8 @@ export function saveHomepageConfig(config) {
     window.dispatchEvent(new CustomEvent('hps-homepage-updated', { detail: config }));
     window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY, newValue: payload }));
 
-    // Asynchronously persist to server so it is permanent across browsers/sessions
-    fetch('/api/cms', {
-      method: 'POST',
-      credentials: 'include',
-      headers: getCmsAuthHeaders({ 'Content-Type': 'application/json' }),
-      body: payload
-    }).catch(err => {
+    // Asynchronously persist to server with automatic 401 token refresh & retry
+    syncCmsToServer('POST', payload).catch(err => {
       console.warn('Server sync for homepage config encountered a network issue:', err);
     });
   } catch (e) {
@@ -379,11 +411,7 @@ export function resetHomepageConfig() {
   if (typeof window === 'undefined') return DEFAULT_HOMEPAGE_CONFIG;
   try {
     localStorage.removeItem(STORAGE_KEY);
-    fetch('/api/cms', {
-      method: 'DELETE',
-      credentials: 'include',
-      headers: getCmsAuthHeaders()
-    }).catch(() => {});
+    syncCmsToServer('DELETE').catch(() => {});
     saveHomepageConfig(DEFAULT_HOMEPAGE_CONFIG);
     return DEFAULT_HOMEPAGE_CONFIG;
   } catch {

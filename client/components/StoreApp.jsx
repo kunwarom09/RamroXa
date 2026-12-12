@@ -6,7 +6,7 @@ import HipshadeHomepage from './HipshadeHomepage';
 import { placeOrderApi, fetchUserOrdersApi } from '../services/orderService';
 import { fetchProducts, fetchCategories, fetchProductReviews, submitProductReview } from '../services/productService';
 import { api } from '../services/apiClient';
-import { DEFAULT_HOMEPAGE_CONFIG, loadHomepageConfig } from '../services/homepageCms';
+import { DEFAULT_HOMEPAGE_CONFIG, loadHomepageConfig, fetchHomepageConfig } from '../services/homepageCms';
 import { BAG_CAPACITY_CONFIG, BAG_SIZE_KEYS, formatBagCapacity } from '../config/bagCapacityConfig';
 import { resolveMediaUrl } from '../services/formatters';
 import UiIcon from './UiIcon';
@@ -705,7 +705,7 @@ export default class StoreApp extends React.Component {
       showProfileModal: false,
       heroPreset: 'Arctic',
       showGoToTop: false,
-      cmsConfig: DEFAULT_HOMEPAGE_CONFIG,
+      cmsConfig: props.initialCmsConfig || DEFAULT_HOMEPAGE_CONFIG,
       apiCategories: Array.isArray(props.initialCategories) ? props.initialCategories : [],
       collectionsSlideIdx: 0,
       currentPage: 1,
@@ -979,6 +979,11 @@ export default class StoreApp extends React.Component {
         }
         if (typeof window !== 'undefined') {
           this.setState({ cmsConfig: loadHomepageConfig() });
+          fetchHomepageConfig().then((serverCms) => {
+            if (serverCms && Array.isArray(serverCms.sections) && serverCms.sections.length > 0) {
+              this.setState({ cmsConfig: serverCms });
+            }
+          }).catch(() => {});
         }
       } catch (err) {
         console.warn('API fetchProducts notice:', err.message);
@@ -6889,6 +6894,7 @@ export default class StoreApp extends React.Component {
               wishlist={this.state.wishlist}
               onToggleWishlist={this.toggleWishlist}
               isWishlisted={this.isWishlisted}
+              initialCmsConfig={this.state.cmsConfig}
             />
           )}
           {view === 'collections' && this.renderCollections()}

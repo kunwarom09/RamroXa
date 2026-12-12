@@ -26,7 +26,7 @@ export const metadata = constructMetadata({
 });
 
 export default async function HomePage() {
-  const [{ initialProducts, initialCategories }] = await Promise.all([
+  const [{ initialProducts, initialCategories, initialCmsConfig }] = await Promise.all([
     fetchServerInitialCatalog()
   ]);
   const orgSchema = generateOrganizationSchema();
@@ -50,7 +50,7 @@ export default async function HomePage() {
         id="home-store-schema"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(localStoreSchema) }}
       />
-      <HomeClient initialProducts={initialProducts} initialCategories={initialCategories} />
+      <HomeClient initialProducts={initialProducts} initialCategories={initialCategories} initialCmsConfig={initialCmsConfig} />
     </>
   );
 }

@@ -45,7 +45,7 @@ export async function generateMetadata({ searchParams }) {
 }
 
 export default async function ShopPage() {
-  const { initialProducts, initialCategories } = await fetchServerInitialCatalog();
+  const { initialProducts, initialCategories, initialCmsConfig } = await fetchServerInitialCatalog();
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: '/' },
     { name: 'Shop Collections', url: '/shop' }
@@ -58,7 +58,7 @@ export default async function ShopPage() {
         id="shop-breadcrumb-schema"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <ShopClient initialProducts={initialProducts} initialCategories={initialCategories} />
+      <ShopClient initialProducts={initialProducts} initialCategories={initialCategories} initialCmsConfig={initialCmsConfig} />
     </>
   );
 }

@@ -3,7 +3,7 @@ import React, { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import StoreApp from '../../components/StoreApp';
 
-function ShopContent({ initialProducts = [], initialCategories = [] }) {
+function ShopContent({ initialProducts = [], initialCategories = [], initialCmsConfig = null }) {
   const searchParams = useSearchParams();
   const rawCat = searchParams?.get('category');
   const rawGender = searchParams?.get('gender');
@@ -19,14 +19,15 @@ function ShopContent({ initialProducts = [], initialCategories = [] }) {
       initialColFilter={colFilter}
       initialProducts={initialProducts}
       initialCategories={initialCategories}
+      initialCmsConfig={initialCmsConfig}
     />
   );
 }
 
-export default function ShopClient({ initialProducts = [], initialCategories = [] }) {
+export default function ShopClient({ initialProducts = [], initialCategories = [], initialCmsConfig = null }) {
   return (
     <Suspense fallback={null}>
-      <ShopContent initialProducts={initialProducts} initialCategories={initialCategories} />
+      <ShopContent initialProducts={initialProducts} initialCategories={initialCategories} initialCmsConfig={initialCmsConfig} />
     </Suspense>
   );
 }

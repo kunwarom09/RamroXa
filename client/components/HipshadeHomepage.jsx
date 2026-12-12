@@ -274,7 +274,7 @@ function HeroSection({ section, onNav }) {
               )}
             </div>
           </div>
-          <div className="hps-hero-split-img" style={{ backgroundImage: `url('${slide.image}')` }} />
+          <div className="hps-hero-split-img" style={{ backgroundImage: `url('${resolveMediaUrl(slide.image)}')` }} />
         </div>
         {slides.length > 1 && (
           <>
@@ -294,7 +294,7 @@ function HeroSection({ section, onNav }) {
   // Widget Layout 2: Full-width Centered Hero
   if (widgetType === 'hero_fullwidth') {
     return (
-      <section className="hps-hero hps-hero-fullwidth-layout" style={{ backgroundImage: `url('${slide.image}')`, position: 'relative' }}>
+      <section className="hps-hero hps-hero-fullwidth-layout" style={{ backgroundImage: `url('${resolveMediaUrl(slide.image)}')`, position: 'relative' }}>
         <div className="hps-hero-center-overlay" />
         <div className="hps-hero-center-content">
           {slide.eyebrow && <span className="hps-hero-eyebrow">{slide.eyebrow}</span>}
@@ -333,7 +333,7 @@ function HeroSection({ section, onNav }) {
     return (
       <section
         className="hps-hero hps-hero-image-only"
-        style={{ backgroundImage: `url('${slide.image}')`, cursor: 'pointer', position: 'relative' }}
+        style={{ backgroundImage: `url('${resolveMediaUrl(slide.image)}')`, cursor: 'pointer', position: 'relative' }}
         onClick={() => handleCta(slide.primaryCtaUrl || '/shop')}
       >
         {slides.length > 1 && (
@@ -361,7 +361,7 @@ function HeroSection({ section, onNav }) {
             className={`hps-hero-slide ${i === current ? 'active' : ''}`}
           >
             <img
-              src={s.image}
+              src={resolveMediaUrl(s.image)}
               alt={s.heading || 'Hipshade'}
               fetchPriority={i === 0 ? 'high' : 'auto'}
               loading={i === 0 ? 'eager' : 'lazy'}
@@ -1215,9 +1215,13 @@ export default function HipshadeHomepage({
   onNav = () => { },
   wishlist = [],
   onToggleWishlist = () => { },
-  isWishlisted = () => false
+  isWishlisted = () => false,
+  initialCmsConfig = null
 }) {
   const [cmsConfig, setCmsConfig] = useState(() => {
+    if (initialCmsConfig && Array.isArray(initialCmsConfig.sections) && initialCmsConfig.sections.length > 0) {
+      return initialCmsConfig;
+    }
     if (typeof window !== 'undefined') {
       return loadHomepageConfig();
     }
